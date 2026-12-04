@@ -125,10 +125,10 @@ export function parseUrlState(search: string): ParsedUrlState {
       notices.push({ key: 'view', text: `参数 view=${viewRaw} 不是 tree/timeline/network，已忽略。` });
     } else {
       state.view = view;
-      if (view !== 'tree') {
+      if (view === 'network') {
         notices.push({
           key: 'view',
-          text: `view=${view} 属 T-011（FR-025 的视图切换），当前仍显示树视图（参数已保留）。`,
+          text: 'view=network 属 T-012（FR-025 的视图切换），当前仍显示树视图（参数已保留）。',
         });
       }
     }
@@ -152,8 +152,8 @@ export function parseUrlState(search: string): ParsedUrlState {
       drops.push({ key: 't', raw: timeRaw, reason: 'unparseable' });
       notices.push({ key: 't', text: `参数 t=${timeRaw} 不是年份或年份区间，已忽略。` });
     } else {
+      // T-011 (CR-013) applies the window; no "not applied yet" notice.
       state.time = timeRaw;
-      notices.push({ key: 't', text: `时间窗 t=${timeRaw} 由 T-011 应用，当前未按它过滤（参数已保留）。` });
     }
   }
 

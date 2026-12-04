@@ -99,8 +99,12 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - `views-probe` 断言 `attrs` 列存在、至少一条非空 `attrs.role`、`person_detail` 里有一条人物带 ≥2 条有日期的 `worked_at` 事实；anon 对 `person_detail` 401/403；authenticated 可读。
 
 ### T-011 acceptance criteria
-- Timeline shows 3–4 episodes; a year-only event renders as a band, not a point; entering from the tree lands on the same node in the timeline; at 100 orgs it stays interactive (no full relayout on scroll).
-- 时间轴刻度：年份带与年份标签在 vitest 中有断言（由 T-008 移交，CR-008）。
+- 时间轴由 `tree_nodes`（成立年 + 精度）与 `tree_edges`（关系 + 日期）客户端派生（CR-013；不建 `timeline_events` 视图）：**episode** = 无向连通分量，≥2 组织的分量画成分组通道；没有关系边的组织进入 `无谱系` 条带并同样可聚焦——从树屏带 `?focus=` 进入时间轴，同一组织高亮且滚动可见（孤立组织也有用例），Esc 清除（FR-025）。
+- **锚点年份** = 窗口内该组织首个/末个有日期的事件（成立年或关系日期）；只有年份精度的日期画成整年带、不画点（FR-003）；跨年事件画成带。年份带与年份标签在 vitest 中有断言（由 T-008 移交，CR-008）。
+- 时间窗 `t=YYYY` / `t=YYYY-YYYY`：只渲染窗口内有事件（成立年或关系日期）的组织与关系；窗口内无事件时显示“该时段没有记录”（S-03 empty period）；解析失败仍按 T-009 规则丢弃并提示（`t` 不再提示“由 T-011 应用”，CR-013）。
+- S-03 四态：year-only bands / ranges / conflicts / empty period。conflicts 只对**聚焦组织**来自 `org_detail`（与抽屉同一事实，不选主）；**限制（CR-013）**：非聚焦组织用 `tree_nodes` 的单一成立年，全量 conflicts 态留 T-017。无日期组织单列“时间未知”，不编造位置。1024px 无横向溢出。
+- 100 组织合成夹具在真实浏览器中检查：滚动/缩放不触发重排（`layout()` 只依赖数据），操作期间保持交互；真实数据规模跑留 T-017（FR-026 的 100-org 验收同步留 T-017）。
+- `?focus=` 与 `view=timeline` 可组合；`view=timeline` 不再提示“属 T-011”（CR-013）；`view=network` 仍提示属 T-012。
 
 ### T-012 acceptance criteria
 - Click an org → its lineage chain highlighted, rest dimmed; Esc restores the exact previous view (pan/zoom/filters); each of the five relation types has its own encoding in the legend.

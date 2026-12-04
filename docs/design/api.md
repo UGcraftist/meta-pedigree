@@ -41,7 +41,7 @@ operators and error shapes.
 | `GET relation_types` / `GET stance_axes` | controlled vocabulary (registry) | US-024 |
 | `GET stances?party_org_id=eq.<id>` | party stances incl. to-China / to-US axes (R1 returns empty) | US-024 |
 | `GET audit_log?entity=eq.fact&entity_id=eq.<id>` | editor-only audit trail | US-021 |
-| `GET timeline_events?order=start_date` | timeline view (view lands with T-011) | US-010 |
+| —（不建 `timeline_events`，CR-013） | timeline derives client-side from `tree_nodes` + `tree_edges` | US-010 |
 
 ## Write surface (Must, T-007 · migration `write_rpc`，编号见 data-model.md 迁移台账)
 

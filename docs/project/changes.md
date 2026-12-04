@@ -259,3 +259,34 @@ Fixed in `ccb172e` + `6eba02c`: running-coverage gap bands (a long earlier role 
 while an undated role exists, person→org orientation guard, day-granular FR-019 boundary, `onLoaded` clears a
 stale ignored-focus banner, precision letters, gap label no longer overstates a covered day, probe pins the
 1992–2004 org→org range, ledger row order, deferred-state wording in plan/CR.
+
+## CR-013 — T-011 timeline derives client-side; `timeline_events` retired
+
+**Context.** T-011 (S-03 timeline) was planned around a `timeline_events` read view. The advisor review of the
+plan (2026-12-04) found: (a) the view is not needed — `tree_nodes` (founding year + precision) and
+`tree_edges` (relation, date, precision) are already fetched for the tree, so the timeline can derive from the
+same payload, and a new view would be a one-way door with an owner SQL paste; (b) `t` is already promised to
+T-011 in shipped URL-state text and `ux.md` S-03, so it cannot be silently left to T-013; (c) "episode" and
+"anchor years" are undefined in every document, and a "≥2 orgs" filter would make 21 of the 24 current orgs
+unreachable from the tree; (d) S-03's declared `conflicts` state is structurally unavailable from
+`tree_nodes` (one pre-picked `founded_date`), so the timeline would contradict the drawer for Boston Dynamics.
+
+**Decision (UGcraftist, 2026-12-04).**
+1. **Retire `timeline_events`**: the S-03 timeline derives on the client from `tree_nodes` + `tree_edges`.
+   `api.md` and `architecture.md` are amended; `DR-0005` keeps its accepted text and gains a pointer to this
+   CR (an accepted decision record is not rewritten in place).
+2. **Episode** = a connected component of the undirected org graph (relation edges only). Every org appears:
+   components of two or more orgs get a lane group; orgs with no relation edge render in a separate
+   `无谱系` strip, still focusable — so FR-025's "same object focused in every view" holds for all orgs.
+   **Anchor years** = each org's first and last dated event (founding year, or the date on its relations) in
+   the displayed window; a year-precision date is a band, never a point (FR-003).
+3. **`t` is applied in T-011**: a minimal year window (`t=YYYY` or `t=YYYY-YYYY`) filters which orgs and
+   relation events render (an event is in the window when its year is); the "由 T-011 应用" notice is retired,
+   and `view=timeline` stops being reported as unbuilt. `view=network` keeps its T-012 notice.
+4. **Conflicts (S-03 state)**: the focused org's disputed facts come from the already-available
+   `org_detail` fetch and are shown beside the timeline; orgs that are not focused use `tree_nodes`' single
+   founding value, and the T-011 AC carries a **限制（CR-013）** line: the full conflicts state for every org
+   needs per-org detail (or a new view) and moves to T-017. This keeps the two surfaces from contradicting
+   each other on screen.
+5. **Door**: two-way (no schema, no data, no migration); the 100-org check is a real-browser check on a
+   synthetic fixture, with the real-data run deferred to T-017.
