@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { KINDS, REGIONS, timeFilterValue, type FilterState } from './model';
+import { KINDS, composeFilters, timeFilterValue, type FilterState } from './model';
 
 interface FilterPanelProps {
   state: FilterState;
-  /** countries present in the data, so the region menu never offers an empty value */
+  /** the raw `f` so a no-op Apply keeps the link's author order */
+  raw: string | null;
+  /** countries present in the data; never a hard-coded vocabulary */
   regions: string[];
   onApply: (value: string | null) => void;
 }
@@ -13,11 +15,12 @@ interface FilterPanelProps {
  * controller; the axes it shows are the ones `tree_nodes` can answer (time,
  * region, kind) — confidence/source arrive with the fact-derived half (T-013b).
  */
-export function FilterPanel({ state, regions, onApply }: FilterPanelProps) {
+export function FilterPanel({ state, raw, regions, onApply }: FilterPanelProps) {
   const [region, setRegion] = useState(state.region ?? '');
   const [kind, setKind] = useState(state.kind ?? '');
   const [from, setFrom] = useState(state.time ? String(state.time.from) : '');
   const [to, setTo] = useState(state.time ? String(state.time.to) : '');
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setRegion(state.region ?? '');
@@ -27,12 +30,14 @@ export function FilterPanel({ state, regions, onApply }: FilterPanelProps) {
   }, [state]);
 
   const apply = () => {
-    const parts: string[] = [];
+    const hasInput = from.trim() !== '' || to.trim() !== '';
     const time = timeFilterValue(from, to);
-    if (time) parts.push(`time:${time}`);
-    if (region) parts.push(`region:${region}`);
-    if (kind) parts.push(`kind:${kind}`);
-    onApply(parts.length > 0 ? parts.join(',') : null);
+    if (hasInput && time === null) {
+      setError('年份需为四位数字，例如 2015；区间可留空一端。');
+      return;
+    }
+    setError(null);
+    onApply(composeFilters(raw, { time, region: region || null, kind: kind || null }));
   };
 
   const reset = () => onApply(null);
@@ -46,14 +51,14 @@ export function FilterPanel({ state, regions, onApply }: FilterPanelProps) {
         apply();
       }}
     >
-      <span className="muted">筛选</span>
+      <span className="muted">筛选（成立年）</span>
       <label>
         时间
         <input
           value={from}
           inputMode="numeric"
           maxLength={4}
-          aria-label="起始年份"
+          aria-label="筛选起始年份"
           placeholder="YYYY"
           onChange={(e) => setFrom(e.target.value)}
         />
@@ -62,7 +67,7 @@ export function FilterPanel({ state, regions, onApply }: FilterPanelProps) {
           value={to}
           inputMode="numeric"
           maxLength={4}
-          aria-label="结束年份"
+          aria-label="筛选结束年份"
           placeholder="YYYY"
           onChange={(e) => setTo(e.target.value)}
         />
@@ -71,7 +76,7 @@ export function FilterPanel({ state, regions, onApply }: FilterPanelProps) {
         地区
         <select value={region} onChange={(e) => setRegion(e.target.value)} aria-label="地区">
           <option value="">全部</option>
-          {(regions.length > 0 ? regions : REGIONS).map((code) => (
+          {regions.map((code) => (
             <option key={code} value={code}>
               {code}
             </option>
@@ -92,6 +97,11 @@ export function FilterPanel({ state, regions, onApply }: FilterPanelProps) {
       <button className="ghost" type="submit">
         应用
       </button>
+      {error && (
+        <span className="error" role="alert">
+          {error}
+        </span>
+      )}
       <button className="ghost" type="button" onClick={reset}>
         重置
       </button>

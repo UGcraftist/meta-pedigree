@@ -10,7 +10,7 @@ import { useTheme } from '../../lib/theme';
 import { TimelineScreen } from '../timeline/TimelineScreen';
 import { NetworkScreen } from '../network/NetworkScreen';
 import { FilterPanel } from '../search/FilterPanel';
-import { applyFilters, missingCounts, parseFilters } from '../search/model';
+import { applyToTree, composeFilters, missingCounts, parseFilters } from '../search/model';
 import type { RelationEdgeRow } from '../../lib/types';
 import type { RelationTypeMetaRow } from '../../lib/api';
 
@@ -76,18 +76,27 @@ export function TreeScreen({
   // S-06 (T-013a): the filter layer sits upstream of every rendering, so the
   // tree, table, timeline and network all show the same filtered dataset.
   const filterParse = useMemo(() => parseFilters(url.state.filters), [url.state.filters]);
-  const filtered = useMemo(() => {
-    const nodes = applyFilters(data.nodes, filterParse.state);
-    const keep = new Set(nodes.map((node) => node.id));
-    const edges = data.edges.filter((edge) => keep.has(edge.child_org_id) && keep.has(edge.parent_org_id));
-    return { nodes, edges };
-  }, [data, filterParse.state]);
-  const missing = useMemo(() => missingCounts(data.nodes), [data.nodes]);
   const regionOptions = useMemo(
     () =>
       [...new Set(data.nodes.map((node) => node.country_code).filter((code): code is string => Boolean(code)))].sort(),
     [data.nodes],
   );
+  // A region with no org in the current data is dropped (and said), so the
+  // active filter can never be invisible in the select (CR-015).
+  const regionKnown = filterParse.state.region === null || regionOptions.includes(filterParse.state.region);
+  const filterState = useMemo(
+    () => ({ ...filterParse.state, region: regionKnown ? filterParse.state.region : null }),
+    [filterParse.state, regionKnown],
+  );
+  const filtered = useMemo(
+    () => applyToTree(data.nodes, data.edges, filterState),
+    [data.nodes, data.edges, filterState],
+  );
+  const filteredRelations = useMemo(() => {
+    const ids = new Set(filtered.nodes.map((node) => node.id));
+    return relations.filter((relation) => ids.has(relation.subject_id) && ids.has(relation.object_id));
+  }, [relations, filtered.nodes]);
+  const missing = useMemo(() => missingCounts(data.nodes), [data.nodes]);
   const setFilters = (value: string | null) => {
     setFilterNotice(null);
     urlController.set({ ...urlController.get().state, filters: value });
@@ -105,11 +114,22 @@ export function TreeScreen({
   // A partially invalid `f` is rewritten to the accepted parts (T-009 contract:
   // a shared link is preserved, but an unparseable value cannot stay applied).
   useEffect(() => {
-    if (url.state.filters !== null && filterParse.normalized !== url.state.filters) {
-      setFilterNotice(`筛选条件已按支持范围收紧：原值 ${url.state.filters}。`);
-      urlController.set({ ...urlController.get().state, filters: filterParse.normalized });
+    if (url.state.filters === null) return;
+    const target = composeFilters(url.state.filters, {
+      time: filterState.time
+        ? `${filterState.time.from}${filterState.time.to !== filterState.time.from ? `-${filterState.time.to}` : ''}`
+        : null,
+      region: filterState.region,
+      kind: filterState.kind,
+    });
+    if (target !== url.state.filters) {
+      const reason = !regionKnown
+        ? `地区 ${filterParse.state.region} 不在当前数据中，已忽略。`
+        : `筛选条件已按支持范围收紧：原值 ${url.state.filters}。`;
+      setFilterNotice(reason);
+      urlController.set({ ...urlController.get().state, filters: target });
     }
-  }, [url.state.filters, filterParse.normalized, urlController]);
+  }, [url.state.filters, filterState, regionKnown, filterParse.state.region, urlController]);
 
   const forest = useMemo(() => buildForest(filtered.nodes, filtered.edges), [filtered]);
 
@@ -130,8 +150,8 @@ export function TreeScreen({
   // it and calls onMissing for an id that is neither. A stale link is dropped
   // with a one-line notice, never guessed or re-pointed at another object.
   useEffect(() => {
-    if (focusId && forest.all.has(focusId)) setFocusNotice(null);
-  }, [focusId, forest]);
+    if (focusId && nameById.has(focusId)) setFocusNotice(null);
+  }, [focusId, nameById]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -313,7 +333,8 @@ export function TreeScreen({
             Meta Pedigree <span className="tag">内部预览</span>
           </h1>
           <p className="muted">
-            具身智能谱系 · {data.nodes.length} 个组织 · {data.edges.length} 条亲缘边
+            具身智能谱系 · {filtered.nodes.length}/{data.nodes.length} 个组织 · {filtered.edges.length}/
+            {data.edges.length} 条亲缘边
           </p>
         </div>
         <div className="head-actions">
@@ -384,7 +405,7 @@ export function TreeScreen({
         </div>
       )}
 
-      <FilterPanel state={filterParse.state} regions={regionOptions} onApply={setFilters} />
+      <FilterPanel state={filterState} raw={url.state.filters} regions={regionOptions} onApply={setFilters} />
       <p className="muted" role="status">
         缺失：时间 {missing.time} · 地区 {missing.region} · 类型 {missing.kind}
         {filtered.nodes.length === 0 ? ' · 没有符合条件的组织' : ''}
@@ -394,10 +415,7 @@ export function TreeScreen({
         {view === 'network' ? (
           <NetworkScreen
             nodes={filtered.nodes}
-            relations={relations.filter(
-              (r) =>
-                filtered.nodes.some((n) => n.id === r.subject_id) && filtered.nodes.some((n) => n.id === r.object_id),
-            )}
+            relations={filteredRelations}
             relationTypes={relationTypes}
             relationsError={relationsError}
             focusId={focusId}
@@ -555,7 +573,7 @@ export function TreeScreen({
           </div>
         )}
         {focusId &&
-          (forest.all.has(focusId) ? (
+          (nameById.has(focusId) ? (
             <DetailDrawer
               orgId={focusId}
               nameById={nameById}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TreeNodeRow } from '../../lib/types';
-import { applyFilters, missingCounts, parseFilters, timeFilterValue } from './model';
+import { applyFilters, applyToTree, composeFilters, missingCounts, parseFilters, timeFilterValue } from './model';
 
 function node(over: Partial<TreeNodeRow> & { id: string }): TreeNodeRow {
   return {
@@ -54,6 +54,13 @@ describe('parseFilters', () => {
     expect(parseFilters('time:2015').state.time).toEqual({ from: 2015, to: 2015 });
   });
 
+  it('rejects a token with more than two year segments', () => {
+    const parsed = parseFilters('time:2020-2024-2030');
+    expect(parsed.state.time).toBeNull();
+    expect(parsed.normalized).toBeNull();
+    expect(parsed.notices.join(' ')).toContain('年份');
+  });
+
   it('handles empty and null input', () => {
     expect(parseFilters(null)).toEqual({
       state: { time: null, region: null, kind: null },
@@ -74,6 +81,28 @@ describe('applyFilters', () => {
     expect(applyFilters(NODES, state).map((n) => n.id)).toEqual(['a', 'c']);
     expect(applyFilters(NODES, parseFilters('time:2000-2024').state).map((n) => n.id)).toEqual(['b', 'd']);
     expect(applyFilters(NODES, parseFilters('region:US,time:2000-2024').state)).toEqual([]);
+  });
+});
+
+describe('composeFilters (no-op Apply keeps author order)', () => {
+  it('replaces values in place and appends new axes', () => {
+    expect(composeFilters('kind:lab,region:US', { time: null, region: 'CN', kind: 'lab' })).toBe('kind:lab,region:CN');
+    expect(composeFilters('region:US,kind:lab', { time: '2000-2024', region: 'US', kind: 'lab' })).toBe(
+      'region:US,kind:lab,time:2000-2024',
+    );
+    expect(composeFilters(null, { time: null, region: null, kind: null })).toBeNull();
+  });
+});
+
+describe('applyToTree', () => {
+  it('keeps only edges whose both ends survived', () => {
+    const edges = [
+      { parent_org_id: 'a', child_org_id: 'b' },
+      { parent_org_id: 'c', child_org_id: 'd' },
+    ];
+    const tree = applyToTree(NODES, edges, parseFilters('region:US').state);
+    expect(tree.nodes.map((node) => node.id)).toEqual(['a', 'c']);
+    expect(tree.edges).toEqual([]);
   });
 });
 

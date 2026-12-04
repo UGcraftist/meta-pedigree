@@ -32,7 +32,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 | T-013b | S-05 search + fact-derived filters: `0011_search` (`search_entities` over orgs/persons/aliases-as-sourced-facts), confidence/source axes, `pushState` history (FR-024), alias-hit and person-vs-org groups | M2 | none | FR-005,023,024 | S-05 | DR-0001 | 1.5 | T-013a | todo |
 | T-014 | S-10 entry & verify station UI: create/edit org/person/fact/relation/source, registry-typed relation, stance axes, validation naming dangling ids, audit trail, merge decision; calls T-007 RPCs | M2 | none | FR-006,007,008,009,014 | S-10 | DR-0003, DR-0005 | 2.0 | T-007 | todo |
 | T-015 | Share/export: URL snapshot + PNG/SVG export with source appendix, CSV/JSON subset export (Should — build only after Must is green) | M2 | none | FR-027,028 (Should) | S-06 | DR-0001 | 1.0 | T-012 | todo |
-| T-016 | S-08 error/empty states (empty tree, no results, failed save) | M2 | none | — | S-08 | DR-0001 | 0.5 | T-013 | todo |
+| T-016 | S-08 error/empty states (empty tree, no results, failed save) | M2 | none | — | S-08 | DR-0001 | 0.5 | T-013b | todo |
 | T-017 | Expand seeds to 100 orgs + persons + relations; party fixture (FR-011 fields, China/US axes); data quality run（FR-017 的人物屏在 T-024；as-of per fact 见 CR-010） | M2 | none | FR-010,011,024 | — | DR-0003 | 2.0 | T-014 | todo |
 | T-018 | Security: Supabase Auth invite (single editor), RLS editor policies + negative tests (anon denied), audit actor from JWT, headers per TH-01…TH-05, log hygiene | M2 | none | NFR-08 | TH-01…TH-08 | DR-0005 | 0.5 | T-007 | todo |
 | T-019 | Deploy: Cloudflare Pages (`wrangler pages deploy`, env vars) + Supabase project (dev/prod separation, backup/restore runbook) | M2 | none | NFR-07 | — | DR-0005 | 0.5 | T-018 | todo |
@@ -111,11 +111,11 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - 关系网视图（S-04，第三个 tab，`view=network`）读 `relation_edges`（`0010_relation_edges`，CR-014）：每条边是已发布 public org→org 关系，聚合按 `(pair, predicate)` 且保留 `fact_id` 列表；图例由注册表驱动（`code`/`label_zh`/`implied_parent`），未知 code 用通用样式 + 原码（FR-009/FR-013）；`tree/layout.ts` 的硬编码映射退役（`parent_of`/`subsidiary_of`/`spin_out_of` 不是注册表 code）。
 - 点击组织 → 血缘链（祖先 ∪ 后代 ∪ 自身，仅沿 `implied_parent` 边、按 0003 的极性）高亮，其余变暗；非谱系边（allied_with/related_to 等）渲染但不传递链（FR-012）。hover 邻域变暗，布局不重跑。
 - 布局是纯函数：d3-force 以固定 seed + 同步 tick 预算后冻结，同一 (数据, seed) 位置一致（vitest）；"paused layout" 是默认态，`重排` 用下一个临时 seed，不进 URL。
-- Esc 恢复聚焦前的完整视图：快照 `{UrlState, transform}`（树与关系网都适用）；无焦点时 Esc 不动作、不得重置缩放；深链焦点清除但不伪造“上一视图”；聚焦期间 pan/zoom 后 Esc 按“exact previous view”回退。filters 尚无（T-013），快照已包含，届时无需改 T-012。
+- Esc 恢复聚焦前的完整视图：快照 `{UrlState, transform}`（树与关系网都适用）；无焦点时 Esc 不动作、不得重置缩放；深链焦点清除但不伪造“上一视图”；聚焦期间 pan/zoom 后 Esc 按“exact previous view”回退。filters 由 T-013a 提供，快照已包含，届时无需改 T-012。
 - `?focus=` 为人物时关系网按“非组织”处理（链/变暗忽略，PersonDrawer 保留）；`t` 保留但不应用，提示“只在时间轴视图生效”（FR-025 保留状态）。
 - 状态：S-04 的 1,500 关系加载与 paused layout、hover-neighbourhood；40 关系与 1,500 关系用 dev 合成夹具；真实多类型演示留 T-017（种子无 merged_into/renamed_from/allied_with 实例）；FR-026 的验收仍由 T-020 判定，本任务只报告证据。
 - 键盘路径：Tab 到画布、Enter/Space 聚焦节点、Esc 退出（与树一致；方向键导航尚未实现，见 T-020 的无障碍检查）；1024px 无横向溢出。
-- 注：`ux.md:120` 的返回键历史改为 FR-024/T-013（CR-014）；本任务不实现 pushState 历史。
+- 注：`ux.md:124` 的返回键历史改为 FR-024/T-013（CR-014）；本任务不实现 pushState 历史。
 
 ### T-013a acceptance criteria
 - S-06 filters combine over `tree_nodes`: time (founding-year overlap), region (`country_code`), kind; the `f` value is written through the URL controller and survives reload; author order is preserved, never sorted; duplicates are deduped in place; unknown axes/values are dropped with a notice naming the raw text (vocabulary validation lives in the feature, `FILTER_RE` stays syntactic).

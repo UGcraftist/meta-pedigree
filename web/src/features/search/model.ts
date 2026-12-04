@@ -63,13 +63,13 @@ export function parseFilters(raw: string | null): FilterParse {
     const axis = text.slice(0, colon) as FilterAxis;
     const value = text.slice(colon + 1);
     if (axis === 'time') {
-      const range = value.split('-');
-      const from = Number.parseInt(range[0], 10);
-      const to = range[1] ? Number.parseInt(range[1], 10) : from;
-      if (!YEAR_RE.test(range[0]) || (range[1] !== undefined && !YEAR_RE.test(range[1]))) {
+      if (!/^\d{4}(-\d{4})?$/.test(value)) {
         notices.push(`时间筛选 ${value} 不是年份或年份区间，已忽略。`);
         continue;
       }
+      const range = value.split('-');
+      const from = Number.parseInt(range[0], 10);
+      const to = range[1] ? Number.parseInt(range[1], 10) : from;
       if (seen.has('time')) {
         notices.push('时间筛选出现多次，已采用最后一个。');
         kept[seen.get('time')!] = `time:${value}`;
@@ -144,6 +144,49 @@ export function missingCounts(nodes: TreeNodeRow[]): MissingCounts {
     region: nodes.filter((node) => !node.country_code).length,
     kind: nodes.filter((node) => !node.kind).length,
   };
+}
+
+/**
+ * Rebuild `f` from the existing raw token order, replacing values in place and
+ * appending new axes — a no-op Apply must not reorder a valid link.
+ */
+export function composeFilters(
+  raw: string | null,
+  values: { time: string | null; region: string | null; kind: string | null },
+): string | null {
+  const tokens = raw
+    ? raw
+        .split(',')
+        .map((token) => token.trim())
+        .filter(Boolean)
+    : [];
+  const order: string[] = [];
+  const seen = new Set<string>();
+  for (const token of tokens) {
+    const axis = token.slice(0, token.indexOf(':'));
+    if (axis !== 'time' && axis !== 'region' && axis !== 'kind') continue;
+    if (seen.has(axis)) continue;
+    seen.add(axis);
+    order.push(axis);
+  }
+  for (const axis of ['time', 'region', 'kind']) if (!seen.has(axis)) order.push(axis);
+  const parts: string[] = [];
+  for (const axis of order) {
+    const value = values[axis as 'time' | 'region' | 'kind'];
+    if (value) parts.push(`${axis}:${value}`);
+  }
+  return parts.length > 0 ? parts.join(',') : null;
+}
+
+/** The filtered `tree_nodes` payload plus the edges whose both ends survive. */
+export function applyToTree<T extends { child_org_id: string; parent_org_id: string }>(
+  nodes: TreeNodeRow[],
+  edges: T[],
+  state: FilterState,
+): { nodes: TreeNodeRow[]; edges: T[] } {
+  const kept = applyFilters(nodes, state);
+  const ids = new Set(kept.map((node) => node.id));
+  return { nodes: kept, edges: edges.filter((edge) => ids.has(edge.child_org_id) && ids.has(edge.parent_org_id)) };
 }
 
 /** `1980-2000` for the UI; `null` when both bounds are empty. */
