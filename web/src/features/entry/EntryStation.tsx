@@ -1,5 +1,20 @@
 import { useEffect, useState } from 'react';
-import { submitFact, upsertFact, upsertOrg, upsertPerson, upsertRelationType, upsertSource } from '../../lib/api';
+import {
+  fetchOrgCandidates,
+  fetchOrgDetail,
+  fetchPersonDetail,
+  fetchRecentAudit,
+  recordMergeDecision,
+  submitFact,
+  upsertFact,
+  upsertOrg,
+  upsertPerson,
+  upsertRelationType,
+  upsertSource,
+  upsertStance,
+  upsertStanceAxis,
+  type AuditRow,
+} from '../../lib/api';
 import {
   buildOrgPayload,
   buildPersonPayload,
@@ -14,7 +29,7 @@ import {
   type SourceForm,
 } from './model';
 
-type Tab = 'org' | 'person' | 'relation' | 'source' | 'registry';
+type Tab = 'org' | 'person' | 'relation' | 'source' | 'registry' | 'stance' | 'audit';
 
 const KINDS = ['company', 'lab', 'program', 'team', 'government', 'other'] as const;
 const SOURCE_KINDS = ['article', 'interview', 'book', 'filing', 'dataset', 'video', 'other'] as const;
@@ -70,6 +85,14 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
   const [errors, setErrors] = useState<string[]>([]);
   const [saved, setSaved] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editOrgId, setEditOrgId] = useState('');
+  const [editPersonId, setEditPersonId] = useState('');
+  const [baselineOrg, setBaselineOrg] = useState<OrgForm | null>(null);
+  const [baselinePerson, setBaselinePerson] = useState<PersonForm | null>(null);
+  const [candidates, setCandidates] = useState<{ id: string; name: string; kind: string }[]>([]);
+  const [audit, setAudit] = useState<AuditRow[]>([]);
+  const [axis, setAxis] = useState({ code: '', labelZh: '', labelEn: '', min: '-1', max: '1' });
+  const [stance, setStance] = useState({ party: '', axisCode: '', value: '0' });
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -123,6 +146,109 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
     }
   };
 
+  const loadOrg = async () => {
+    setErrors([]);
+    try {
+      const row = await fetchOrgDetail(editOrgId.trim());
+      if (!row) {
+        setErrors(['该组织不存在或对当前账号不可见。']);
+        return;
+      }
+      const next: OrgForm = {
+        ...EMPTY_ORG,
+        id: row.id,
+        name: row.name,
+        kind: row.kind,
+        country: row.country_code ?? '',
+        foundedYear: row.founded_date ? row.founded_date.slice(0, 4) : '',
+      };
+      setOrg(next);
+      setBaselineOrg(next);
+      setCandidates([]);
+      setSaved(row.id);
+    } catch (e) {
+      setErrors([mapEntryError(e instanceof Error ? e.message : String(e))]);
+    }
+  };
+
+  const loadPerson = async () => {
+    setErrors([]);
+    try {
+      const row = await fetchPersonDetail(editPersonId.trim());
+      if (!row) {
+        setErrors(['该人物不存在或对当前账号不可见。']);
+        return;
+      }
+      const next: PersonForm = {
+        ...EMPTY_PERSON,
+        id: row.id,
+        name: row.name,
+        country: row.country_code ?? '',
+        birthYear: row.birth_date ? row.birth_date.slice(0, 4) : '',
+        deathYear: row.death_date ? row.death_date.slice(0, 4) : '',
+      };
+      setPerson(next);
+      setBaselinePerson(next);
+      setSaved(row.id);
+    } catch (e) {
+      setErrors([mapEntryError(e instanceof Error ? e.message : String(e))]);
+    }
+  };
+
+  const touchedOrg = (): string[] => {
+    if (!org.id || !baselineOrg) return [];
+    const keys: string[] = ['name'];
+    if (org.kind !== baselineOrg.kind) keys.push('kind');
+    if (org.country !== baselineOrg.country) keys.push('country_code');
+    if (org.foundedYear !== baselineOrg.foundedYear) keys.push('founded_date');
+    if (org.visibility !== baselineOrg.visibility) keys.push('visibility');
+    if (org.noSource !== baselineOrg.noSource) keys.push('no_source');
+    if (org.sourceUrl !== '' || org.sourceTitle !== '') keys.push('sources');
+    return keys;
+  };
+
+  const touchedPerson = (): string[] => {
+    if (!person.id || !baselinePerson) return [];
+    const keys: string[] = ['name'];
+    if (person.country !== baselinePerson.country) keys.push('country_code');
+    if (person.birthYear !== baselinePerson.birthYear) keys.push('birth_date');
+    if (person.deathYear !== baselinePerson.deathYear) keys.push('death_date');
+    if (person.visibility !== baselinePerson.visibility) keys.push('visibility');
+    return keys;
+  };
+
+  const findCandidates = async () => {
+    setErrors([]);
+    try {
+      const rows = await fetchOrgCandidates(org.name);
+      setCandidates(rows.filter((row) => row.id !== org.id));
+    } catch (e) {
+      setErrors([mapEntryError(e instanceof Error ? e.message : String(e))]);
+    }
+  };
+
+  const recordDecision = async () => {
+    if (candidates.length < 2 || org.sourceUrl.trim() === '') return;
+    setErrors([]);
+    setBusy(true);
+    try {
+      const sourceId = await upsertSource({
+        url: org.sourceUrl.trim(),
+        title: org.sourceTitle.trim() || '同名决策来源',
+      });
+      await recordMergeDecision(
+        candidates.map((row) => row.id),
+        sourceId,
+        'keep_separate',
+      );
+      setSaved('已记录“保持独立”决策');
+    } catch (e) {
+      setErrors([mapEntryError(e instanceof Error ? e.message : String(e))]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const field = (label: string, input: React.ReactNode) => (
     <label>
       {label}
@@ -147,6 +273,8 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
               ['relation', '关系'],
               ['source', '来源'],
               ['registry', '词语表'],
+              ['stance', '立场'],
+              ['audit', '审计'],
             ] as [Tab, string][]
           ).map(([value, label]) => (
             <button
@@ -166,9 +294,15 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
             className="station-form"
             onSubmit={(e) => {
               e.preventDefault();
-              void submit(() => buildOrgPayload(org), upsertOrg);
+              void submit(() => buildOrgPayload(org, touchedOrg()), upsertOrg);
             }}
           >
+            <div className="station-load">
+              <input value={editOrgId} onChange={(e) => setEditOrgId(e.target.value)} placeholder="已有组织 UUID" />
+              <button type="button" className="ghost" onClick={() => void loadOrg()}>
+                载入组织
+              </button>
+            </div>
             {field('名称', <input value={org.name} onChange={(e) => setOrg({ ...org, name: e.target.value })} />)}
             {field(
               '类型',
@@ -229,6 +363,30 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
             <button type="submit" disabled={busy}>
               {busy ? '保存中…' : '保存组织'}
             </button>
+            <div className="station-candidates">
+              <button type="button" className="ghost" onClick={() => void findCandidates()}>
+                查找同名候选
+              </button>
+              {candidates.length > 0 && (
+                <ul>
+                  {candidates.map((row) => (
+                    <li key={row.id}>
+                      {row.name} · {row.kind} · <code>{row.id}</code>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {candidates.length >= 2 && (
+                <button
+                  type="button"
+                  className="ghost"
+                  disabled={busy || org.sourceUrl.trim() === ''}
+                  onClick={() => void recordDecision()}
+                >
+                  记录“保持独立”决策（需来源 URL）
+                </button>
+              )}
+            </div>
           </form>
         )}
 
@@ -237,9 +395,19 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
             className="station-form"
             onSubmit={(e) => {
               e.preventDefault();
-              void submit(() => buildPersonPayload(person), upsertPerson);
+              void submit(() => buildPersonPayload(person, touchedPerson()), upsertPerson);
             }}
           >
+            <div className="station-load">
+              <input
+                value={editPersonId}
+                onChange={(e) => setEditPersonId(e.target.value)}
+                placeholder="已有人物 UUID"
+              />
+              <button type="button" className="ghost" onClick={() => void loadPerson()}>
+                载入人物
+              </button>
+            </div>
             {field(
               '姓名',
               <input value={person.name} onChange={(e) => setPerson({ ...person, name: e.target.value })} />,
@@ -498,6 +666,117 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
               {busy ? '保存中…' : '保存谓词'}
             </button>
           </form>
+        )}
+
+        {tab === 'stance' && (
+          <div className="station-form">
+            <h3>新建立场轴</h3>
+            <label>
+              编码
+              <input
+                value={axis.code}
+                onChange={(e) => setAxis({ ...axis, code: e.target.value })}
+                placeholder="left_right"
+              />
+            </label>
+            <label>
+              中文标签
+              <input value={axis.labelZh} onChange={(e) => setAxis({ ...axis, labelZh: e.target.value })} />
+            </label>
+            <label>
+              英文标签
+              <input value={axis.labelEn} onChange={(e) => setAxis({ ...axis, labelEn: e.target.value })} />
+            </label>
+            <label>
+              最小
+              <input value={axis.min} onChange={(e) => setAxis({ ...axis, min: e.target.value })} />
+            </label>
+            <label>
+              最大
+              <input value={axis.max} onChange={(e) => setAxis({ ...axis, max: e.target.value })} />
+            </label>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setErrors([]);
+                setBusy(true);
+                upsertStanceAxis({
+                  code: axis.code.trim(),
+                  label_zh: axis.labelZh.trim(),
+                  label_en: axis.labelEn.trim(),
+                  scale_min: Number(axis.min),
+                  scale_max: Number(axis.max),
+                })
+                  .then((code) => setSaved(`已建立立场轴 ${code}`))
+                  .catch((e: unknown) => setErrors([mapEntryError(e instanceof Error ? e.message : String(e))]))
+                  .finally(() => setBusy(false));
+              }}
+            >
+              保存立场轴
+            </button>
+            <h3>挂一条立场</h3>
+            <label>
+              政党/组织 ID
+              <input
+                value={stance.party}
+                onChange={(e) => setStance({ ...stance, party: e.target.value })}
+                placeholder="UUID"
+              />
+            </label>
+            <label>
+              轴编码
+              <input value={stance.axisCode} onChange={(e) => setStance({ ...stance, axisCode: e.target.value })} />
+            </label>
+            <label>
+              值
+              <input value={stance.value} onChange={(e) => setStance({ ...stance, value: e.target.value })} />
+            </label>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setErrors([]);
+                setBusy(true);
+                upsertStance({
+                  party_org_id: stance.party.trim(),
+                  axis_code: stance.axisCode.trim(),
+                  value: Number(stance.value),
+                })
+                  .then((id) => setSaved(`已建立立场 ${id}（草稿）`))
+                  .catch((e: unknown) => setErrors([mapEntryError(e instanceof Error ? e.message : String(e))]))
+                  .finally(() => setBusy(false));
+              }}
+            >
+              保存立场（草稿）
+            </button>
+          </div>
+        )}
+
+        {tab === 'audit' && (
+          <div className="station-form">
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => {
+                fetchRecentAudit()
+                  .then(setAudit)
+                  .catch((e: unknown) => setErrors([mapEntryError(e instanceof Error ? e.message : String(e))]));
+              }}
+            >
+              刷新审计
+            </button>
+            <ul className="station-audit">
+              {audit.map((row) => (
+                <li key={row.id}>
+                  {new Date(row.at).toLocaleString()} · {row.actor_email ?? '—'} · {row.action} ·{' '}
+                  {Object.entries(row.summary)
+                    .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
+                    .join(' · ')}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
         {errors.length > 0 && (

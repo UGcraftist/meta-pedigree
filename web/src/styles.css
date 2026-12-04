@@ -224,3 +224,10 @@ th { background: var(--paper-2); font-weight: 600; }
 .station-saved { color: #2f6b3a; }
 .fact-status { margin-left: 8px; padding: 1px 6px; font-size: 11px; }
 .history { list-style: none; padding: 0; font-size: 12px; display: grid; gap: 4px; }
+
+/* T-014b: entry station edit/candidates/stance/audit */
+.station-load { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; }
+.station-load input { flex: 1; }
+.station-candidates { grid-column: 1 / -1; display: grid; gap: 6px; font-size: 12px; }
+.station-candidates ul { margin: 0; padding-left: 18px; }
+.station-audit { grid-column: 1 / -1; list-style: none; padding: 0; font-size: 12px; display: grid; gap: 4px; max-height: 45vh; overflow: auto; }

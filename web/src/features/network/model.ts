@@ -49,12 +49,10 @@ export interface NetworkModel {
   registryOnly: string[];
 }
 
-const PARENT_BY_OBJECT = new Set(['split_from', 'controlled_by', 'merged_into']);
-
-/** Orientation of an implied_parent edge, matching 0003_tree_direction.sql. */
+/** Orientation comes from the registry (`parent_end`, 0013), never a code list. */
 export function orient(edge: RelationEdgeRow): { from: string; to: string } {
   if (!edge.implied_parent) return { from: edge.subject_id, to: edge.object_id };
-  if (PARENT_BY_OBJECT.has(edge.predicate_code)) return { from: edge.object_id, to: edge.subject_id };
+  if (edge.parent_end === 'object') return { from: edge.object_id, to: edge.subject_id };
   return { from: edge.subject_id, to: edge.object_id };
 }
 

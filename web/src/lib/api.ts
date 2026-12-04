@@ -99,13 +99,14 @@ export interface RelationTypeMetaRow {
   subject_kinds: string[] | null;
   object_kinds: string[] | null;
   is_active: boolean;
+  parent_end: 'subject' | 'object';
 }
 
 /** Registry metadata for the network legend (T-012/CR-014); editor session only. */
 export async function fetchRelationTypes(): Promise<RelationTypeMetaRow[]> {
   const { data, error } = await supabase
     .from('relation_types')
-    .select('code,label_zh,label_en,implied_parent,subject_kinds,object_kinds,is_active');
+    .select('code,label_zh,label_en,implied_parent,parent_end,subject_kinds,object_kinds,is_active');
   if (error) return [];
   return (data ?? []) as RelationTypeMetaRow[];
 }
@@ -256,4 +257,47 @@ export async function fetchFactHistory(factIds: string[]): Promise<AuditRow[]> {
     .limit(50);
   if (error) throw new ApiError(`读取编辑历史失败: ${error.message}`);
   return (data ?? []) as AuditRow[];
+}
+
+// ── S-10 edit half (T-014b) ─────────────────────────────────────────────────
+
+/** Same-name candidates for the org form; never auto-merged (FR-014). */
+export async function fetchOrgCandidates(name: string): Promise<{ id: string; name: string; kind: string }[]> {
+  const q = name.trim();
+  if (q === '') return [];
+  const { data, error } = await supabase.from('orgs').select('id,name,kind').ilike('name', `%${q}%`).limit(10);
+  if (error) throw new ApiError(`读取同名候选失败: ${error.message}`);
+  return (data ?? []) as { id: string; name: string; kind: string }[];
+}
+
+/** Latest audit entries across entities; the global audit tab (T-014b). */
+export async function fetchRecentAudit(limit = 50): Promise<AuditRow[]> {
+  const { data, error } = await supabase
+    .from('audit_log')
+    .select('id,actor_email,action,summary,at')
+    .order('at', { ascending: false })
+    .limit(limit);
+  if (error) throw new ApiError(`读取审计失败: ${error.message}`);
+  return (data ?? []) as AuditRow[];
+}
+
+/** Record a same-name decision without merging rows (FR-014/CR-016). */
+export function recordMergeDecision(
+  candidates: string[],
+  sourceId: string,
+  decision: 'keep_separate' | 'merge_later',
+): Promise<number> {
+  return rpc<number>('record_merge_decision', {
+    p_candidates: candidates,
+    p_source_id: sourceId,
+    p_decision: decision,
+  });
+}
+
+export function upsertStanceAxis(payload: Record<string, unknown>): Promise<string> {
+  return rpc<string>('upsert_stance_axis', { payload });
+}
+
+export function upsertStance(payload: Record<string, unknown>): Promise<string> {
+  return rpc<string>('upsert_stance', { payload });
 }

@@ -116,7 +116,7 @@ export function buildOrgPayload(form: OrgForm, touched?: string[]): Built<Record
   return { ok: true, errors: [], payload };
 }
 
-export function buildPersonPayload(form: PersonForm): Built<Record<string, unknown>> {
+export function buildPersonPayload(form: PersonForm, touched?: string[]): Built<Record<string, unknown>> {
   const errors: string[] = [];
   if (form.name.trim() === '') errors.push('姓名必填。');
   if (form.country.trim() !== '' && !COUNTRY.test(form.country.trim())) errors.push('国家代码需两个字母。');
@@ -125,20 +125,21 @@ export function buildPersonPayload(form: PersonForm): Built<Record<string, unkno
   if (birth === 'invalid') errors.push('出生年份需四位数字。');
   if (death === 'invalid') errors.push('去世年份需四位数字。');
   if (errors.length > 0) return { ok: false, payload: null, errors };
-  return {
-    ok: true,
-    errors: [],
-    payload: {
-      ...(form.id ? { id: form.id } : {}),
-      name: form.name.trim(),
-      country_code: form.country.trim().toUpperCase() || null,
-      birth_date: birth && birth !== 'invalid' ? birth : null,
-      birth_precision: birth && birth !== 'invalid' ? 'year' : 'unknown',
-      death_date: death && death !== 'invalid' ? death : null,
-      death_precision: death && death !== 'invalid' ? 'year' : 'unknown',
-      visibility: form.visibility,
-    },
-  };
+  const editing = form.id !== undefined;
+  const effectiveTouched = touched ?? (editing ? ['name'] : undefined);
+  const include = (key: string) => !editing || effectiveTouched === undefined || effectiveTouched.includes(key);
+  const payload: Record<string, unknown> = { ...(form.id ? { id: form.id } : {}), name: form.name.trim() };
+  if (include('country_code')) payload.country_code = form.country.trim().toUpperCase() || null;
+  if (include('birth_date')) {
+    payload.birth_date = birth && birth !== 'invalid' ? birth : null;
+    payload.birth_precision = birth && birth !== 'invalid' ? 'year' : 'unknown';
+  }
+  if (include('death_date')) {
+    payload.death_date = death && death !== 'invalid' ? death : null;
+    payload.death_precision = death && death !== 'invalid' ? 'year' : 'unknown';
+  }
+  if (include('visibility')) payload.visibility = form.visibility;
+  return { ok: true, errors: [], payload };
 }
 
 function kindList(value: string): string[] {

@@ -69,14 +69,14 @@ export function syntheticTree(orgCount = 100): TreeData {
   return { nodes, edges };
 }
 
-const NETWORK_PREDICATES: { code: string; label: string; implied: boolean }[] = [
-  { code: 'acquired', label: '收购', implied: true },
-  { code: 'merged_into', label: '并入', implied: true },
-  { code: 'split_from', label: '拆分自', implied: true },
-  { code: 'controlled_by', label: '受控于', implied: true },
-  { code: 'renamed_from', label: '更名自', implied: false },
-  { code: 'allied_with', label: '结盟', implied: false },
-  { code: 'related_to', label: '相关', implied: false },
+const NETWORK_PREDICATES: { code: string; label: string; implied: boolean; parentEnd: 'subject' | 'object' }[] = [
+  { code: 'acquired', label: '收购', implied: true, parentEnd: 'subject' },
+  { code: 'merged_into', label: '并入', implied: true, parentEnd: 'object' },
+  { code: 'split_from', label: '拆分自', implied: true, parentEnd: 'object' },
+  { code: 'controlled_by', label: '受控于', implied: true, parentEnd: 'object' },
+  { code: 'renamed_from', label: '更名自', implied: false, parentEnd: 'subject' },
+  { code: 'allied_with', label: '结盟', implied: false, parentEnd: 'subject' },
+  { code: 'related_to', label: '相关', implied: false, parentEnd: 'subject' },
 ];
 
 export function syntheticRelationTypes(): RelationTypeMetaRow[] {
@@ -85,6 +85,7 @@ export function syntheticRelationTypes(): RelationTypeMetaRow[] {
     label_zh: predicate.label,
     label_en: null,
     implied_parent: predicate.implied,
+    parent_end: predicate.parentEnd,
     subject_kinds: ['org'],
     object_kinds: ['org'],
     is_active: true,
@@ -109,6 +110,7 @@ export function syntheticRelations(nodes: TreeNodeRow[], count = 1500): Relation
       label_zh: predicate.label,
       label_en: null,
       implied_parent: predicate.implied,
+      parent_end: predicate.parentEnd,
       relation_date: `${1950 + (i % 70)}-01-01`,
       start_precision: 'year',
       end_date: null,

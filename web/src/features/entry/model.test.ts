@@ -61,6 +61,18 @@ describe('prefilled edit payload', () => {
 });
 
 describe('person / registry / source payloads', () => {
+  it('omits untouched keys on a prefilled person edit', () => {
+    const built = buildPersonPayload({
+      name: 'Ada',
+      country: 'GB',
+      birthYear: '1815',
+      deathYear: '',
+      visibility: 'hidden',
+      id: '11111111-1111-4111-8111-111111111111',
+    });
+    expect(built.payload).toEqual({ id: '11111111-1111-4111-8111-111111111111', name: 'Ada' });
+  });
+
   it('builds person years with year precision and unknown when empty', () => {
     const built = buildPersonPayload({
       name: 'Ada',

@@ -593,6 +593,62 @@ async function insertSource(u) {
   }
 }
 
+// ── 0013: revision chain, merge decision, stance axis, parent_end ─────────
+{
+  const orgs = (await svc("orgs?select=id&limit=2")).json ?? [];
+  const created = await call(anon, "rpc/upsert_org", {
+    method: "POST",
+    token: editor.token,
+    body: { payload: { name: "T-014b Revision", founded_date: "1998-01-01", founded_precision: "year", sources: [{ url: "https://example.com/t014b-rev", title: "Rev" }] } },
+  });
+  if (created.json) {
+    const rev = await call(anon, "rpc/upsert_org", {
+      method: "POST",
+      token: editor.token,
+      body: { payload: { id: created.json, name: "T-014b Revision", founded_date: "1999-01-01", founded_precision: "year", sources: [{ url: "https://example.com/t014b-rev2", title: "Rev2" }] } },
+    });
+    const facts = await svc(`facts?select=id,status,revision_of&subject_id=eq.${created.json}&predicate_code=eq.founded&order=created_at`);
+    const rows = facts.json ?? [];
+    const old = rows.find((r) => r.status === "superseded");
+    const fresh = rows.find((r) => r.status === "published");
+    if (rev.status < 300 && old && fresh && fresh.revision_of === old.id) ok("0013: founded date change supersedes and inserts revision_of");
+    else fail(`0013: revision chain wrong: ${JSON.stringify(rows)}`);
+    const audit = await svc(`audit_log?select=summary&entity=eq.fact&entity_id=eq.${fresh.id}&summary->>revision_of=not.is.null`);
+    if ((audit.json ?? []).some((r) => r.summary?.revision_of === old.id)) ok("0013: revision audit carries revision_of");
+    else fail("0013: revision audit missing revision_of");
+    for (const row of rows) await svc(`facts?id=eq.${row.id}`, { method: "DELETE" });
+    await svc(`orgs?id=eq.${created.json}`, { method: "DELETE" });
+  } else fail("0013: could not create the revision org");
+
+  if (orgs.length >= 2) {
+    const src = await svc(`sources?select=id&limit=1`);
+    const sourceId = src.json?.[0]?.id;
+    if (sourceId) {
+      const decision = await call(anon, "rpc/record_merge_decision", {
+        method: "POST",
+        token: editor.token,
+        body: { p_candidates: [orgs[0].id, orgs[1].id], p_source_id: sourceId, p_decision: "keep_separate" },
+      });
+      if (decision.status < 300) ok("0013: same-name decision recorded");
+      else fail(`0013: record_merge_decision returned ${decision.status}`);
+    }
+  }
+
+  const axis = await call(anon, "rpc/upsert_stance_axis", {
+    method: "POST",
+    token: editor.token,
+    body: { payload: { code: "probe_axis", label_zh: "探针轴", label_en: "Probe axis", scale_min: -1, scale_max: 1 } },
+  });
+  if (axis.status < 300) ok("0013: stance axis created");
+  else fail(`0013: upsert_stance_axis returned ${axis.status}`);
+  await svc("stance_axes?code=eq.probe_axis", { method: "DELETE" });
+
+  const edges = await svc("relation_edges?select=parent_end&limit=1");
+  if (Array.isArray(edges.json) && edges.json.every((row) => row.parent_end === "subject" || row.parent_end === "object")) {
+    ok("0013: relation_edges exposes parent_end");
+  } else fail(`0013: relation_edges parent_end missing: ${JSON.stringify(edges.json)}`);
+}
+
 // ── cleanup: facts + sources (audit rows stay by design) ──────────────────
 await svc(`facts?id=eq.${newFact}`, { method: "DELETE" });
 await svc(`sources?url=eq.${encodeURIComponent("https://example.com/write-probe")}`, { method: "DELETE" });

@@ -449,3 +449,15 @@ published `founded` fact and an org `create` audit; `electoral_alliance` registe
 bad UUID/predicate/object/source with a list. 1024 px: station 760 px, `scrollWidth 1009`, Escape closes.
 `is_editor` admin widening is recorded in `security.md`. No-permission state is R2-only (`ux.md:137`); the station
 is editor-gated before it renders.
+
+### T-014b implementation log (2026-12-04)
+
+Scope from plan/CR-016: the S-10 edit half, registry de-hardcoding, same-name decisions, stance axes, global audit tab.
+`0013_revision_chain` (`create or replace`; owner pastes) adds `relation_edges.parent_end`, turns `upsert_org`'s
+founded fact into a revision chain (old row `superseded`, new row `revision_of`; `no_source` drops `fact_sources`),
+and adds `record_merge_decision` + `upsert_stance_axis`. Client: the station gains prefilled org/person load (touched-key
+save, so an untouched blank year cannot supersede anything), same-name candidates with an
+`audit_log` `merge` decision (no destructive merge, FR-014), a stance tab (axis + draft stance), and a global audit
+tab. `network/model.orient` now reads `parent_end` from `relation_edges`, and tree edge labels come from
+`relation_types` instead of the hardcoded map (unknown codes render as their code). PGlite replay + extended
+`write-probe` cover the revision chain, decision row, axis create and `parent_end`; the migration is one paste.

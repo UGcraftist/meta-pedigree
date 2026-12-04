@@ -29,6 +29,7 @@ function relation(
     label_zh: over.predicate_code,
     label_en: null,
     implied_parent: true,
+    parent_end: 'subject',
     relation_date: null,
     start_precision: 'year',
     end_date: null,
@@ -43,15 +44,21 @@ const NODES = [node('a', 'A'), node('b', 'B'), node('c', 'C'), node('d', 'D')];
 
 describe('orient', () => {
   it('normalises the three object→subject predicates and leaves the rest', () => {
-    expect(orient(relation({ subject_id: 'c', object_id: 'b', predicate_code: 'split_from' }))).toEqual({
+    expect(
+      orient(relation({ subject_id: 'c', object_id: 'b', predicate_code: 'split_from', parent_end: 'object' })),
+    ).toEqual({
       from: 'b',
       to: 'c',
     });
-    expect(orient(relation({ subject_id: 'b', object_id: 'c', predicate_code: 'controlled_by' }))).toEqual({
+    expect(
+      orient(relation({ subject_id: 'b', object_id: 'c', predicate_code: 'controlled_by', parent_end: 'object' })),
+    ).toEqual({
       from: 'c',
       to: 'b',
     });
-    expect(orient(relation({ subject_id: 'b', object_id: 'c', predicate_code: 'merged_into' }))).toEqual({
+    expect(
+      orient(relation({ subject_id: 'b', object_id: 'c', predicate_code: 'merged_into', parent_end: 'object' })),
+    ).toEqual({
       from: 'c',
       to: 'b',
     });
@@ -115,7 +122,7 @@ describe('chainFor (FR-012)', () => {
   const lineage = buildNetwork(NODES, [
     // A acquired B (A→B), B split_from C (B→C): chain of B is A, B, C
     relation({ subject_id: 'a', object_id: 'b', predicate_code: 'acquired' }),
-    relation({ subject_id: 'c', object_id: 'b', predicate_code: 'split_from' }),
+    relation({ subject_id: 'c', object_id: 'b', predicate_code: 'split_from', parent_end: 'object' }),
   ]);
 
   it('walks ancestors and descendants in both directions', () => {
@@ -151,7 +158,7 @@ describe('chainFor (FR-012)', () => {
 describe('layoutNetwork', () => {
   const model = buildNetwork(NODES, [
     relation({ subject_id: 'a', object_id: 'b', predicate_code: 'acquired' }),
-    relation({ subject_id: 'b', object_id: 'c', predicate_code: 'split_from' }),
+    relation({ subject_id: 'b', object_id: 'c', predicate_code: 'split_from', parent_end: 'object' }),
   ]);
 
   it('is a pure function of (data, seed): same seed → identical positions', () => {
@@ -197,7 +204,13 @@ describe('layoutNetwork', () => {
 });
 
 describe('orgRelationTypes (legend filter)', () => {
-  const base = { code: 'acquired', label_zh: '收购', label_en: null, implied_parent: true };
+  const base = {
+    code: 'acquired',
+    label_zh: '收购',
+    label_en: null,
+    implied_parent: true,
+    parent_end: 'subject' as const,
+  };
 
   it('keeps org→org types and drops single-ended / non-active ones', () => {
     const types = [
