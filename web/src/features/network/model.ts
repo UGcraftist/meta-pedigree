@@ -49,17 +49,10 @@ export interface NetworkModel {
   registryOnly: string[];
 }
 
-/**
- * Orientation comes from the registry (`parent_end`, 0013). Before 0013 is
- * applied the column is absent, so fall back to the 0003 codes to keep the
- * network correct rather than silently reversing three polarities.
- */
+/** Orientation comes from the registry (`parent_end`, 0013) — no code list. */
 export function orient(edge: RelationEdgeRow): { from: string; to: string } {
   if (!edge.implied_parent) return { from: edge.subject_id, to: edge.object_id };
-  const parentEnd =
-    edge.parent_end ??
-    (['split_from', 'controlled_by', 'merged_into'].includes(edge.predicate_code) ? 'object' : 'subject');
-  if (parentEnd === 'object') return { from: edge.object_id, to: edge.subject_id };
+  if (edge.parent_end === 'object') return { from: edge.object_id, to: edge.subject_id };
   return { from: edge.subject_id, to: edge.object_id };
 }
 

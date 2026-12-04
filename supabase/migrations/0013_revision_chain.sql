@@ -155,6 +155,11 @@ begin
   -- supersedes the old published fact and inserts a new one (revision_of),
   -- instead of mutating evidence in place (0006:186-189, security.md Repudiation).
   if payload ? 'founded_date' then
+    if v_no_source and coalesce(jsonb_typeof(payload -> 'sources') = 'array'
+         and exists (select 1 from jsonb_array_elements(payload -> 'sources') e
+                     where nullif(e ->> 'url', '') is not null), false) then
+      raise exception 'no_source=true cannot be combined with a URL source' using errcode = '23514';
+    end if;
     if v_founded is null then
       update public.facts set status = 'superseded', updated_at = now()
       where subject_kind = 'org' and subject_id = v_id and predicate_code = 'founded'
@@ -186,7 +191,9 @@ begin
                 jsonb_build_object('start_date', v_founded, 'no_source', v_eff_no_source));
 
       elsif v_fact_date is distinct from v_founded then
-        if not v_eff_no_source then
+        -- A changed date needs a source or an explicit no_source; inheriting the
+        -- old row's flag would allow a new unsourced date (CR-016 item 12).
+        if not v_no_source then
           if coalesce(jsonb_typeof(payload -> 'sources') = 'array'
                       and exists (
                         select 1 from jsonb_array_elements(payload -> 'sources') e
@@ -195,7 +202,11 @@ begin
             raise exception 'a changed founded date needs a source (or no_source=true)' using errcode = '23514';
           end if;
         end if;
-        update public.facts set status = 'superseded', updated_at = now() where id = v_fact;
+        -- Supersede every active founded row (a conflict group can be
+        -- published + disputed); otherwise a date change leaves two active rows.
+        update public.facts set status = 'superseded', updated_at = now()
+        where subject_kind = 'org' and subject_id = v_id and predicate_code = 'founded'
+          and status in ('published', 'disputed');
         insert into public.facts (subject_kind, subject_id, predicate_code,
           start_date, start_precision, certainty, qualifier, visibility, no_source, attrs,
           status, revision_of, created_by)
@@ -207,6 +218,7 @@ begin
         perform public.entry_sources(v_new_fact, payload -> 'sources', v_eff_no_source);
         if exists (select 1 from public.fact_sources where fact_id = v_new_fact) then
           update public.facts set no_source = false where id = v_new_fact;
+          v_eff_no_source := false;
         end if;
         insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
         values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'fact', v_new_fact, 'publish',

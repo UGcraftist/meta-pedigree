@@ -144,7 +144,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 
 ### T-014b acceptance criteria
 - **S-10's edit half:** org and person get prefilled edit forms (loading an existing row, presence-based save, no blind overwrite); the revise path supersedes-and-inserts (`revision_of`) instead of mutating a published fact, and clears `fact_sources` when `no_source=true`; T-014a deliberately ships create + RPC-level revise only.
-- Registry editor de-hardcodes the three remaining client sites: polarity (`parent_end`), labels (`relation_types`) and classes (one neutral edge class; no predicate→class table). Unknown codes render their code + registry label safely; the no-deploy demo is repeated end-to-end.
+- Registry editor de-hardcodes the three remaining client sites: polarity (`parent_end`), labels (`relation_types`) and classes (known codes keep their presentational class; unknown codes get a neutral class — no registry-driven class derivation). Unknown codes render their code + registry label safely; the no-deploy demo is repeated end-to-end.
 - Same-name orgs show candidate suggestions and record a decision (`audit_log` action `merge`, `summary={decision, candidates[], source_id}`) **without** merging rows; the limitation is written in the AC (CR-016).
 - Stance axes can be created/attached through the station (`upsert_stance` path); the global audit tab lists recent entries.
 
