@@ -11,6 +11,7 @@ import { TimelineScreen } from '../timeline/TimelineScreen';
 import { NetworkScreen } from '../network/NetworkScreen';
 import { FilterPanel } from '../search/FilterPanel';
 import { SearchBox } from '../search/SearchBox';
+import { EntryStation } from '../entry/EntryStation';
 import { applyToTree, buildFacets, composeFilters, missingCounts, parseFilters, type OrgFacet } from '../search/model';
 import type { RelationEdgeRow } from '../../lib/types';
 import { ApiError, fetchOrgFactFacets, type RelationTypeMetaRow } from '../../lib/api';
@@ -41,13 +42,16 @@ export function TreeScreen({
   relations,
   relationTypes,
   relationsError,
+  onSaved,
 }: {
   data: TreeData;
   relations: RelationEdgeRow[];
   relationTypes: RelationTypeMetaRow[];
   relationsError: string | null;
+  onSaved?: () => void;
 }) {
-  const { signOut } = useAuth();
+  const { signOut, appUser } = useAuth();
+  const [station, setStation] = useState(false);
   const [theme, toggleTheme] = useTheme();
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [table, setTable] = useState(false);
@@ -424,6 +428,11 @@ export function TreeScreen({
           <button className="ghost" onClick={toggleTheme} title="切换深浅色">
             {theme === 'dark' ? '浅色' : '深色'}
           </button>
+          {appUser && (appUser.role === 'editor' || appUser.role === 'admin') && (
+            <button className="ghost" onClick={() => setStation(true)} aria-haspopup="dialog">
+              录入
+            </button>
+          )}
           <button className="ghost" onClick={() => void signOut()}>
             退出
           </button>
@@ -622,6 +631,7 @@ export function TreeScreen({
           (nameById.has(focusId) ? (
             <DetailDrawer
               orgId={focusId}
+              canEdit={appUser?.role === 'editor' || appUser?.role === 'admin'}
               nameById={nameById}
               copyUrl={urlController.link()}
               onClose={() => focusNode(null)}
@@ -641,6 +651,15 @@ export function TreeScreen({
             />
           ))}
       </div>
+      {station && (
+        <EntryStation
+          onClose={() => setStation(false)}
+          onSaved={() => {
+            setStation(false);
+            onSaved?.();
+          }}
+        />
+      )}
     </div>
   );
 }

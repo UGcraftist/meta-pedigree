@@ -183,3 +183,77 @@ export async function fetchRolePredicates(): Promise<Set<string>> {
   if (set.size > 0) rolePredicateCache = set;
   return set;
 }
+
+// ── S-10 entry station (T-014a) ──────────────────────────────────────────────
+
+export interface AuditRow {
+  id: number;
+  actor_email: string | null;
+  action: string;
+  summary: Record<string, unknown>;
+  at: string;
+}
+
+async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.rpc(name, args);
+  if (error) throw new ApiError(error.message);
+  return data as T;
+}
+
+/** Create or revise an org and its sourced founded fact; returns the org id. */
+export function upsertOrg(payload: Record<string, unknown>): Promise<string> {
+  return rpc<string>('upsert_org', { payload });
+}
+
+export function upsertPerson(payload: Record<string, unknown>): Promise<string> {
+  return rpc<string>('upsert_person', { payload });
+}
+
+export function upsertRelationType(payload: Record<string, unknown>): Promise<string> {
+  return rpc<string>('upsert_relation_type', { payload });
+}
+
+export function upsertSource(payload: Record<string, unknown>): Promise<string> {
+  return rpc<string>('upsert_source', { payload });
+}
+
+/** Draft fact via the 0006 write path; the station then publishes it. */
+export function upsertFact(payload: Record<string, unknown>): Promise<string> {
+  return rpc<string>('upsert_fact', { payload });
+}
+
+export function submitFact(factId: string): Promise<void> {
+  return rpc<void>('submit_fact', { p_fact: factId });
+}
+
+/** published ↔ disputed (FR-005); editor only. */
+export function setFactStatus(factId: string, status: 'published' | 'disputed', reason: string | null): Promise<void> {
+  return rpc<void>('set_fact_status', { p_fact: factId, p_status: status, p_reason: reason });
+}
+
+/** History of an org/person row itself (field edits), newest first. */
+export async function fetchEntityHistory(entity: 'org' | 'person', id: string): Promise<AuditRow[]> {
+  const { data, error } = await supabase
+    .from('audit_log')
+    .select('id,actor_email,action,summary,at')
+    .eq('entity', entity)
+    .eq('entity_id', id)
+    .order('at', { ascending: false })
+    .limit(50);
+  if (error) throw new ApiError(`读取编辑历史失败: ${error.message}`);
+  return (data ?? []) as AuditRow[];
+}
+
+/** Per-object history (FR-007): audit rows for the object's facts, newest first. */
+export async function fetchFactHistory(factIds: string[]): Promise<AuditRow[]> {
+  if (factIds.length === 0) return [];
+  const { data, error } = await supabase
+    .from('audit_log')
+    .select('id,actor_email,action,summary,at')
+    .eq('entity', 'fact')
+    .in('entity_id', factIds)
+    .order('at', { ascending: false })
+    .limit(50);
+  if (error) throw new ApiError(`读取编辑历史失败: ${error.message}`);
+  return (data ?? []) as AuditRow[];
+}

@@ -37,6 +37,14 @@ operators and error shapes.
 | `GET org_detail?id=eq.<id>` | org row + **published and disputed** facts with sources as JSON (detail panel) | US-001, US-002, US-004, US-008 |
 | `GET person_detail?id=eq.<id>` | person row + **published and disputed** facts with sources as JSON (S-07 person screen, T-024); same fact shape as `org_detail` | US-009 |
 | `GET orgs?name=ilike.*q*&kind=eq.company` | name search and facet filter (ad-hoc; S-05 uses `search_entities`) | US-005, US-008, US-014 |
+| `POST /rest/v1/rpc/upsert_org` `{payload}` | create/revise an org and its sourced `founded` fact (editor only; returns the id) | US-014, FR-008 |
+| `POST /rest/v1/rpc/upsert_person` `{payload}` | create/revise a person (aliases stay `also_known_as` facts) | US-014 |
+| `POST /rest/v1/rpc/upsert_relation_type` `{payload}` | register/revise a predicate incl. `parent_end`, no deploy (FR-009) | US-016 |
+| `POST /rest/v1/rpc/upsert_source` `{payload}` | create/revise a source by normalized URL | US-014 |
+| `POST /rest/v1/rpc/set_fact_status` `{p_fact,p_status,p_reason}` | published ↔ disputed with an audit row (FR-005) | US-012 |
+| `GET audit_log?entity=eq.fact&entity_id=in.(…)&order=at.desc` | per-object edit history; an **update** row's `summary` is `{field:{from,to}}`, a **create** row is flat `{name,kind,…}` (FR-007; editors only) | US-015 |
+| `GET audit_log?entity=eq.org&entity_id=eq.<id>` | the org row's own field-edit history, shown next to its facts | US-015 |
+| `GET audit_log?entity=eq.relation_type&summary->>code=eq.<code>` | registry history (the PK is text, so `entity_id` is null; each summary carries `code`) | US-016 |
 | `POST /rest/v1/rpc/search_entities` `{p_q}` | S-05 search over public orgs/persons by name and sourced alias facts; returns `entity_kind, entity_id, name, matched_alias, rank` (≤20, ILIKE primary + trigram fallback; 0011, CR-015). anon 401, authenticated 200 | US-005, US-013, US-024 |
 | `GET facts?id=eq.<id>` | fact detail: sources are embedded by the RPC/view layer in T-007; R1 detail uses `org_detail` | US-001, US-002, US-006, US-009 |
 | `GET sources?select=*&id=in.(...)` / `fact_sources` | source list per fact, source CRUD backing | US-001 |
