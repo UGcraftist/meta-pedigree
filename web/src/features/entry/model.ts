@@ -273,5 +273,7 @@ export function mapEntryError(message: string): string {
   if (text.includes('country_code')) return '国家代码格式不正确。';
   if (text.includes('not-null') || text.includes('null value in column')) return '有必填字段为空，请补全后再提交。';
   if (text.includes('violates check constraint')) return '字段组合不符合约束（例如日期与精度需同时填写）。';
-  return message;
+  // Keep the raw PostgREST text in the console for diagnosis, never on screen.
+  console.error('unmapped entry RPC error:', message);
+  return '操作未完成，请稍后重试；若持续失败请联系管理员。';
 }

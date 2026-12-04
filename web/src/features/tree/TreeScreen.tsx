@@ -470,8 +470,8 @@ export function TreeScreen({
       )}
 
       {filtered.nodes.length === 0 && data.nodes.length > 0 && (
-        <div className="empty-state" role="status">
-          <p>当前筛选没有匹配的组织{url.state.filters ? `（${url.state.filters}）` : ''}。</p>
+        <div className="empty-state">
+          <p role="status">当前筛选没有匹配的组织{url.state.filters ? `（${url.state.filters}）` : ''}。</p>
           <div className="drawer-actions">
             <button className="ghost" onClick={() => setFilters(null)}>
               清除筛选
