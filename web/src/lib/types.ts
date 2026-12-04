@@ -65,8 +65,24 @@ export interface OrgFactRow {
   qualifier: string | null;
   amount: number | null;
   certainty: string | null;
+  /** Registry-typed extras (FR-013); the role title is attrs.role (T-024). */
+  attrs: Record<string, unknown> | null;
   no_source: boolean;
   sources: OrgSourceRow[];
+}
+
+/** Row of the person_detail view: person + their chronology of published and disputed facts. */
+export interface PersonDetailRow {
+  id: string;
+  name: string;
+  aliases: string[] | null;
+  country_code: string | null;
+  birth_date: string | null;
+  birth_precision: string;
+  death_date: string | null;
+  death_precision: string;
+  notes: string | null;
+  facts: OrgFactRow[];
 }
 
 /** Row of the org_detail view: org + its chronology of published and disputed facts. */

@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import { toTreeData, type TreeData } from './treeData';
-import type { AppUserRow, OrgDetailRow, TreeEdgeRow, TreeNodeRow } from './types';
+import type { AppUserRow, OrgDetailRow, PersonDetailRow, TreeEdgeRow, TreeNodeRow } from './types';
 
 export type { TreeData } from './treeData';
 
@@ -43,4 +43,58 @@ export async function fetchOrgDetail(id: string): Promise<OrgDetailRow | null> {
   const { data, error } = await supabase.from('org_detail').select('*').eq('id', id).maybeSingle();
   if (error) throw new ApiError(`读取 org_detail 失败: ${error.message}`);
   return (data as OrgDetailRow | null) ?? null;
+}
+
+/**
+ * One person with their published and disputed facts (T-024), same fact shape
+ * as org_detail. Returns null for an unknown id or a person hidden by RLS.
+ */
+export async function fetchPersonDetail(id: string): Promise<PersonDetailRow | null> {
+  const { data, error } = await supabase.from('person_detail').select('*').eq('id', id).maybeSingle();
+  if (error) throw new ApiError(`读取 person_detail 失败: ${error.message}`);
+  return (data as PersonDetailRow | null) ?? null;
+}
+
+export interface RelationTypeRow {
+  code: string;
+  subject_kinds: string[] | null;
+  object_kinds: string[] | null;
+  attrs_schema: { properties?: Record<string, unknown> } | null;
+}
+
+/**
+ * A role predicate: accepts person → org and has an `attrs.role` key (FR-009).
+ * Kinds are asymmetric (data-model.md:35-36, 0006_write_rpc.sql:154-166):
+ * an empty `subject_kinds` means any subject kind, while an empty
+ * `object_kinds` means the relation has no object at all (e.g. `founded`) —
+ * it never means "any object".
+ */
+export function isRolePredicate(rt: RelationTypeRow): boolean {
+  const subjects = rt.subject_kinds ?? [];
+  const objects = rt.object_kinds ?? [];
+  return (
+    (subjects.length === 0 || subjects.includes('person')) &&
+    objects.includes('org') &&
+    Boolean(rt.attrs_schema?.properties?.role)
+  );
+}
+
+let rolePredicateCache: Set<string> | null = null;
+
+/**
+ * Role facts are registry-driven (FR-009), not hard-coded to `worked_at`: a
+ * predicate is a role when it accepts person → org and its attrs schema has a
+ * `role` key. Fetched once per session; `relation_types` is select-granted to
+ * `authenticated` and already joins inside the views.
+ */
+export async function fetchRolePredicates(): Promise<Set<string>> {
+  if (rolePredicateCache !== null) return rolePredicateCache;
+  const { data, error } = await supabase.from('relation_types').select('code,subject_kinds,object_kinds,attrs_schema');
+  if (error) throw new ApiError(`读取 relation_types 失败: ${error.message}`);
+  const set = new Set(((data ?? []) as RelationTypeRow[]).filter(isRolePredicate).map((rt) => rt.code));
+  // An empty set is what a non-editor session gets from the RLS-gated table;
+  // caching it would hide every role for the rest of the tab even after the
+  // session gains the right. Only a resolved, non-empty answer is cached.
+  if (set.size > 0) rolePredicateCache = set;
+  return set;
 }

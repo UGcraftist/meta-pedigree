@@ -26,6 +26,10 @@ SQL 表名用复数（PostgREST 约定）：`orgs`、`persons`、`facts`、`sour
 | audit_log | id, actor_id, entity, entity_id, action, summary, at | api/audit | private | 2 年 | US-021, NFR |
 | app_user | id (= auth.users.id), email, display_name；**role 在 Auth JWT `app_metadata.role`**（DR-0005），表里不重复存 | Supabase Auth | private | 在职期间 | security.md |
 
+**人物数据只收公开职业记录（NFR-007）**：`persons` 存的是公开人物在公开来源里的机构、职位与任期，
+不采集私人联系方式或家庭信息；出生/死亡日期不是必填，不为了填列而补（T-024 的夹具留空并保持精度 `unknown`）。
+同名的两个人是两条记录，合并必须有人工决定（FR-020）。
+
 关系类型的两端是注册表数据（US-024），`0006` 的写路径执行这条合同：
 
 - `subject_kinds` 为空 = **任意主体种类**；非空 = 主体种类必须在列内。
@@ -106,6 +110,7 @@ stateDiagram-v2
 | `0006_write_rpc` | T-007 | `normalize_url`、`ensure_app_user`（补 app_users 行，jwt email 入审计）、`upsert_fact`（内嵌 sources[] 同事务；校验注册表 is_active + subject/object kind 兼容；悬空 id 命名）、`submit_fact`（源或显式无源、旧修订 superseded、审计 old→new + actor id/email）、`upsert_stance`、`merge_source`（归一化 URL 相等才合并） | 否，新增函数（已应用 2026-11-19） | SQL editor | `meta-pedigree-dev:0006_write_rpc`（已贴） | — | 除 `normalize_url`（immutable，仅 pinned `search_path`、无 EXECUTE 授权）外每个函数 `security definer` + `set search_path`；`revoke execute from public, anon`（helper 连 authenticated 也不给）+ 写 RPC `grant execute to authenticated`；无表级写策略 |
 | `0007_search` | T-013 | `pg_trgm` + `search_orgs` + 检索索引 | 否，新增函数/索引（计划） | SQL editor | 待贴 | — | 同上（函数 execute 默认对 PUBLIC） |
 | `0008_detail_contract` | T-010 | `facts_for(uuid)`（一次成型的 fact JSON：status、conflict_key、两端可见性门禁、来源 author/page/published_at/accessed_at/locator）+ `org_detail` 改为调用它；同时收 `disputed` | 否，新增函数 + 视图重定义（已应用 2026-11-25） | SQL editor | `meta-pedigree-dev:0008_detail_contract`（已贴；`role_table_grants`：authenticated 对三视图均仅 SELECT，anon 0 行） | — | drop/create 视图与函数授权：revoke anon、authenticated SELECT-only；函数 execute 只给 authenticated/service_role；`views-probe` 继续断言 anon 401 |
+| `0009_person_detail` | T-024 | `facts_for(uuid)` 增出 `attrs`（注册表类型字段，角色职位在 `attrs.role`）；`person_detail` 视图 = 1 个公开人物 + published/disputed fact JSON（与 `org_detail` 同一成型表达式） | 否，函数替换 + 新增视图（CR-012） | SQL editor | `meta-pedigree-dev:0009_person_detail`（已贴 2026-12-04；重复执行报 `42P07`，事务回滚，状态不变；`role_table_grants`：authenticated 对 `person_detail` 仅 SELECT、anon 0 行、两视图 `security_invoker=true`；`facts_for` ACL = postgres/authenticated/service_role，无 anon/PUBLIC） | — | `create or replace function` 保留 execute 授权（不得 drop）；新视图触发 default privileges → revoke anon、authenticated SELECT-only；`views-probe` 断言 anon 401 + authenticated 200，并断言非空 `attrs.role` 与 ≥2 条有日期的 `worked_at` |
 
 **2026-11-15 漂移核查（CR-006）**：`role_table_grants` 显示 `anon` 对三个视图都有 SELECT 及写权限、
 `authenticated` 对视图是 ALL——来源是 Supabase default privileges（`public` 新建对象默认全授权），

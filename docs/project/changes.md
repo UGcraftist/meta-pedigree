@@ -9,7 +9,7 @@
 | CR-004 | Agent (per advisor verdict, T-006 review prep) | 2026-11-15 | No git remote: step 8 of `implementation/SKILL.md` cannot open a PR, so its PR review has nothing to comment on; T-022 (CI in `plan.md`) is blocked on the same cause. | 5 implementation, 6 quality-review | **Superseded by reality**: the remote was provided the same day (`UGcraftist/meta-pedigree`, pushed 2026-11-15) — the PR step is restored; branch review is kept only for the current round already in flight. T-022 unblocked. | decided 2026-11-15 (remote provided) |
 | CR-005 | Agent (fresh-reviewer finding, T-005 round 1) | 2026-11-15 | T-005 acceptance said "sibling date bands render with shades", but `ux.md` S-01 means each **date carries a precision badge** (带 = carries; already shipped, TreeScreen.tsx:320-324). FR-003's year-only band is owned by T-010/T-011, and the T-005 row also claimed 'diff shade' that no requirement asks for. | 4 plan, 5 implementation | **Correct the AC, do not build the shade**: plan.md:59 reworded to the precision badge; T-005 scope clause drops 'diff shade', names the per-edge predicate text label (encoding + legend stays T-012). | **Decided 2026-11-15 (UGcraftist): corrected in place; no shade built.** |
 | CR-006 | Agent (fresh-reviewer finding, round 1) | 2026-11-15 | DR-0006 **trigger 1, second half** fired ("daily schema edits during T-004/T-007"): 0002/0003/0004 applied 2026-11-15 and 0005 next; trigger 2 (CI) is not fired. Advisor review found **live drift**: `0003` drops `tree_edges`/`tree_nodes` with no grant in the file, `0004` re-grants `tree_nodes` only (`:54`), yet the app reads `tree_edges` as `authenticated` — so the dev DB holds a grant no committed file contains, invisible because `views_probe` runs as service_role. | 5 implementation | **Advisor (Claude Code, 2026-11-15) recommends staging, not a binary**: Phase 1 stay on the SQL editor for 0005 + `0006_write_rpc` (this week); Phase 2 move to CLI-tracked migrations as its own M2 task after T-022 and before any prod paste, via **DR-0008** (needs an owner-held DB password). Before 0005: run the `role_table_grants` drift query, commit 0005 (done, `54088d5`), any missing grant becomes its own repair migration; `make views-probe` must assert as `authenticated` + anon-denied on all three views; hidden-visibility fixture for 0005 gating. | **decided 2026-11-15 (UGcraftist): staged route accepted** — Phase 1 stays on the SQL editor (0005, `0006_write_rpc`); Phase 2 moves to CLI-tracked migrations as a new M2 task after T-022, via DR-0008 and an owner-held DB password. `role_table_grants` receipt: anon SELECT+write on all three views and authenticated ALL on views, from Supabase default privileges (not hand grants); 0005 revokes anon and leaves authenticated SELECT-only. **Landed 2026-11-19**: PR #4 merged into master; dev `make views-probe` green (24/5/24, 34 sourced facts, anon 401 on all three views); T-023 added to `plan.md` for the CLI-tracked phase 2. |
-
+| CR-012 | Agent (advisor review round 2 of the T-024 plan, 2026-12-04) | 2026-12-04 | 第二轮 T-024 方案用一个"真实空档"夹具来满足 AC：Gill Pratt 的 2015-08→2016-01 缺口，而其来源（2015-09-05 丰田新闻稿）正是宣布他加入 Toyota Motor Corporation 的记录，方案一边引用、一边把这条角色排除在外；Olin 的 2002–2010 也被说成"无日期"。另外 FR-019 的"过期标"在现有种子上无行可触发（`accessed_at` 全在一年内），且"树不受影响"是错的（当时方案要新增 2 个组织，`tree_nodes` 24→26）。 | 4 plan, 5 implementation | **路线 1（推迟可视化演示）**：T-024 的夹具改为 Marc Raibert（MIT 1986–1992 → Boston Dynamics 1992–2022，两段首尾相接、均有来源），不新增组织，`tree_nodes` 保持 24；缺口带规则（分离/相接/重叠/开放端/精度不可判定）由 `roleTimeline` 单测覆盖；屏幕上"真实缺口"的演示移交 T-017（数据扩容后），AC 与 STATE 如实写明限制。FR-019 同样：阈值与边界单测覆盖，页面上的"过期"状态在 T-017 数据老化前不可达。`person_detail` 迁移编号按台账为 `0009`，`facts_for` 增出 `attrs`（改函数用 `create or replace`，不得 drop）。 | **decided 2026-12-04 (UGcraftist): 选路线 1** |
 | CR-011 | Agent | 2026-11-25 | T-022 merged (PR #10) but `master` had no required status check, and the fine-grained `gh` token lacked Administration: write, so the agent could not create the ruleset itself. | 5 implementation | **Solved**: owner granted Administration: RW; agent created ruleset **28713786** (`master: require check`, enforcement active) requiring context `check` on `refs/heads/master` with deletion + non-fast-forward protection. T-022 moved to done. **Consequence**: direct pushes to `master` are rejected (GH013, required check), so `docs/STATE.md` and other doc commits now travel via a small PR too — the AGENTS "commit directly" rule yields to repo enforcement; owner may later add a bypass actor if desired. | decided 2026-11-25 |
 | CR-010 | Agent (advisor review of the T-010 plan, 2026-11-25) | 2026-11-25 | T-010 计划与契约/决策记录冲突：迁移编号按"下一个空闲"会撞 `0007_search`（data-model.md:107 已预留）；冲突分组键取 (predicate, counterpart)，与 DR-0003:33 的定向三元组冲突，且被 0005 对隐藏端置空 `object_id` 击穿；`as_of` 用 coalesce 把"出版日期"和"访问日期"混成一个字段；以"S-02 没有人物屏"为由把 Must 的 FR-017 移去 T-017，但对象详情是 S-07（ux.md:66），T-017 是数据任务；band 被推给 T-011，而抽屉本身需要"精度区间"表示。另缺：可触发五条 AC 的夹具、FR-004 的录入路径、非平凡形状断言。 | 4 plan, 5 implementation | 迁移编号只用 `0008`（按名字 `detail_contract` 引用，由台账分配）；冲突键由视图在可见性过滤前用**原始 id** 计算为不透明 `conflict_key`，客户端只按它分组；`status` 入视图，不加 `revision_of`；`author/page/published_at/accessed_at` 四字段分别暴露并各自标注；T-006/T-010 的 `S-02→S-07`、决策列 `DR-0001→DR-0003+DR-0007` 一并更正；T-010 用纯函数 `precisionSpan(date, precision)→{from,to}` 表达精度区间（不建时间轴组件）；夹具与人物路径见下，**人物路径需你二选一**。 | **decided 2026-11-25 (UGcraftist): 选路线 ii** — 插入 T-024 紧随 T-010，FR-017 与其 AC 移入 T-024；视图用 `facts_for(uuid)` 一次成型，人物屏复用；其余条目按 CR 执行。 |
 | CR-008 | Agent (advisor review of the T-008 plan, 2026-11-19) | 2026-11-19 | T-008 的验收标准有三处与现实冲突：`timeline scale` 属 M2 的 T-011；"pytest RPC 负例"与 DR-0005:25（pytest 只保留种子校验）冲突，且该行引用的 `db/verify.sql` 已不存在；"至少一个测试断言 SQL 回滚"只能在需要凭据的 `write-probe` 里跑，进不了 CI（DR-0006:38）。另外 T-008 的 `Depends on` 写成 T-004，但它测试的树屏/抽屉实际落在 T-005/T-006。 | 4 plan, 5 implementation | **修正 AC，不新建能力**：时间轴刻度移入 T-011 AC（不是删除）；RPC 负例与回滚保留在 `write-probe`，并在 T-008 AC 注明 CI 缺口（T-023 前不得声称覆盖）；T-008 补 DR-0007:48 的契约形状断言（`views-probe` 对真实响应）；`Depends on` 改为 T-005, T-006。lint/typecheck 不算偏离（DR-0002:39 已要求），仅在 PR 的 Deviations 说明。 | **decided 2026-11-19 (UGcraftist): 四项全部接受** — 时间轴刻度进 T-011 AC；RPC 负例/回滚留在 `write-probe` 并注明 CI 缺口；T-008 补契约形状断言；`Depends on` 改为 T-005, T-006。 |
@@ -200,3 +200,62 @@ remove FR-014 from the T-007 row (T-014 keeps it). The code already follows the 
 wording, FR-014 stays only on T-014. `api.md`/`data-model.md`/`security.md` were already updated with the
 corrected contract in the same PR, so plan and contract now agree. PR #5 may merge only after the
 stage-5 step-8 review is clean and UGcraftist approves the merge (one-way door).
+
+## CR-012 — T-024 "real gap" fixture was fabricated; FR-019 unreachable (proposed 2026-12-04)
+
+**Raised by:** agent, after the advisor's round-2 review of the T-024 plan. Owner: UGcraftist.
+
+**Why it cannot land silently.** The AC asks for "时间缺口可见" on a real person, and the round-2 plan
+produced that gap by omitting a documented role whose press release the plan itself cited. A gap band
+reading `本库无记录` over a window that the PR's own evidence fills inverts the point of FR-001/US-009
+AC-3. The same round claimed "tree unaffected" while adding two orgs, and left FR-019's stale flag with no
+row able to reach it.
+
+**Decision (owner, 2026-12-04): route 1 — defer the visual demonstration to T-017.**
+
+1. **Fixture is Marc Raibert**, two contiguous dated roles (MIT 1986–1992 → Boston Dynamics 1992–2022),
+   both `worked_at` person → org, both sourced, `attrs.role` filled. No org is added, so `tree_nodes`
+   stays 24 and `tree_edges` stays 5; the two worked_at facts do appear in MIT's and Boston Dynamics'
+   `org_detail` payloads (additive). Verified on dev 2026-12-04: 35 unique facts; org_detail payloads carry
+   42 fact rows, 39 of them with a URL source (the earlier "36" estimate ignored the fact that a
+   multi-org fact appears once per payload).
+2. **What the screen shows**: role timeline with org links, `attrs.role` titles, per-source provenance,
+   "最近确认" for the latest role, and the gap-band machinery. The gap band is **not** rendered for this
+   fixture (the two stints touch); it is exercised by `roleTimeline` unit tests for five cases: separated,
+   contiguous, overlapping, open-ended, undecidable precision.
+3. **What is deferred to T-017**: a screen on which a genuinely undocumented period is visible, plus a
+   stale row. T-017 is the data task and already owns "data quality run"; its AC gains both items (recorded
+   there, not invented here). [Superseded 2026-12-04 — see the Amendment below.] The deferral also covered
+   the person screen's "time-unknown role" row: the seed fixture has two dated roles, so that column has no
+   row to render; `no source` and `conflicting values` are demonstrated on the org screen (T-010) with the
+   same S-07 components.
+4. **Honest words in the AC** (plan.md T-024): the limitation is part of the acceptance text — not a
+   silently dropped clause. `STATE.md` repeats it.
+5. **`facts_for` gains `attrs`** and `person_detail` is created in `0009_person_detail`: `create or replace`
+   keeps the execute grants (a drop would break `org_detail` and the grants); the new view re-triggers
+   default privileges, so the migration re-issues revoke-anon / select-authenticated and the probe asserts
+   both anon 401 and authenticated 200. Migration number comes from `data-model.md`'s ledger.
+6. **Door**: one-way (new view + data), so UGcraftist approves the PR before merge; the PR carries the
+   `role_table_grants` receipt after `0009` is applied to dev.
+
+**Amendment (2026-12-04, per UGcraftist).** Point 3's "time-unknown role" sentence is **superseded**,
+not deleted: the owner asked to revert that promise on 2026-12-04, and T-017's AC no longer carries it
+(`plan.md:122`); T-024's AC states only that the seed has no such row (`plan.md:97`). No follow-up
+demonstration of the undated-role column is promised by this CR. The gap-band and stale-row
+demonstrations still move to T-017 as point 3 says, and the `no source` / `conflicting values` org-screen
+demos stand.
+
+**Implementation (2026-12-04).** `0009_person_detail` applied to dev (first paste committed; a second paste
+failed harmlessly at `create view` and rolled back inside the `begin … commit`). `make seed` → 35 facts /
+1 person; `make views-probe` green: tree_nodes 24, tree_edges 5, org_detail 24, person_detail 1, two dated
+`worked_at` roles resolving MIT and Boston Dynamics, `attrs.role` non-empty, anon 401 on the four views and on
+`facts_for`, authenticated 200 on all four. Real-browser pass at 1024 px (drawer stacks under the tree, no
+horizontal overflow, precision letters, sources and 最近确认 shown); loading state captured during the request;
+network failure driven through CDP interception shows `读取 person_detail 失败 … 重试` and **not** the
+"已忽略该焦点" banner (postgrest-js retries network errors three times before surfacing, so the error appears
+after ~7 s — that is the client's retry policy, not a stuck spinner). Independent review (deepseek-flash,
+fresh context): agree-with-changes; the AC-evidence item stays open only for the `role_table_grants` receipt.
+Fixed in `ccb172e` + `6eba02c`: running-coverage gap bands (a long earlier role hides later holes), no band
+while an undated role exists, person→org orientation guard, day-granular FR-019 boundary, `onLoaded` clears a
+stale ignored-focus banner, precision letters, gap label no longer overstates a covered day, probe pins the
+1992–2004 org→org range, ledger row order, deferred-state wording in plan/CR.

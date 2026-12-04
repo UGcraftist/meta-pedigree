@@ -25,6 +25,7 @@ const bdControlledByHyundai: OrgFactRow = {
   qualifier: 'exact',
   amount: 80,
   certainty: 'exact',
+  attrs: null,
   no_source: false,
   sources: [],
 };
@@ -71,12 +72,12 @@ describe('factView ends', () => {
     expect(view.subject.text).toBe(HIDDEN_END);
   });
 
-  it('a person counterpart is not navigable from the tree', () => {
+  it('a person counterpart is navigable now that the person screen exists (T-024)', () => {
     const view = factView(
       { ...bdControlledByHyundai, subject_kind: 'person', subject_id: 'p1', subject_name: 'Marc Raibert' },
       'hyundai',
     );
-    expect(view.subject.focusable).toBe(false);
+    expect(view.subject.focusable).toBe(true);
     expect(view.object?.focusable).toBe(true);
   });
 

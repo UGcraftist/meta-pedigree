@@ -5,6 +5,7 @@ import type { TreeData } from '../../lib/api';
 import { useUrlState } from '../../lib/useUrlState';
 import { buildForest, PREDICATE_LABEL, type ForestNode } from './layout';
 import { DetailDrawer } from './DetailDrawer';
+import { PersonDrawer } from './PersonDrawer';
 import { useTheme } from '../../lib/theme';
 
 interface LaidNode {
@@ -37,6 +38,8 @@ export function TreeScreen({ data }: { data: TreeData }) {
   const [url, urlController] = useUrlState();
   const focusId = url.state.focus;
   const [focusNotice, setFocusNotice] = useState<string | null>(null);
+  // Stable so PersonDrawer's fetch effect does not re-run when the parent renders.
+  const clearFocusNotice = useCallback(() => setFocusNotice(null), []);
   const [noticesHidden, setNoticesHidden] = useState(false);
   const urlNotices = [...url.notices.map((n) => n.text), ...(focusNotice ? [focusNotice] : [])];
   const noticeKey = urlNotices.join(' | ');
@@ -61,17 +64,12 @@ export function TreeScreen({ data }: { data: TreeData }) {
     [urlController],
   );
 
-  // A stale or unknown deep link is dropped with a one-line notice, never
-  // guessed or silently re-pointed at another object (ux.md, URL state).
+  // An id that is not an org may still be a person (T-024); PersonDrawer resolves
+  // it and calls onMissing for an id that is neither. A stale link is dropped
+  // with a one-line notice, never guessed or re-pointed at another object.
   useEffect(() => {
-    if (!focusId) return;
-    if (forest.all.has(focusId)) {
-      setFocusNotice(null);
-      return;
-    }
-    setFocusNotice(`链接里的对象 ${focusId} 不在当前可见数据中，已忽略该焦点。`);
-    focusNode(null);
-  }, [focusId, forest, focusNode]);
+    if (focusId && forest.all.has(focusId)) setFocusNotice(null);
+  }, [focusId, forest]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -370,7 +368,7 @@ export function TreeScreen({ data }: { data: TreeData }) {
           </p>
         </div>
       )}
-        {focusId && (
+        {focusId && (forest.all.has(focusId) ? (
           <DetailDrawer
             orgId={focusId}
             nameById={nameById}
@@ -378,7 +376,19 @@ export function TreeScreen({ data }: { data: TreeData }) {
             onClose={() => focusNode(null)}
             onFocus={focusNode}
           />
-        )}
+        ) : (
+          <PersonDrawer
+            personId={focusId}
+            copyUrl={urlController.link()}
+            onClose={() => focusNode(null)}
+            onFocus={focusNode}
+            onMissing={() => {
+              setFocusNotice(`链接里的对象 ${focusId} 不在当前可见数据中，已忽略该焦点。`);
+              focusNode(null);
+            }}
+            onLoaded={clearFocusNotice}
+          />
+        ))}
       </div>
     </div>
   );

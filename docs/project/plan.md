@@ -25,7 +25,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 | T-008 | Test ladder: lint（ESLint 9 flat，0 error；Prettier 已配置但未进 gate，待独立 `chore(format)` 提交后启用）+ typecheck（`tsc -b`，与 `npm run build` 共用）+ vitest（树布局/D3 布局/URL 状态/api 去重）+ pytest 种子校验；`make setup && make check` 从干净 checkout 通过且无需凭据；契约形状由 `views-probe` 对真实响应断言（DR-0007:48），RPC 负例与回滚在 `write-probe`（DR-0005:25）。**Deviations:** lint/typecheck 是 DR-0002:39 已有的要求、不需 CR；时间轴刻度测试移交 T-011（CR-008） | M1 | none | NFR-07 | — | DR-0002, DR-0005, DR-0007 | 0.5 | T-005, T-006 | done |
 | T-009 | Shared URL-state hook：`?view=&focus=&t=&f=&compare=` 走查询串（单路由，哈希不动）；纯解析/序列化 + 注入 `HistoryPort`，读 → 订阅（popstate）→ 写回（`replaceState`，串未变不写）可单测；未实现的 `t`/`f`/`view=timeline\|network` 原样保留并提示，无法解析的参数连键带原值丢弃；`view` 仅 tree\|timeline\|network（表格是同一视图的替代渲染，不进 URL） | M1 | none | FR-023, FR-027 | S-01 | DR-0002 + ux.md § URL state | 0.5 | T-005, T-006 | done |
 | T-010 | S-07 object detail (orgs): migration `detail_contract`（按台账编号）给 `org_detail` 增加 `status`/`conflict_key`/事实源的四字段 `author`/`page`/`published_at`/`accessed_at`，并把 fact JSON 抽到 `facts_for(uuid)` 供 T-024 复用；抽屉按 `conflict_key` 分组、disputed 并列（无主列、按 `start_date nulls last, id`）、一行式引文（author · title · page · locator · url 的降级顺序）、`无来源` 无引文按钮、年份用纯函数 `precisionSpan` 显示区间；夹具（disputed 对、无源、作者/页码/访问日期）同 PR | M2 | none | FR-001,002,003,004,005 | S-07 | DR-0003, DR-0007 | 1.5 | T-006 | done |
-| T-024 | S-07 person detail + role timeline: 人物详情屏，读取 `org_detail` 同源的 `facts_for`/`object_detail`（`kind='person'`），角色按时间排列、缺口可见（FR-017）；person fixture（1 人 2 段角色）同 PR。CR-010 从 T-010 移入 | M2 | none | FR-017 | S-07 | DR-0003, DR-0007 | 1.0 | T-010 | todo |
+| T-024 | S-07 person detail + role timeline: 人物详情屏读 `person_detail`（`facts_for` 同一成型表达式，`facts_for` 增出 `attrs`），角色按 `conflict_key` 分组后按时间排列、职位取自 `attrs.role`、最新角色附最近确认日期与过期标（FR-017/FR-019）；person fixture（1 人 2 段角色，Marc Raibert: MIT 1986–1992 → Boston Dynamics 1992–2022）同 PR；屏幕上的真实缺口演示移交 T-017（CR-012） | M2 | none | FR-017, FR-019 | S-07 | DR-0003, DR-0007 | 2.0 | T-010 | todo |
 | T-011 | S-03 timeline screen: episodes grouped, anchor years, year-band rendering, stable enter from S-01/S-04 | M2 | none | FR-003,025 | S-03 | DR-0001 | 1.5 | T-005 | todo |
 | T-012 | S-04 focus view: chain highlight + dim rest, restore previous view on Esc, relation legend | M2 | none | FR-012,013,021 | S-04 | DR-0001 | 1.0 | T-011 | todo |
 | T-013 | S-05 search + combined filters (PostgREST `search_orgs`, pg_trgm), persisted in URL, missing counts separate; migration `search`（编号见 data-model.md 台账） | M2 | none | FR-005,023,024 | S-05 | DR-0001 | 0.5 | T-010 | todo |
@@ -62,8 +62,8 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 
 ### T-006 acceptance criteria
 - Reload with a node id in the URL restores that focus; address bar state is copyable and pasteable.
-- 抽屉把每条事实渲染成 `subject · 谓词 · object`：**始终 subject 在前**，查看对象端（如 Boston Dynamics 的 `controlled_by`）也不反转；无 object 的事实（`founded`）只渲染 subject 与谓词，不追加隐藏对象尾巴；被 visibility 过滤的一端显示显式占位且不可导航；person 端不可导航（S-07 的人物屏尚未做，T-024；S-02 是树视图）。
-- `triple.test.ts` 覆盖：对象端查看、无 object、隐藏对象、隐藏 subject、person 不可导航。
+- 抽屉把每条事实渲染成 `subject · 谓词 · object`：**始终 subject 在前**，查看对象端（如 Boston Dynamics 的 `controlled_by`）也不反转；无 object 的事实（`founded`）只渲染 subject 与谓词，不追加隐藏对象尾巴；被 visibility 过滤的一端显示显式占位且不可导航；person 端当时不可导航（S-07 的人物屏由 T-024 补齐；本任务已随之反转为可导航，`triple.test.ts` 同步改断言，见 T-024）。
+- `triple.test.ts` 覆盖：对象端查看、无 object、隐藏对象、隐藏 subject、person 端可导航（T-024 反转，断言同步改；person 屏未做时曾断言不可导航）。
 
 ### T-007 acceptance criteria
 - `upsert_fact` 在单事务里落库（校验注册表 `is_active`、subject/object kind 兼容、两端 id 必须存在并命名悬空 id、日期/精度配对、amount 只属于 `controlled_by`；payload 内嵌 `sources[]` 时同事务写 `sources` + `fact_sources`，按 `normalize_url` 去重）。
@@ -90,8 +90,13 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - `views-probe` 断言至少一条非空 `author`/`locator`/`accessed_at`、一条 `status='disputed'`、一个大小 3 的 `conflict_key` 组、组内一条 disputed+`no_source`、一条 `end_date` 年度范围（断言必须能失败）。
 
 ### T-024 acceptance criteria
-- 人物详情列出全部角色（职位/组织/起止/精度/来源），按时间排序且时间缺口可见（最新角色附 as-of，过期标 "last confirmed <year>"，FR-019）；person fixture（1 人 2 段角色）同 PR。
-- 人物屏与组织详情共用同一 fact JSON（`facts_for`），不重复解析；`无来源`/冲突规则与 T-010 一致。
+- 人物详情列出全部角色（职位/组织/起止/精度/来源），按时间排序；屏幕上每个日期显示精度标记（Y/M/D）；同一 `conflict_key` 的争议角色是一个时段（不并列成两段），组内取各行跨度的并集、不选胜者（FR-004）；职位取自 `attrs.role`，不把 `qualifier`（时间确定性枚举）当职位；只认 person→org 方向，注册表谓词允许反向时也不把 org→person 渲染成角色。
+- 最新角色附"最近确认 YYYY-MM-DD"（取该角色来源里最新的 `accessed_at`，缺失则写"无来源访问日期"）；超过一年（严格大于 365 天）加"过期"标（FR-019）。**限制（CR-012）**：种子数据的 `accessed_at` 都在一年内，页面上无法触发"过期"状态；阈值与边界（正好 365 天不算过期、366 天算）由单测覆盖，真实过期行的演示见 T-017。
+- 缺口带（`本库无记录`）规则：按开始排序后维护“已覆盖到的最后一天”的滚动最大值，仅当次日仍早于下一段 `start.from` 时出现，半开区间 `[已覆盖最后一天+1, 下一段 start.from)`（长段覆盖后期短段时不出带）；存在时间未知的角色、开放端之后、精度不可判定时都不画带。**限制（CR-012）**：夹具的两段首尾相接，屏幕上不出现缺口；上述情形由 `roleTimeline` 单测覆盖，真实缺口的可视化演示见 T-017。
+- 人物屏与组织详情共用同一 fact JSON（`facts_for`），不重复解析；`无来源`/冲突规则与 T-010 一致；不属于角色的已发布事实在"其他事实"里保留，不丢失。
+- 设计状态覆盖 `ux.md` S-07 的 sourced / no source / conflicting values / missing fields 四态，外加 loading / error（网络错误不得显示成"不可见"）/ 部分数据（时间未知的角色单列）/ 长内容 / 1024px。**限制（CR-012）**：种子里 Raibert 的两段角色都有日期，没有「时间未知的角色」行可演示该单列状态；无来源 / 冲突并列由 T-010 的组织屏（同一 S-07 组件）演示。
+- `?focus=<person uuid>` 打开人物屏；未知 id 只提示并清空焦点，不猜测（与 T-006 一致）；人物端在组织抽屉里可导航（T-006 的"person 不可导航"随本任务反转）。
+- `views-probe` 断言 `attrs` 列存在、至少一条非空 `attrs.role`、`person_detail` 里有一条人物带 ≥2 条有日期的 `worked_at` 事实；anon 对 `person_detail` 401/403；authenticated 可读。
 
 ### T-011 acceptance criteria
 - Timeline shows 3–4 episodes; a year-only event renders as a band, not a point; entering from the tree lands on the same node in the timeline; at 100 orgs it stays interactive (no full relayout on scroll).
@@ -114,6 +119,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 
 ### T-017 acceptance criteria
 - 100 orgs / ≤500 persons / ≤1500 relations load; enterprise fixture (fields null) and party fixture (FR-011 fields filled) both validate and render; data-as-of per fact recorded.
+- 承接 CR-012：屏幕上能看到一段真实的缺口带（`本库无记录`，来源确实没有覆盖该时段），并至少一行"过期"角色（最新来源访问日期超过一年）；两者都要有真实夹具，不能靠改日期制造。
 
 ### T-018 acceptance criteria
 - Requests without token → 401; missing token in logs absent; audit rows carry actor + timestamp; TH-01…TH-05 mitigations present.
