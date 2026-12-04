@@ -2,9 +2,9 @@
 ## Now  (rewrite this section each time; keep it under 30 lines)
 - Stage 5. **T-014a merged** (`f449f9b`); **T-014b in review** (PR #24, one-way in practice, `0013` applied). Owner asked how to delegate SQL paste; options presented (DB password/session pooler recommended, PAT alternative, CLI for T-023).
 - T-014b review rounds: round 1 change (prefill validation, tree label deps, client requires 0013) → fixed; delta agree-with-changes (blocking: source attach left no_source true; docs contradicted the paste) → fixed plus should-fix (edge styles restored, hidden-row editor load, same-date/disputed SQL, source-only validation, one api row, log truth).
-- `0013` needs **one re-paste** for the SQL parts (source/no_source, same-date guard, disputed supersession) before the live probes/merge. Client-only parts are already live-testable.
+- Final `0013` is **decisively verified live** (bare same-date 200 keeps the flag; changed date without source refused; source attach clears the flag + links it). `write-probe`/`views-probe` green; final delta review running; merge is the last step before T-016.
 - `make check` green (135 vitest); PGlite 0001→0013 + B1/disputed scenarios pass. Browser: prefilled edit verified; registry demo/candidates/stance/audit browser paths still unverified.
-- Next: final 0013 paste (or delegated access) → write/views-probe + registry demo → delta review → merge → T-016.
+- Next: final delta verdict → merge PR #24 → docs (T-014b done) → T-016 (S-08 states).
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-11-15 stage 5 step 8: proposed proceeding to T-007 while T-006 was self-reviewed only → advisor: not asked
 - 2026-11-15 advisor plumbing: Claude Code reads OK, writes denied under `dontAsk` → fixed with user-level `permissions.allow: ["Write(.advisor/**)","Edit(.advisor/**)"]`; Edit append to `.advisor/log.md` verified; log.md is Claude-Code-owned, context.md executor-owned
