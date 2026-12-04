@@ -1,10 +1,17 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- Stage and skill step: stage 5 complete for T-010 (merged, PR #9) and T-022 (merged, PR #10); next planned task per CR-010 route ii is **T-024** (person detail + two-stint fixture, reusing `facts_for`), then T-017.
-- T-010 verified end-to-end on dev: 0008 applied, seed 33 facts, views-probe green (3-row conflict group with no_source, range, dual source, anon 401 incl. rpc/facts_for), role_table_grants receipt (anon none / authenticated SELECT-only), 1024 px browser pass.
-- T-022 live: workflow `check` green on master pushes; **owner step outstanding** — repo admin must add the `check` job as a required status check on `master`; T-022 stays todo until then.
-- Remaining open item for T-010: the 380 px drawer at 1440 px lays the 3-row group in cramped 2×159.5 px columns (cosmetic; recorded as follow-up, not blocking).
-- Next decision to bring to the advisor: T-024 implementation plan (person fixture, role fields, reuse of `facts_for`, S-07 person variant scope) before coding.
+- Stage 5, T-024 implementation plan, round 2. Round 1 verdict **change** (log 2026-12-04): B1–B4, C1–C9. Owner chose B4's fixture route ("1"): a real person with a real sourced hole. This plan applies every correction; review the revised scope, not the old one.
+- Plan:
+  1. `0009_person_detail`: `create or replace function facts_for` adding `'attrs', f.attrs` (no drop; grants survive); new `person_detail` view (name/country/birth/death/notes + `facts_for(id)`, `security_invoker`, visibility gate); revoke anon, grant SELECT authenticated; anon 401 + authenticated loop in views-probe.
+  2. Fixture: +2 orgs — **DARPA** (government, US, 1958) and **Toyota Research Institute** (company, US, 2016) — and 1 person **Gill Pratt**: `worked_at` MIT (undated; qualifier unknown; role "Associate Professor, EECS; Director, Leg Lab"), DARPA 2010-01→2015-08 (Program Manager), TRI 2016-01→open (Founding CEO; open end). Sources: TRI bio, Toyota pressroom bio, Toyota global 2015-09-05, Olin bio; `accessed_at` 2026-12-04. **Real gap: 2015-08→2016-01** between two sourced roles; band label 本库无记录. Undated MIT role → secondary list. Olin/Toyota-advisor roles: documented but undated and outside the org set; noted in PR, they do not create the band. Orgs 24→26, facts 33→36.
+  3. FR-019 route (a): as-of = newest `accessed_at` on the latest dated role; label "最近确认 YYYY-MM-DD" (never 数据截至); stale >1y; unknown when absent. No CR needed (T-014/T-017 schema gap untouched).
+  4. `?focus=` learns persons: drop TreeScreen's forest-membership drop; PersonDrawer fetches, `null` → `onMissing` banner + clear (T-006 behaviour); ApiError ≠ not-visible. `triple.ts` person ends focusable; T-006 AC + `triple.test.ts` amended (never silently deleted).
+  5. UI stays in `features/tree` (C5): `PersonDrawer` + pure `timeline.ts`; reuse `FactBody`/`SourceList` by extracting them within the folder; role title from `attrs.role` (registry-driven, no `predicate==='worked_at'`).
+  6. `roleTimeline`: group by `conflict_key` first; slot = person-subject + org-object + start date (FR-009); gap only when widest `precisionSpan(prev.end) < widest precisionSpan(next.start)`; undecidable precision → no confident band + its own test; contiguous → no band; open end → no band after.
+  7. Door **one-way**: owner approval before merge; `role_table_grants` receipt in ledger; probe counts moved in the same PR; `org_detail` for MIT/DARPA/TRI gains person facts (C6) — state tree unaffected.
+  8. Docs: api.md (person_detail + attrs), data-model ledger 0009 + persons NFR-007 note, plan T-024 wording → `person_detail`+`facts_for` and R-019, T-006 AC, changes.md, STATE. Re-estimate 1.0→1.5 d.
+- Evidence: 0008:21-133, 0001:119-139, 0001:165, 000-vocabulary worked_at attrs.role, requirements:28-30, stories:103-131, ux:66/147, views_probe.mjs, plan T-024.
+- Open: is adding two orgs (DARPA, TRI) acceptable inside T-024, or does the second org need its own CR?
 
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-11-15 stage 5 step 8: proposed proceeding to T-007 while T-006 was self-reviewed only → advisor: not asked
@@ -20,3 +27,5 @@
 - 2026-11-25 T-009 merged via PR #7 (merge commit a84e41b); STATE updated on master (1776c54)
 - 2026-11-25 T-010 plan → advisor: **change** (0008 not 0007; conflict_key from raw triple; no revision_of; privileges re-issued; as_of ≠ coalesce; S-02→S-07 + DR fix; fixture; FR-004 authoring; probe assertions) → CR-010 raised with a person-path choice; migration blocked on the owner
 - 2026-11-25 T-010 CR-010 route ii accepted; implementation branch opened with 0008 + fixture + drawer; probe awaits the paste
+- 2026-11-25 T-010 merged (PR #9); T-022 CI done and ruleset 28713786 requires `check` (PR #10/#11); master dbafc07
+- 2026-12-04 T-024 plan round 1 → advisor: **change** (B1 attrs not in facts_for; B2 FR-019 unaddressed; B3 door one-way + authenticated probe; B4 gap needs a real fixture; C1–C9) → owner chose option 1 (real person, real gap); round-2 plan rewritten above

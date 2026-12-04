@@ -23,6 +23,7 @@ function fact(patch: Partial<OrgFactRow> = {}): OrgFactRow {
     qualifier: 'exact',
     amount: null,
     certainty: 'exact',
+    attrs: null,
     no_source: false,
     sources: [],
     ...patch,

@@ -34,6 +34,7 @@ operators and error shapes.
 | `GET tree_nodes?order=depth.asc,name.asc` | whole pedigree skeleton: name, country, founded, depth, root flag, child/parent counts | US-004 |
 | `GET tree_edges?parent_org_id=eq.<id>` | children of one node for expand/collapse + relation type/date | US-004, US-012 |
 | `GET org_detail?id=eq.<id>` | org row + **published and disputed** facts with sources as JSON (detail panel) | US-001, US-002, US-004, US-008 |
+| `GET person_detail?id=eq.<id>` | person row + **published and disputed** facts with sources as JSON (S-07 person screen, T-024); same fact shape as `org_detail` | US-009 |
 | `GET orgs?name=ilike.*q*&kind=eq.company` | name search and facet filter (until T-013 adds `search_orgs`) | US-005, US-008, US-014 |
 | `GET facts?id=eq.<id>` | fact detail: sources are embedded by the RPC/view layer in T-007; R1 detail uses `org_detail` | US-001, US-002, US-006, US-009 |
 | `GET sources?select=*&id=in.(...)` / `fact_sources` | source list per fact, source CRUD backing | US-001 |
@@ -86,7 +87,7 @@ R1 折叠 `in_review`：`submit_fact` 直接发布（FR-031 的 editor→reviewe
             "object_kind":"org","object_id":"0193…","object_name":"MIT",
             "start_date":"1992-01-01","start_precision":"year",
             "end_date":null,"end_precision":null,"qualifier":"exact","amount":null,
-            "certainty":"exact","no_source":false,
+            "attrs":{},"certainty":"exact","no_source":false,
             "sources":[{"title":"…","url":"https://…","kind":"article","quote":"…",
                         "locator":null,"author":"…","page":null,
                         "published_at":"2026-01-01","accessed_at":"2026-11-19T00:00:00Z"}]}]}]
@@ -102,14 +103,48 @@ are distinct; the drawer never presents one as the other. The `*_id` and `*_name
 `object_kind = null`. Clients must render the subject end first; fact ends must not be resolved from `tree_nodes`
 (that map is tree-only and misses persons and gated orgs), though it may still label the drawer title.
 
-`facts_for(uuid)` is the single fact-shaping function both `org_detail` and the future person view
+`facts_for(uuid)` is the single fact-shaping function both `org_detail` and `person_detail` (T-024)
 call; it is exposed at `POST /rest/v1/rpc/facts_for` to `authenticated` and `service_role` only (documented here because
 it is reachable). **R1 known limitation:** `tree_edges` still filters `status='published'`, so a
 disputed relation appears in the detail drawer but not on the canvas; the provenance chip (ux.md)
 lands with T-011/T-012. **Fixture limitation:** every seeded conflict end is public, so a `conflict_key`
 computed *after* the visibility gate would still group the seeded pair — the pre-gate property is
-asserted by construction in 0008 and needs a hidden-counterpart fact (T-024's person data) to be
-demonstrated end-to-end.
+asserted by construction in 0008 and still needs a hidden-counterpart fixture to be demonstrated
+end-to-end (a later task; T-024's person data is public on both ends).
+
+
+### Person detail (T-024, migration `0009_person_detail`)
+
+`GET /rest/v1/person_detail?id=eq.<uuid>` — one **public** person plus their published and disputed
+facts, shaped by the same `facts_for(uuid)` as `org_detail` (so `status`, `conflict_key`, gated ends,
+`attrs` and the four provenance fields behave identically). Persons have no tree edges: `tree_nodes`
+and `tree_edges` are unchanged by this migration.
+
+```json
+// GET /rest/v1/person_detail?id=eq.0191…
+[{"id":"0191…","name":"Marc Raibert","aliases":[],"country_code":"US",
+  "birth_date":null,"birth_precision":"unknown","death_date":null,"death_precision":"unknown",
+  "notes":null,
+  "facts":[{"id":"0192…","predicate":"worked_at","label_zh":"任职","label_en":"worked at",
+            "status":"published","conflict_key":"…",
+            "subject_kind":"person","subject_id":"0191…","subject_name":"Marc Raibert",
+            "object_kind":"org","object_id":"0193…","object_name":"MIT",
+            "start_date":"1986-01-01","start_precision":"year",
+            "end_date":"1992-01-01","end_precision":"year","qualifier":"exact","amount":null,
+            "attrs":{"role":"教授"},"certainty":"exact","no_source":false,
+            "sources":[{"title":"…","url":"https://…","kind":"other","quote":null,
+                        "locator":null,"author":"…","page":null,
+                        "published_at":"…","accessed_at":"…"}]}]}]
+```
+
+A **role** is a fact whose predicate accepts `person → org` and whose registry `attrs_schema` has a
+`role` key (the client reads `relation_types`, never hard-codes `worked_at`). Roles are grouped by
+`conflict_key` (one slot per disputed stint, no winner), ordered by the recorded start, and the latest
+role's "最近确认" date is the newest `accessed_at` among its sources — never the fact's own date.
+An open-ended role has no `end_date`; a gap band is drawn only when the widest reading of the previous
+role's end precedes the next role's start (FR-003/NFR-014), and never after an open end, an overlap or
+an unreadable precision. The band reads `本库无记录` — it means "no fact in this database", not
+"employment gap".
 
 ## Coverage
 

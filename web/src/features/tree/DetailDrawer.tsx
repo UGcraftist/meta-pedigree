@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, fetchOrgDetail } from '../../lib/api';
-import type { OrgDetailRow, OrgFactRow, OrgSourceRow } from '../../lib/types';
+import type { OrgDetailRow, OrgFactRow } from '../../lib/types';
 import { factView, type FactSegment } from './triple';
 import { formatFactWhen, precisionSpan } from './format';
 import { PREDICATE_LABEL } from './layout';
-import { citationLine, groupFacts } from './facts';
+import { groupFacts } from './facts';
+import { SourceList } from './SourceList';
 
 // Keys come from the pg enum public.org_kind (0001_init.sql).
 const KIND_LABEL: Record<string, string> = {
@@ -30,7 +31,7 @@ interface DetailDrawerProps {
  * org is navigable, a person is not (S-07's person screen lands with T-024), and a gated
  * end renders its explicit fallback text instead of disappearing.
  */
-function FactEndView({ seg, onFocus }: { seg: FactSegment; onFocus: (id: string) => void }) {
+export function FactEndView({ seg, onFocus }: { seg: FactSegment; onFocus: (id: string) => void }) {
   if (seg.focusable && seg.end.id) {
     return (
       <button
@@ -42,29 +43,6 @@ function FactEndView({ seg, onFocus }: { seg: FactSegment; onFocus: (id: string)
     );
   }
   return <span className={seg.emphasized ? 'self-end' : undefined}>{seg.text}</span>;
-}
-
-function CitationButton({ source }: { source: OrgSourceRow }) {
-  const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
-  const timer = useRef<number | null>(null);
-  useEffect(() => () => {
-    if (timer.current !== null) window.clearTimeout(timer.current);
-  }, []);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(citationLine(source));
-      setState('done');
-    } catch {
-      setState('failed');
-    }
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setState('idle'), 2500);
-  };
-  return (
-    <button className="ghost" onClick={() => void copy()}>
-      {state === 'done' ? '已复制引文' : state === 'failed' ? '复制失败' : '复制引文'}
-    </button>
-  );
 }
 
 /** One fact body: triple, when, sources/provenance or an explicit `无来源`. */
@@ -104,33 +82,7 @@ function FactBody({
           {fact.status === 'disputed' && <span className="badge disputed">争议</span>}
         </span>
       </div>
-      {unsourced ? (
-        <div className="fact-source">
-          <span className="badge nosource" title="这条事实没有来源记录">无来源</span>
-        </div>
-      ) : (
-        <div className="fact-source">
-          <ul className="sources">
-            {fact.sources.map((source, i) => (
-              <li key={`${source.title}-${i}`}>
-                {source.author && <span>{source.author} · </span>}
-                {source.url ? (
-                  <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>
-                ) : (
-                  <span>{source.title}</span>
-                )}
-                {source.kind && <span className="muted">（{source.kind}）</span>}
-                {source.page && <span className="muted"> · {source.page}</span>}
-                {source.locator && <span className="muted"> · {source.locator}</span>}
-                {source.published_at && <span className="muted"> · 出版 {source.published_at.slice(0, 10)}</span>}
-                {source.accessed_at && <span className="muted"> · 访问 {source.accessed_at.slice(0, 10)}</span>}
-                {source.quote && <q className="quote">{source.quote}</q>}
-                <CitationButton source={source} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <SourceList sources={fact.sources} unsourced={unsourced} />
     </div>
   );
 }

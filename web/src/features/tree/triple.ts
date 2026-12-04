@@ -17,7 +17,7 @@ export interface FactSegment {
   text: string;
   /** kind !== null && name === null: an end that exists but is gated */
   hidden: boolean;
-  /** only a public org can be navigated to; persons have no tree screen yet (S-07 person screen = T-024) */
+  /** a public org or person can be navigated to; T-024 gives persons an S-07 screen */
   focusable: boolean;
   /** the org currently open in the drawer */
   emphasized: boolean;
@@ -39,7 +39,7 @@ function segment(role: 'subject' | 'object', end: FactEnd, orgId: string): FactS
     end,
     text: end.name ?? HIDDEN_END,
     hidden: end.kind !== null && end.name === null,
-    focusable: end.kind === 'org' && end.id !== null,
+    focusable: (end.kind === 'org' || end.kind === 'person') && end.id !== null,
     emphasized: end.id === orgId,
   };
 }

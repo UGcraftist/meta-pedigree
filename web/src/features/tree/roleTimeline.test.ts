@@ -1,0 +1,122 @@
+import { describe, expect, it } from 'vitest';
+import type { OrgFactRow } from '../../lib/types';
+import { latestRole, roleFreshness, roleTimeline } from './roleTimeline';
+
+const ROLE = new Set(['worked_at']);
+
+function fact(over: Partial<OrgFactRow> = {}): OrgFactRow {
+  return {
+    id: 'f1',
+    predicate: 'worked_at',
+    label_zh: '任职',
+    label_en: 'worked at',
+    status: 'published',
+    conflict_key: 'k1',
+    subject_kind: 'person',
+    subject_id: 'p1',
+    subject_name: 'Marc Raibert',
+    object_kind: 'org',
+    object_id: 'o-mit',
+    object_name: 'MIT',
+    start_date: null,
+    start_precision: 'unknown',
+    end_date: null,
+    end_precision: null,
+    qualifier: 'exact',
+    amount: null,
+    certainty: 'exact',
+    attrs: { role: '教授' },
+    no_source: false,
+    sources: [],
+    ...over,
+  };
+}
+
+const MIT = fact({ id: 'f-mit', conflict_key: 'k-mit', start_date: '1986-01-01', start_precision: 'year', end_date: '1992-01-01', end_precision: 'year' });
+const BD = fact({ id: 'f-bd', conflict_key: 'k-bd', object_id: 'o-bd', object_name: 'Boston Dynamics', start_date: '1992-01-01', start_precision: 'year', end_date: '2022-01-01', end_precision: 'year' });
+
+describe('roleTimeline', () => {
+  it('orders roles by start and draws no gap between contiguous stints', () => {
+    const t = roleTimeline([BD, MIT], ROLE);
+    expect(t.roles.map((r) => r.orgName)).toEqual(['MIT', 'Boston Dynamics']);
+    expect(t.gaps).toEqual([]);
+  });
+
+  it('draws a half-open gap between separated stints, from the widest end to the next start', () => {
+    const early = { ...MIT, end_date: '1990-01-01', end_precision: 'year' as const };
+    const t = roleTimeline([BD, early], ROLE);
+    expect(t.gaps).toEqual([{ from: '1990-12-31', to: '1992-01-01' }]);
+  });
+
+  it('does not draw a gap when the stints overlap', () => {
+    const long = { ...MIT, end_date: '1993-01-01' };
+    const t = roleTimeline([long, BD], ROLE);
+    expect(t.gaps).toEqual([]);
+  });
+
+  it('draws no gap after an open-ended role and renders it as 至今', () => {
+    const open: OrgFactRow = { ...BD, end_date: null, end_precision: null, attrs: { role: '创始人' } };
+    const t = roleTimeline([MIT, open], ROLE);
+    expect(t.roles[1].openEnded).toBe(true);
+    expect(t.roles[1].endText).toBe('至今');
+    expect(t.gaps).toEqual([]);
+  });
+
+  it('lists a role with no readable start as undated instead of placing it', () => {
+    const undated = fact({ id: 'f-unknown', conflict_key: 'k-unknown', start_date: null, start_precision: 'unknown' });
+    const t = roleTimeline([MIT, undated], ROLE);
+    expect(t.roles.map((r) => r.key)).toEqual(['k-mit']);
+    expect(t.undated.map((r) => r.key)).toEqual(['k-unknown']);
+    expect(t.gaps).toEqual([]);
+  });
+
+  it('marks an unreadable end precision undecidable and refuses to draw the band', () => {
+    // end_date without a usable precision violates the date/precision pairing
+    // rule, but a shaped row could still arrive that way; the band must not.
+    const broken = { ...MIT, end_date: '1990-01-01', end_precision: 'unknown' };
+    const t = roleTimeline([broken, BD], ROLE);
+    expect(t.roles[0].undecidable).toBe(true);
+    expect(t.gaps).toEqual([]);
+  });
+
+  it('groups a disputed stint by conflict_key and takes the union of its spans', () => {
+    const disputed = { ...MIT, id: 'f-mit-2', status: 'disputed' as const, end_date: '1994-01-01', end_precision: 'year' as const };
+    const t = roleTimeline([MIT, disputed], ROLE);
+    expect(t.roles).toHaveLength(1);
+    expect(t.roles[0].disputed).toBe(true);
+    expect(t.roles[0].end?.to).toBe('1994-12-31');
+  });
+
+  it('ignores facts outside the registry role predicates', () => {
+    const founded = fact({ predicate: 'founded', object_kind: null, object_id: null, object_name: null });
+    const t = roleTimeline([founded, MIT], ROLE);
+    expect(t.roles).toHaveLength(1);
+  });
+});
+
+describe('roleFreshness (FR-019)', () => {
+  const now = new Date('2026-12-04T00:00:00Z');
+
+  it('takes the newest accessed_at among the role sources', () => {
+    const role = roleTimeline([{ ...MIT, sources: [
+      { title: 'a', url: null, kind: null, quote: null, locator: null, author: null, page: null, published_at: null, accessed_at: '2024-01-01T00:00:00Z' },
+      { title: 'b', url: null, kind: null, quote: null, locator: null, author: null, page: null, published_at: null, accessed_at: '2026-11-19T00:00:00Z' },
+    ] }], ROLE).roles[0];
+    expect(roleFreshness(role, now)).toEqual({ asOf: '2026-11-19', stale: false });
+    expect(latestRole([role])?.key).toBe('k-mit');
+  });
+
+  it('treats exactly one year as fresh and one day more as stale', () => {
+    const role = (accessed: string) =>
+      roleTimeline([{ ...MIT, sources: [
+        { title: 'a', url: null, kind: null, quote: null, locator: null, author: null, page: null, published_at: null, accessed_at: accessed },
+      ] }], ROLE).roles[0];
+    expect(roleFreshness(role('2025-12-04T00:00:00Z'), now).stale).toBe(false);
+    expect(roleFreshness(role('2025-12-03T00:00:00Z'), now).stale).toBe(true);
+  });
+
+  it('reports unknown when no source carries an access date', () => {
+    const role = roleTimeline([MIT], ROLE).roles[0];
+    expect(roleFreshness(role, now)).toEqual({ asOf: null, stale: false });
+  });
+});

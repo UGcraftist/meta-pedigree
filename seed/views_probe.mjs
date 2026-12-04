@@ -34,6 +34,7 @@ async function get(path) {
 const nodes = await get("tree_nodes?select=*&order=depth.asc,name.asc&limit=200");
 const edges = await get("tree_edges?select=*&limit=200");
 const detail = await get("org_detail?select=*&limit=50");
+const people = await get("person_detail?select=*&limit=200");
 
 // DR-0007:48 — the retired OpenAPI documented these payloads; the contract now
 // lives in api.md, so the live response shape is asserted here and in write-probe.
@@ -65,7 +66,8 @@ function assertShape(name, row, shape) {
 const NODE_SHAPE = { id: "string", name: "string", kind: "string", country_code: "string|null", founded_date: "string|null", founded_precision: "string", depth: "number|null", is_root: "boolean|null", child_count: "number", parent_count: "number" };
 const EDGE_SHAPE = { fact_id: "string", parent_org_id: "string", child_org_id: "string", predicate_code: "string", relation_date: "string|null", start_precision: "string", end_date: "string|null", end_precision: "string", qualifier: "string", amount: "number|null" };
 const DETAIL_SHAPE = { id: "string", name: "string", kind: "string", country_code: "string|null", founded_date: "string|null", founded_precision: "string", notes: "string|null" };
-const FACT_SHAPE = { id: "string", predicate: "string", label_zh: "string|null", label_en: "string|null", status: "string", conflict_key: "string", subject_kind: "string|null", subject_id: "string|null", subject_name: "string|null", object_kind: "string|null", object_id: "string|null", object_name: "string|null", start_date: "string|null", start_precision: "string", end_date: "string|null", end_precision: "string|null", qualifier: "string|null", amount: "number|null", certainty: "string|null", no_source: "boolean" };
+const FACT_SHAPE = { id: "string", predicate: "string", label_zh: "string|null", label_en: "string|null", status: "string", conflict_key: "string", subject_kind: "string|null", subject_id: "string|null", subject_name: "string|null", object_kind: "string|null", object_id: "string|null", object_name: "string|null", start_date: "string|null", start_precision: "string", end_date: "string|null", end_precision: "string|null", qualifier: "string|null", amount: "number|null", attrs: "object|null", certainty: "string|null", no_source: "boolean" };
+const PERSON_DETAIL_SHAPE = { id: "string", name: "string", aliases: "object|null", country_code: "string|null", birth_date: "string|null", birth_precision: "string", death_date: "string|null", death_precision: "string", notes: "string|null" };
 const SOURCE_SHAPE = { title: "string", url: "string|null", kind: "string|null", quote: "string|null", locator: "string|null", author: "string|null", page: "string|null", published_at: "string|null", accessed_at: "string|null" };
 for (const n of nodes) assertShape(`tree_nodes[${n.name}]`, n, NODE_SHAPE);
 for (const e of edges) assertShape(`tree_edges[${e.fact_id}]`, e, EDGE_SHAPE);
@@ -78,6 +80,15 @@ for (const o of detail) {
     f.sources.forEach((s, i) => assertShape(`org_detail[${o.name}].facts[${f.id}].sources[${i}]`, s, SOURCE_SHAPE));
   }
 }
+for (const p of people) {
+  assertShape(`person_detail[${p.name}]`, p, PERSON_DETAIL_SHAPE);
+  if (!Array.isArray(p.facts)) fail(`person_detail[${p.name}].facts: not an array`);
+  for (const f of p.facts) {
+    assertShape(`person_detail[${p.name}].facts[${f.id}]`, f, FACT_SHAPE);
+    if (!Array.isArray(f.sources)) fail(`person_detail[${p.name}].facts[${f.id}].sources: not an array`);
+    f.sources.forEach((s, i) => assertShape(`person_detail[${p.name}].facts[${f.id}].sources[${i}]`, s, SOURCE_SHAPE));
+  }
+}
 console.log("response shapes: contract keys/types ok");
 
 console.log(`tree_nodes:    ${nodes.length} rows (roots: ${nodes.filter((n) => n.is_root).length})`);
@@ -85,6 +96,7 @@ for (const n of nodes) console.log(`  ${"  ".repeat(n.depth)}${n.name} [d${n.dep
 console.log(`tree_edges:    ${edges.length} rows`);
 for (const e of edges) console.log(`  ${e.predicate_code} ${e.relation_date ?? "?"} → child ${e.child_org_id}`);
 console.log(`org_detail:    ${detail.length} rows`);
+console.log(`person_detail: ${people.length} rows`);
 
 const withFacts = detail.filter((o) => o.facts?.length > 0).length;
 console.log(`  orgs with facts: ${withFacts}/${detail.length}`);
@@ -153,6 +165,31 @@ if (noSource.length === 0) {
   console.error("FAIL: fixture lacks a no_source fact (FR-001 label unverifiable)");
   process.exit(1);
 }
+// T-024 (0009): the person fixture must carry at least two dated roles and a
+// non-empty attrs.role, otherwise the role timeline has nothing to order and
+// the `attrs` column would be shape-checked but never populated.
+const raibert = people.find((p) => p.name === "Marc Raibert");
+if (!raibert) {
+  console.error("FAIL: person_detail lacks the Marc Raibert fixture (0009/seed not applied?)");
+  process.exit(1);
+}
+const roleFacts = (raibert.facts ?? []).filter(
+  (f) => f.predicate === "worked_at" && f.start_date !== null && f.subject_kind === "person",
+);
+if (roleFacts.length < 2) {
+  console.error(`FAIL: expected >=2 dated worked_at facts for Marc Raibert, found ${roleFacts.length}`);
+  process.exit(1);
+}
+if (!roleFacts.some((f) => f.attrs && typeof f.attrs.role === "string" && f.attrs.role.length > 0)) {
+  console.error("FAIL: no person role fact has a non-empty attrs.role (FR-009 title unreachable)");
+  process.exit(1);
+}
+const roleOrgNames = new Set(roleFacts.map((f) => f.object_name));
+if (!roleOrgNames.has("MIT") || !roleOrgNames.has("Boston Dynamics")) {
+  console.error(`FAIL: Raibert roles do not resolve both org ends (${[...roleOrgNames].join(", ")})`);
+  process.exit(1);
+}
+console.log(`  person roles: ${raibert.name} ${roleFacts.length} dated worked_at facts (${[...roleOrgNames].join(" → ")})`);
 const multiSource = bdFacts.find((f) => (f.sources ?? []).length >= 2);
 if (!multiSource) {
   console.error("FAIL: no fact has two sources (per-source citation button unexercised)");
@@ -176,7 +213,7 @@ if (!anon) {
   }
   console.log("  anon org_detail access: SKIPPED (--allow-anon-skip)");
 } else {
-  for (const view of ["org_detail", "tree_edges", "tree_nodes"]) {
+  for (const view of ["org_detail", "person_detail", "tree_edges", "tree_nodes"]) {
     let anonStatus = 0;
     try {
       const res = await fetch(`${url}/rest/v1/${view}?limit=1`, {
@@ -227,7 +264,7 @@ if (!editorEmail || !editorPassword) {
     process.exit(1);
   }
   const { access_token: token } = await tokenRes.json();
-  for (const view of ["tree_nodes", "tree_edges", "org_detail"]) {
+  for (const view of ["tree_nodes", "tree_edges", "org_detail", "person_detail"]) {
     const res = await fetch(`${url}/rest/v1/${view}?limit=1`, {
       headers: { apikey: anon, authorization: `Bearer ${token}` },
     });
