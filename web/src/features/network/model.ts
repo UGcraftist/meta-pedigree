@@ -9,6 +9,7 @@
  */
 import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation, randomLcg } from 'd3';
 import type { RelationEdgeRow, TreeNodeRow } from '../../lib/types';
+import type { RelationTypeMetaRow } from '../../lib/api';
 
 export interface NetworkNode {
   id: string;
@@ -59,6 +60,21 @@ export function orient(edge: RelationEdgeRow): { from: string; to: string } {
 
 function pairKey(a: string, b: string): string {
   return a < b ? `${a}|${b}` : `${b}|${a}`;
+}
+
+/**
+ * The legend may list only types this view can draw (org→org). Rows from
+ * PostgREST can omit the kind columns (old select) — treat missing as permissive
+ * so a fetch regression cannot silently empty the legend; an explicit empty
+ * `object_kinds` still means "no object" (0006_write_rpc.sql:154-166).
+ */
+export function orgRelationTypes(types: RelationTypeMetaRow[]): RelationTypeMetaRow[] {
+  return types.filter(
+    (type) =>
+      (type.subject_kinds == null || type.subject_kinds.length === 0 || type.subject_kinds.includes('org')) &&
+      (type.object_kinds == null || type.object_kinds.includes('org')) &&
+      type.is_active !== false,
+  );
 }
 
 export function buildNetwork(

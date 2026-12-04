@@ -113,7 +113,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - Esc 恢复聚焦前的完整视图：快照 `{UrlState, transform}`（树与关系网都适用）；无焦点时 Esc 不动作、不得重置缩放；深链焦点清除但不伪造“上一视图”；聚焦期间 pan/zoom 后 Esc 按“exact previous view”回退。filters 尚无（T-013），快照已包含，届时无需改 T-012。
 - `?focus=` 为人物时关系网按“非组织”处理（链/变暗忽略，PersonDrawer 保留）；`t` 保留但不应用，提示“只在时间轴视图生效”（FR-025 保留状态）。
 - 状态：S-04 的 1,500 关系加载与 paused layout、hover-neighbourhood；40 关系与 1,500 关系用 dev 合成夹具；真实多类型演示留 T-017（种子无 merged_into/renamed_from/allied_with 实例）；FR-026 的验收仍由 T-020 判定，本任务只报告证据。
-- 键盘路径：Tab 到画布、方向键/Enter 聚焦节点、Esc 退出（与树一致）；1024px 无横向溢出。
+- 键盘路径：Tab 到画布、Enter/Space 聚焦节点、Esc 退出（与树一致；方向键导航尚未实现，见 T-020 的无障碍检查）；1024px 无横向溢出。
 - 注：`ux.md:120` 的返回键历史改为 FR-024/T-013（CR-014）；本任务不实现 pushState 历史。
 
 ### T-013 acceptance criteria

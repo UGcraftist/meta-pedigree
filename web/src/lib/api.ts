@@ -52,11 +52,14 @@ export interface RelationTypeMetaRow {
   implied_parent: boolean;
   subject_kinds: string[] | null;
   object_kinds: string[] | null;
+  is_active: boolean;
 }
 
 /** Registry metadata for the network legend (T-012/CR-014); editor session only. */
 export async function fetchRelationTypes(): Promise<RelationTypeMetaRow[]> {
-  const { data, error } = await supabase.from('relation_types').select('code,label_zh,label_en,implied_parent');
+  const { data, error } = await supabase
+    .from('relation_types')
+    .select('code,label_zh,label_en,implied_parent,subject_kinds,object_kinds,is_active');
   if (error) return [];
   return (data ?? []) as RelationTypeMetaRow[];
 }

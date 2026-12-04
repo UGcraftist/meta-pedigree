@@ -13,6 +13,10 @@ const KINDS = ['company', 'lab', 'program'] as const;
 const COUNTRIES = ['US', 'CN', 'DE', 'JP'] as const;
 const PRECISIONS = ['year', 'month', 'day'] as const;
 
+function synId(index: number): string {
+  return `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`;
+}
+
 export function syntheticTree(orgCount = 100): TreeData {
   const nodes: TreeNodeRow[] = [];
   const edges: TreeEdgeRow[] = [];
@@ -26,7 +30,7 @@ export function syntheticTree(orgCount = 100): TreeData {
           ? `${year}-0${(i % 9) + 1}-01`
           : `${year}-0${(i % 9) + 1}-${String((i % 27) + 1).padStart(2, '0')}`;
     // UUID-shaped ids: the URL-state focus gate only accepts UUIDs (T-024).
-    const id = `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+    const id = synId(i);
     nodes.push({
       id,
       name: `合成组织 ${String(i + 1).padStart(3, '0')}`,
@@ -50,8 +54,8 @@ export function syntheticTree(orgCount = 100): TreeData {
       const relationYear = 1965 + ((child * 11) % 50);
       edges.push({
         fact_id: `syn-f-${child}`,
-        parent_org_id: `syn-${parent}`,
-        child_org_id: `syn-${child}`,
+        parent_org_id: synId(parent),
+        child_org_id: synId(child),
         predicate_code: 'split_from',
         relation_date: `${relationYear}-01-01`,
         start_precision: 'year',
@@ -83,6 +87,7 @@ export function syntheticRelationTypes(): RelationTypeMetaRow[] {
     implied_parent: predicate.implied,
     subject_kinds: ['org'],
     object_kinds: ['org'],
+    is_active: true,
   }));
 }
 

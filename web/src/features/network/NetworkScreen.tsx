@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import type { RelationEdgeRow, TreeNodeRow } from '../../lib/types';
 import type { RelationTypeMetaRow } from '../../lib/api';
-import { buildNetwork, chainFor, edgeStyle, layoutNetwork } from './model';
+import { buildNetwork, chainFor, edgeStyle, layoutNetwork, orgRelationTypes } from './model';
 
 /**
  * S-04 network (T-012, CR-014). Registry-driven relation encodings, directional
@@ -30,15 +30,7 @@ export function NetworkScreen({
   onFocus,
 }: NetworkScreenProps) {
   // The legend must only list relations this view can actually show: org→org.
-  const registry = useMemo(
-    () =>
-      relationTypes.filter(
-        (type) =>
-          ((type.subject_kinds ?? []).length === 0 || type.subject_kinds?.includes('org')) &&
-          (type.object_kinds ?? []).includes('org'),
-      ),
-    [relationTypes],
-  );
+  const registry = useMemo(() => orgRelationTypes(relationTypes), [relationTypes]);
   const model = useMemo(() => buildNetwork(nodes, relations, registry), [nodes, relations, registry]);
   const [seed, setSeed] = useState(1);
   const layout = useMemo(() => layoutNetwork(model, seed), [model, seed]);
@@ -179,7 +171,9 @@ export function NetworkScreen({
               const isFocus = focusId === node.id;
               const isChain = chain.has(node.id);
               // Label thinning: at low zoom only the active/focused names show.
-              const showLabel = scale >= 1.15 || isFocus || isChain || hovered === node.id;
+              // Thin labels only on dense graphs; 24 real orgs keep their names.
+              const dense = model.nodes.length > 40;
+              const showLabel = !dense || scale >= 1.15 || isFocus || isChain || hovered === node.id;
               return (
                 <g
                   key={node.id}
@@ -216,7 +210,9 @@ export function NetworkScreen({
       <ul className="network-legend" aria-label="关系类型图例">
         {legend.map((entry) => (
           <li key={entry.code} className={entry.present ? '' : 'muted'}>
-            <span className={`legend-line ${edgeStyle(entry.code)}`} aria-hidden="true" />
+            <svg className="legend-swatch" width="38" height="10" aria-hidden="true">
+              <line x1="2" y1="5" x2="36" y2="5" className={`net-edge ${edgeStyle(entry.code)}`} />
+            </svg>
             <span>{entry.label}</span>
             {!entry.present && <span className="muted">（本视图无实例）</span>}
           </li>

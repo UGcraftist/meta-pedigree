@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RelationEdgeRow, TreeNodeRow } from '../../lib/types';
-import { buildNetwork, chainFor, edgeStyle, layoutNetwork, orient } from './model';
+import { buildNetwork, chainFor, edgeStyle, layoutNetwork, orgRelationTypes, orient } from './model';
 
 const NETWORK_PREDICATES_UNDER_TEST = ['acquired', 'split_from', 'controlled_by', 'related_to'];
 
@@ -193,6 +193,38 @@ describe('layoutNetwork', () => {
     const a = layoutNetwork(model, 7);
     const b = layoutNetwork(model, 8);
     expect([...a.entries()].some(([id, point]) => b.get(id)?.x !== point.x || b.get(id)?.y !== point.y)).toBe(true);
+  });
+});
+
+describe('orgRelationTypes (legend filter)', () => {
+  const base = { code: 'acquired', label_zh: '收购', label_en: null, implied_parent: true };
+
+  it('keeps org→org types and drops single-ended / non-active ones', () => {
+    const types = [
+      { ...base, subject_kinds: ['org'], object_kinds: ['org'], is_active: true },
+      { ...base, code: 'founded', subject_kinds: ['org'], object_kinds: [], is_active: true },
+      { ...base, code: 'worked_at', subject_kinds: ['person'], object_kinds: ['org'], is_active: true },
+      { ...base, code: 'retired', subject_kinds: ['org'], object_kinds: ['org'], is_active: false },
+    ];
+    expect(orgRelationTypes(types).map((type) => type.code)).toEqual(['acquired']);
+  });
+
+  it('is permissive when the kind columns are missing (PostgREST select regression)', () => {
+    // The legend must not silently empty when a fetch forgets the kind columns.
+    const missing = [
+      {
+        ...base,
+        subject_kinds: undefined as unknown as null,
+        object_kinds: undefined as unknown as null,
+        is_active: true,
+      },
+    ];
+    expect(orgRelationTypes(missing).map((type) => type.code)).toEqual(['acquired']);
+  });
+
+  it('treats an empty subject_kinds as any subject kind', () => {
+    const types = [{ ...base, subject_kinds: [] as string[], object_kinds: ['org'], is_active: true }];
+    expect(orgRelationTypes(types)).toHaveLength(1);
   });
 });
 
