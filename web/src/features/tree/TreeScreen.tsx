@@ -38,6 +38,8 @@ export function TreeScreen({ data }: { data: TreeData }) {
   const [url, urlController] = useUrlState();
   const focusId = url.state.focus;
   const [focusNotice, setFocusNotice] = useState<string | null>(null);
+  // Stable so PersonDrawer's fetch effect does not re-run when the parent renders.
+  const clearFocusNotice = useCallback(() => setFocusNotice(null), []);
   const [noticesHidden, setNoticesHidden] = useState(false);
   const urlNotices = [...url.notices.map((n) => n.text), ...(focusNotice ? [focusNotice] : [])];
   const noticeKey = urlNotices.join(' | ');
@@ -384,6 +386,7 @@ export function TreeScreen({ data }: { data: TreeData }) {
               setFocusNotice(`链接里的对象 ${focusId} 不在当前可见数据中，已忽略该焦点。`);
               focusNode(null);
             }}
+            onLoaded={clearFocusNotice}
           />
         ))}
       </div>

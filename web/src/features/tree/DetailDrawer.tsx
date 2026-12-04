@@ -27,9 +27,9 @@ interface DetailDrawerProps {
 }
 
 /**
- * One end of a triple: emphasised when it is the org being viewed; a public
- * org is navigable, a person is not (S-07's person screen lands with T-024), and a gated
- * end renders its explicit fallback text instead of disappearing.
+ * One end of a triple: emphasised when it is the object being viewed; a public
+ * org or person is navigable (T-024 added the person screen), and a gated end
+ * renders its explicit fallback text instead of disappearing.
  */
 export function FactEndView({ seg, onFocus }: { seg: FactSegment; onFocus: (id: string) => void }) {
   if (seg.focusable && seg.end.id) {

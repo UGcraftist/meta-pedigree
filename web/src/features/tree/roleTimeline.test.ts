@@ -42,10 +42,46 @@ describe('roleTimeline', () => {
     expect(t.gaps).toEqual([]);
   });
 
-  it('draws a half-open gap between separated stints, from the widest end to the next start', () => {
+  it('draws a half-open gap from the first uncovered day to the next start', () => {
     const early = { ...MIT, end_date: '1990-01-01', end_precision: 'year' as const };
     const t = roleTimeline([BD, early], ROLE);
-    expect(t.gaps).toEqual([{ from: '1990-12-31', to: '1992-01-01' }]);
+    expect(t.gaps).toEqual([{ from: '1991-01-01', to: '1992-01-01' }]);
+  });
+
+  it('uses the running covered end, so a long earlier role hides a later hole', () => {
+    // A 1980–2000 covers B 1985–1986 and C 1990–1991: no band, even though
+    // B→C alone would leave one.
+    const a = fact({ id: 'f-a', conflict_key: 'k-a', start_date: '1980-01-01', start_precision: 'year', end_date: '2000-01-01', end_precision: 'year' });
+    const b = fact({ id: 'f-b', conflict_key: 'k-b', start_date: '1985-01-01', start_precision: 'year', end_date: '1986-01-01', end_precision: 'year' });
+    const c = fact({ id: 'f-c', conflict_key: 'k-c', start_date: '1990-01-01', start_precision: 'year', end_date: '1991-01-01', end_precision: 'year' });
+    const t = roleTimeline([c, a, b], ROLE);
+    expect(t.roles.map((r) => r.key)).toEqual(['k-a', 'k-b', 'k-c']);
+    expect(t.gaps).toEqual([]);
+  });
+
+  it('draws no band while any role has no readable start', () => {
+    // The undated role could sit inside the hole, so the band would be a guess.
+    const early = { ...MIT, end_date: '1990-01-01', end_precision: 'year' as const };
+    const undated = fact({ id: 'f-u', conflict_key: 'k-u', start_date: null, start_precision: 'unknown' });
+    const t = roleTimeline([early, undated, BD], ROLE);
+    expect(t.undated.map((r) => r.key)).toEqual(['k-u']);
+    expect(t.gaps).toEqual([]);
+  });
+
+  it('only treats person → org facts as roles, never the reverse orientation', () => {
+    const reversed = fact({
+      id: 'f-rev',
+      conflict_key: 'k-rev',
+      subject_kind: 'org',
+      subject_id: 'o-bd',
+      subject_name: 'Boston Dynamics',
+      object_kind: 'person',
+      object_id: 'p1',
+      object_name: 'Marc Raibert',
+    });
+    const t = roleTimeline([MIT, reversed], ROLE);
+    expect(t.roles.map((r) => r.key)).toEqual(['k-mit']);
+    expect(t.undated).toEqual([]);
   });
 
   it('does not draw a gap when the stints overlap', () => {
@@ -113,6 +149,16 @@ describe('roleFreshness (FR-019)', () => {
       ] }], ROLE).roles[0];
     expect(roleFreshness(role('2025-12-04T00:00:00Z'), now).stale).toBe(false);
     expect(roleFreshness(role('2025-12-03T00:00:00Z'), now).stale).toBe(true);
+  });
+
+  it('stays fresh at exactly one year even when the page opens after midnight', () => {
+    // PersonDrawer passes `new Date()`; a day-granular "最近确认" must not flip
+    // to stale one second into the day.
+    const role = roleTimeline([{ ...MIT, sources: [
+      { title: 'a', url: null, kind: null, quote: null, locator: null, author: null, page: null, published_at: null, accessed_at: '2025-12-04T00:00:00Z' },
+    ] }], ROLE).roles[0];
+    expect(roleFreshness(role, new Date('2026-12-04T00:00:01Z')).stale).toBe(false);
+    expect(roleFreshness(role, new Date('2026-12-05T00:00:00Z')).stale).toBe(true);
   });
 
   it('reports unknown when no source carries an access date', () => {

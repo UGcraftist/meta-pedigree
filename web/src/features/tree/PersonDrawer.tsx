@@ -5,7 +5,7 @@ import { formatFactWhen } from './format';
 import { PREDICATE_LABEL } from './layout';
 import { factView } from './triple';
 import { FactEndView } from './DetailDrawer';
-import { latestRole, roleFreshness, roleTimeline, type RoleSlot } from './roleTimeline';
+import { latestRole, roleFreshness, roleTimeline, shiftDay, type RoleGap, type RoleSlot } from './roleTimeline';
 import { SourceList } from './SourceList';
 
 interface PersonDrawerProps {
@@ -15,6 +15,14 @@ interface PersonDrawerProps {
   onFocus: (id: string) => void;
   /** the id is not a visible person: clear the focus with a notice, never guess */
   onMissing: () => void;
+  /** a person did resolve: the screen may drop a stale "ignored focus" notice */
+  onLoaded: () => void;
+}
+
+const PRECISION_LETTER: Record<string, string> = { day: 'D', month: 'M', year: 'Y', unknown: '?' };
+
+function precisionTag(precision: string | null): string {
+  return precision ? `(${PRECISION_LETTER[precision] ?? precision})` : '';
 }
 
 function RoleItem({
@@ -26,7 +34,10 @@ function RoleItem({
   stale: boolean;
   onFocus: (id: string) => void;
 }) {
-  const when = `${slot.startText ?? '时间未知'} – ${slot.endText ?? '时间未知'}`;
+  // AC lists 精度: every displayed date carries its precision letter.
+  const when = `${slot.startText ?? '时间未知'}${precisionTag(slot.startPrecision)} – ${
+    slot.endText ?? '时间未知'
+  }${precisionTag(slot.endPrecision)}`;
   return (
     <li className={`role${slot.disputed ? ' disputed' : ''}`}>
       <div className="role-head">
@@ -93,7 +104,7 @@ function OtherFact({ fact, personId, onFocus }: { fact: OrgFactRow; personId: st
 }
 
 /** S-07 person screen (T-024): roles over time, gaps, the latest as-of, other facts. */
-export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing }: PersonDrawerProps) {
+export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing, onLoaded }: PersonDrawerProps) {
   const [detail, setDetail] = useState<PersonDetailRow | null>(null);
   const [rolePredicates, setRolePredicates] = useState<Set<string> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -119,6 +130,7 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing }:
         if (!alive) return;
         setDetail(row);
         setRolePredicates(predicates);
+        onLoaded();
       })
       .catch((e: unknown) => {
         if (alive) setError(e instanceof ApiError ? e.message : String(e));
@@ -129,7 +141,7 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing }:
     return () => {
       alive = false;
     };
-  }, [personId, attempt]);
+  }, [personId, attempt, onLoaded]);
 
   // An unknown id must clear the focus with a notice; a network error must not.
   useEffect(() => {
@@ -145,8 +157,9 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing }:
   const latest = useMemo(() => (timeline ? latestRole(timeline.roles) : null), [timeline]);
   const freshness = useMemo(() => roleFreshness(latest, new Date()), [latest]);
   const gapByFrom = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const gap of timeline?.gaps ?? []) map.set(gap.from, gap.to);
+    // Keyed by the last covered day so a slot finds the band that follows it.
+    const map = new Map<string, RoleGap>();
+    for (const gap of timeline?.gaps ?? []) map.set(shiftDay(gap.from, -1), gap);
     return map;
   }, [timeline]);
   const otherFacts = useMemo(
@@ -210,19 +223,19 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing }:
           ) : (
             <ul className="roles">
               {timeline.roles.map((slot) => {
-                const gapTo = slot.end ? gapByFrom.get(slot.end.to) : undefined;
+                const gap = slot.end ? gapByFrom.get(slot.end.to) : undefined;
                 return (
                   <Fragment key={slot.key}>
                     <RoleItem slot={slot} stale={freshness.stale && slot.key === latest?.key} onFocus={onFocus} />
-                    {gapTo && (
+                    {gap && (
                       <li
                         className="gap"
-                        aria-label={`本库无记录 ${slot.end!.to} 至 ${gapTo}`}
+                        aria-label={`本库无记录 ${gap.from} 至 ${shiftDay(gap.to, -1)}`}
                         title="本库无记录：这段时间没有已发布的事实；它不等于职业中断。"
                       >
                         <span className="gap-label">本库无记录</span>
                         <span className="muted">
-                          {slot.end!.to} → {gapTo}
+                          {gap.from} – {shiftDay(gap.to, -1)}
                         </span>
                       </li>
                     )}
@@ -233,7 +246,9 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing }:
           )}
           {timeline.undated.length > 0 && (
             <>
-              <p className="muted">时间未知的角色（不参与时间排序与缺口判定）：</p>
+              <p className="muted">
+                时间未知的角色（不参与时间排序；它们可能落进任何一段，因此这里不绘制缺口带）：
+              </p>
               <ul className="roles">
                 {timeline.undated.map((slot) => (
                   <RoleItem key={slot.key} slot={slot} stale={false} onFocus={onFocus} />

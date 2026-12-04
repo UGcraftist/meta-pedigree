@@ -5,12 +5,14 @@
  * a gap band only where the recorded intervals genuinely leave a hole.
  *
  * Interval rules (NFR-014 half-open, FR-003 precision):
+ *   - only person → org facts are roles (registry predicate + orientation);
  *   - a slot's span is the union (widest reading) of its rows — no winner is
  *     picked (FR-004);
- *   - a gap exists iff prev.end.to < next.start.from;
- *   - no gap after an open-ended role, after overlapping roles, or when a
- *     precision makes the boundary undecidable (the slot says so instead of
- *     drawing a confident band);
+ *   - a gap exists iff the day after the last covered day still precedes the
+ *     next role's start; coverage is the running max end, so an earlier long
+ *     role hides a hole between two later ones;
+ *   - no band once a role is open-ended or its end precision is unreadable, and
+ *     none while any role has no readable start (its position is unknown);
  *   - roles with no readable start are listed as undated, never placed at an
  *     invented position.
  */
@@ -29,6 +31,9 @@ export interface RoleSlot {
   end: DateSpan | null;
   startText: string | null;
   endText: string | null;
+  /** precision of the displayed start/end, so the screen can show it (AC: 精度) */
+  startPrecision: string | null;
+  endPrecision: string | null;
   openEnded: boolean;
   /** a date exists but its precision cannot be read: never draw a confident band */
   undecidable: boolean;
@@ -37,10 +42,17 @@ export interface RoleSlot {
 }
 
 export interface RoleGap {
-  /** inclusive end of the previous role */
+  /** first day with no recorded coverage (inclusive); the band is [from, to) */
   from: string;
-  /** start of the next role; the band is [from, to) per NFR-014 */
+  /** start of the next role (exclusive: that day belongs to the next role) */
   to: string;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** `YYYY-MM-DD` shifted by whole days, UTC — the timeline is day-granular. */
+export function shiftDay(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
 export interface PersonTimeline {
@@ -113,6 +125,8 @@ function toSlot(key: string, facts: OrgFactRow[]): RoleSlot {
       ? formatDate(earliestStart.start_date, earliestStart.start_precision)
       : null,
     endText: openEnded ? '至今' : latestEnd ? formatDate(latestEnd.end_date, latestEnd.end_precision) : null,
+    startPrecision: earliestStart?.start_precision ?? null,
+    endPrecision: latestEnd?.end_precision ?? null,
     openEnded,
     undecidable,
     disputed: facts.length > 1,
@@ -130,19 +144,32 @@ function byStart(a: RoleSlot, b: RoleSlot): number {
 
 /** Build the roles (grouped by conflict_key), their order and the gaps between them. */
 export function roleTimeline(facts: OrgFactRow[], rolePredicates: ReadonlySet<string>): PersonTimeline {
-  const roleFacts = facts.filter((fact) => rolePredicates.has(fact.predicate));
+  // A role is oriented person → org (FR-009): the subject is the person and the
+  // object the organisation. Registry predicates may also allow the reverse
+  // orientation, so filter by kind — never by predicate alone.
+  const roleFacts = facts.filter(
+    (fact) => rolePredicates.has(fact.predicate) && fact.subject_kind === 'person' && fact.object_kind === 'org',
+  );
   const slots = groupFacts(roleFacts).map((group) => toSlot(group.key, group.facts));
   const roles = slots.filter((slot) => slot.start !== null).sort(byStart);
   const undated = slots.filter((slot) => slot.start === null).sort((a, b) => (a.key < b.key ? -1 : 1));
 
   const gaps: RoleGap[] = [];
-  for (let i = 1; i < roles.length; i += 1) {
-    const prev = roles[i - 1];
-    const next = roles[i];
-    if (prev.undecidable || next.undecidable) continue;
-    if (prev.end === null) continue;
-    if (prev.end.to < next.start!.from) {
-      gaps.push({ from: prev.end.to, to: next.start!.from });
+  // An undated role could sit anywhere, so its existence makes any hole
+  // undecidable — the screen says so instead of drawing a confident band.
+  if (undated.length === 0) {
+    let covered: string | null = null; // last day covered by any role so far
+    let openOrUnknown = false;
+    for (const slot of roles) {
+      if (!openOrUnknown && covered !== null && covered < slot.start!.from) {
+        gaps.push({ from: shiftDay(covered, 1), to: slot.start!.from });
+      }
+      if (slot.openEnded || slot.undecidable || slot.end === null) {
+        // covers every later day, or its end cannot be read: no honest band after it
+        openOrUnknown = true;
+      } else if (covered === null || slot.end.to > covered) {
+        covered = slot.end.to;
+      }
     }
   }
   return { roles, undated, gaps };
@@ -171,8 +198,8 @@ export interface Freshness {
   stale: boolean;
 }
 
-/** > 1 year (365 days) since the newest access date. The boundary is not stale. */
-export function roleFreshness(role: RoleSlot | null, now: Date, yearMs = 365 * 24 * 60 * 60 * 1000): Freshness {
+/** > 1 year (365 whole days) since the newest access date. The boundary is not stale. */
+export function roleFreshness(role: RoleSlot | null, now: Date, yearMs = 365 * DAY_MS): Freshness {
   const days = (role?.facts ?? [])
     .flatMap((fact) => fact.sources ?? [])
     .map((source) => source.accessed_at?.slice(0, 10))
@@ -180,5 +207,8 @@ export function roleFreshness(role: RoleSlot | null, now: Date, yearMs = 365 * 2
   if (days.length === 0) return { asOf: null, stale: false };
   const asOf = days.reduce(maxDate);
   const asOfMs = Date.parse(`${asOf}T00:00:00Z`);
-  return { asOf, stale: now.getTime() - asOfMs > yearMs };
+  // Compare whole UTC days: "最近确认" is a day, so 365 days stays fresh even
+  // when the page is opened one second after midnight.
+  const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return { asOf, stale: todayMs - asOfMs > yearMs };
 }

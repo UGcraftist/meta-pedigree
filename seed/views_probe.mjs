@@ -155,9 +155,18 @@ if (!conflictGroup.some((f) => f.status === "disputed" && f.no_source === true))
   console.error("FAIL: conflict group lacks the 争议 + 无来源 row (FR-001/FR-004 combined state)");
   process.exit(1);
 }
-const ranged = bdFacts.find((f) => f.end_date && f.end_precision === "year");
+// Pin the intended 1992–2004 org→org fixture: a person role that happens to
+// end in a year (T-024 adds one to Boston Dynamics' payload) must not satisfy it.
+const ranged = bdFacts.find(
+  (f) =>
+    f.subject_kind === "org" &&
+    f.object_kind === "org" &&
+    f.start_date === "1992-01-01" &&
+    f.end_date === "2004-01-01" &&
+    f.end_precision === "year",
+);
 if (!ranged) {
-  console.error("FAIL: fixture lacks a year-precision range fact (end_date/end_precision unexercised)");
+  console.error("FAIL: fixture lacks the 1992–2004 year-precision org→org range fact (end_date/end_precision unexercised)");
   process.exit(1);
 }
 const noSource = bdFacts.concat(detail.flatMap((o) => o.facts ?? [])).filter((f) => f.no_source === true);
