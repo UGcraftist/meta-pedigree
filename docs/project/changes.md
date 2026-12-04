@@ -426,9 +426,10 @@ work to T-014 by name.
 11. **Edit forms are T-014b:** T-014a ships create + RPC-level revise only. The station's ID field was removed
     after review found a blind-overwrite hazard; T-014b adds prefilled edit forms (loading the row, presence-based
     save). The SQL revise is presence-based today, so the API cannot blind-overwrite either.
-12. **Accepted R1 limitation:** the "changed founded year needs a source" RPC checks that the `sources` array is
-    non-empty, not that an element carries a URL (`sources:[{}]`). The web builder cannot emit that shape and the
-    S-10 form validates URLs; hardening (`exists … url <> ''`) is recorded for T-014b rather than a fourth paste.
+12. **Source pre-check (implemented):** the "changed founded year needs a source" RPC requires at least one
+    element with a non-empty `url` (`exists … url <> ''`), so `sources:[{}]`/`[{"title":…}]` are refused and the
+    fact is left untouched. What remains for T-014b is URL *format/identity* handling (normalisation edge cases)
+    and removing stale `fact_sources` when a revise sets `no_source=true`.
 13. **In-place revise limitation (T-014b):** `upsert_org` updates an existing published `founded` fact in place,
     while 0006 deliberately refuses in-place edits after draft/in_review and `security.md` answers Repudiation with
     the revision chain. Not UI-reachable in T-014a; T-014b's edit form must supersede-and-insert (`revision_of`) and

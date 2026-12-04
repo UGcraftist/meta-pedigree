@@ -51,7 +51,10 @@ describe('prefilled edit payload', () => {
     const built = buildOrgPayload({ ...org, id: '11111111-1111-4111-8111-111111111111' }, ['name']);
     expect(built.ok).toBe(true);
     expect(built.payload).toEqual({ id: '11111111-1111-4111-8111-111111111111', name: 'Acme Robotics' });
-    // without the touched list the create-style payload keeps every key (used by create)
+    // an edit without a touched list defaults to a name-only save
+    const implicit = buildOrgPayload({ ...org, id: '11111111-1111-4111-8111-111111111111' });
+    expect(implicit.payload).toEqual({ id: '11111111-1111-4111-8111-111111111111', name: 'Acme Robotics' });
+    // the create path still carries every key
     const full = buildOrgPayload(org);
     expect(full.payload).toHaveProperty('founded_date');
   });

@@ -97,7 +97,10 @@ export function buildOrgPayload(form: OrgForm, touched?: string[]): Built<Record
   // On a prefilled edit (T-014b) only the touched keys are sent: the SQL update
   // is presence-based, so an untouched blank year must not supersede the fact.
   const editing = form.id !== undefined;
-  const include = (key: string) => !editing || touched === undefined || touched.includes(key);
+  // Editing without an explicit touched list is a name-only save, never the
+  // create payload: that fallback is what used to wipe fields.
+  const effectiveTouched = touched ?? (editing ? ['name'] : undefined);
+  const include = (key: string) => !editing || effectiveTouched === undefined || effectiveTouched.includes(key);
   const payload: Record<string, unknown> = { ...(form.id ? { id: form.id } : {}), name: form.name.trim() };
   if (include('kind')) payload.kind = form.kind;
   if (include('country_code')) payload.country_code = form.country.trim().toUpperCase() || null;
