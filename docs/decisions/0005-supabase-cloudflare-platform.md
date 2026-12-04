@@ -17,6 +17,7 @@ PostgreSQL 实例，在没有 Docker 的机器上连本地开发都起不来—�
 - **API 面**：读 = PostgREST 视图（`tree_nodes`、`tree_edges`、`timeline_events`、`org_detail`、
   `facts_pending`、`sources_for_entity`、`search_orgs`）；写 = RPC 函数（`submit_fact`、
   `upsert_stance`、`merge_source`，`SECURITY DEFINER` 且检查 JWT 角色）+ 受 RLS 约束的普通 CRUD。
+  > 2026-12-04 注：`timeline_events` 未建，S-03 时间轴由客户端从 `tree_nodes` + `tree_edges` 派生（CR-013）；本条其余内容不变。
 - **鉴权**：Supabase Auth（邮箱+密码），R1 只邀请**一名编辑者**；角色放
   `app_metadata.role = 'editor'`。R1 关闭 anon 数据访问（站点必须登录）；R2 再为
   `published + visible` 事实打开 anon 只读。

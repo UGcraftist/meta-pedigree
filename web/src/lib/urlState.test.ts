@@ -80,24 +80,23 @@ describe('parseUrlState', () => {
       filters: 'region:eu,kind:startup',
       compare: [OTHER],
     });
-    // Preserved but not applied yet: one line per unbuilt control.
+    // `t` is applied only on the timeline (CR-013); the tree preserves it and says so.
     expect(parsed.notices).toHaveLength(2);
-    expect(parsed.notices[0].text).toContain('t=2015-2024');
-    expect(parsed.notices[0].text).toContain('T-011');
-    expect(parsed.notices[1].text).toContain('T-013');
+    expect(parsed.notices.map((n) => n.text).join(' ')).toContain('只在时间轴视图生效');
+    expect(parsed.notices.map((n) => n.text).join(' ')).toContain('T-013');
     expect(parsed.drops).toEqual([]);
   });
 
-  it('preserves a known-but-unbuilt view and says so instead of dropping it', () => {
+  it('accepts view=timeline silently and keeps the T-012 notice for view=network', () => {
     const timeline = parseUrlState('?view=timeline');
     expect(timeline.state.view).toBe('timeline');
     expect(timeline.drops).toEqual([]);
-    expect(timeline.notices.map((n) => n.text).join(' ')).toContain('T-011');
+    expect(timeline.notices).toEqual([]);
 
     const network = parseUrlState('?view=network');
     expect(network.state.view).toBe('network');
     expect(network.drops).toEqual([]);
-    expect(network.notices.map((n) => n.text).join(' ')).toContain('T-011');
+    expect(network.notices.map((n) => n.text).join(' ')).toContain('T-012');
   });
 
   it('drops an unparseable value naming key and raw text', () => {
@@ -203,6 +202,7 @@ describe('createUrlStateController', () => {
   it('keeps the not-yet-applied notices when an unrelated value changes', () => {
     const { port } = fakePort('?t=2015-2024&f=region:eu');
     const controller = createUrlStateController(port);
+    // The tree view preserves `t` but cannot apply it, so both notices stay.
     expect(controller.get().notices).toHaveLength(2);
 
     controller.set(state({ time: '2015-2024', filters: 'region:eu', focus: ID }));

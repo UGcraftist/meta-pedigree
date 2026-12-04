@@ -59,7 +59,7 @@ and type below are therefore final for R1; D2/D3 stay as documented alternatives
 |---|---|---|---|---|
 | S-01 | 画布主界面：左搜索/筛选，中视图，右详情；**一个画布 + 视图切换器**（树/时间轴/关系网共用同一状态） | US-013, US-017 | default, loading, empty dataset, error, partial data, long labels | ready |
 | S-02 | 谱系树视图（聚焦、分支、五类关系编码） | US-004, US-005, US-006, US-014 | focused, unfocused-dim, unknown-type fallback, no lineage | ready |
-| S-03 | 时间轴视图（时间刷、精度带、区间） | US-002, US-004, US-015 | year-only bands, ranges, conflicts, empty period | ready |
+| S-03 | 时间轴视图（年份区间起/止、精度带、区间） | US-002, US-004, US-015 | year-only bands, ranges, conflicts, empty period | ready |
 | S-04 | 关系网视图（聚合、标签抽稀、性能态） | US-017, US-018, US-024 | 1,500-relation load, paused layout, hover-neighbourhood | ready |
 | S-05 | 搜索与别名结果 | US-016 | results, alias hit, no result, person vs org groups | ready |
 | S-06 | 筛选面板（时间/地区/类型/置信/来源） | US-015 | combined filters, zero-result, reset | ready |

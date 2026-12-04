@@ -7,6 +7,7 @@ import { buildForest, PREDICATE_LABEL, type ForestNode } from './layout';
 import { DetailDrawer } from './DetailDrawer';
 import { PersonDrawer } from './PersonDrawer';
 import { useTheme } from '../../lib/theme';
+import { TimelineScreen } from '../timeline/TimelineScreen';
 
 interface LaidNode {
   id: string;
@@ -37,6 +38,13 @@ export function TreeScreen({ data }: { data: TreeData }) {
   const [zoomReset, setZoomReset] = useState(0);
   const [url, urlController] = useUrlState();
   const focusId = url.state.focus;
+  const view = url.state.view;
+  const setView = (next: 'tree' | 'timeline') => {
+    urlController.set({ ...urlController.get().state, view: next });
+  };
+  const setTime = (raw: string | null) => {
+    urlController.set({ ...urlController.get().state, time: raw });
+  };
   const [focusNotice, setFocusNotice] = useState<string | null>(null);
   // Stable so PersonDrawer's fetch effect does not re-run when the parent renders.
   const clearFocusNotice = useCallback(() => setFocusNotice(null), []);
@@ -87,7 +95,7 @@ export function TreeScreen({ data }: { data: TreeData }) {
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [table]);
+  }, [table, view]);
 
   const { laid, links, contentWidth, contentHeight } = useMemo(() => {
     // Each connected component (a root and its descendants) is laid out as its
@@ -122,9 +130,7 @@ export function TreeScreen({ data }: { data: TreeData }) {
       const shift = minX === Infinity ? 0 : -minX;
       components.push({
         root,
-        nodes: h
-          .descendants()
-          .map((d) => ({ data: d.data, x: (d.x ?? 0) + shift, depth: d.depth ?? 0 })),
+        nodes: h.descendants().map((d) => ({ data: d.data, x: (d.x ?? 0) + shift, depth: d.depth ?? 0 })),
         width: maxX - minX,
         height: maxDepth * NODE_H,
       });
@@ -179,12 +185,8 @@ export function TreeScreen({ data }: { data: TreeData }) {
       }
     }
 
-    const rightmost = placed.reduce(
-      (m, p) => Math.max(m, p.ox - NODE_W / 2 + p.comp.width + NODE_W + PAD),
-      box.width,
-    );
-    const bottom =
-      placed.length === 0 ? box.height : cursorY + rowHeight + NODE_H * 2 + PAD;
+    const rightmost = placed.reduce((m, p) => Math.max(m, p.ox - NODE_W / 2 + p.comp.width + NODE_W + PAD), box.width);
+    const bottom = placed.length === 0 ? box.height : cursorY + rowHeight + NODE_H * 2 + PAD;
     return { laid: nodes, links: l, contentWidth: rightmost, contentHeight: bottom };
   }, [forest, collapsed, box.width, box.height]);
 
@@ -196,9 +198,11 @@ export function TreeScreen({ data }: { data: TreeData }) {
   }, []);
 
   useEffect(() => {
+    if (view !== 'tree' || table) return; // canvas unmounted: nothing to arm
     const svg = svgRef.current;
     if (!svg) return;
-    const z = d3.zoom<SVGSVGElement, unknown>()
+    const z = d3
+      .zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.4, 2.2])
       .on('zoom', (ev) => {
         d3.select(svg).select('g.canvas').attr('transform', ev.transform.toString());
@@ -212,7 +216,7 @@ export function TreeScreen({ data }: { data: TreeData }) {
       d3.select(svg).on('.zoom', null);
       zoomRef.current = null;
     };
-  }, [table]);
+  }, [table, view]);
 
   useEffect(() => {
     if (zoomReset > 0) zoomTo(1);
@@ -227,7 +231,8 @@ export function TreeScreen({ data }: { data: TreeData }) {
     });
   }, []);
 
-  const linkPath = d3.linkVertical<{ source: [number, number]; target: [number, number] }, [number, number]>()
+  const linkPath = d3
+    .linkVertical<{ source: [number, number]; target: [number, number] }, [number, number]>()
     .x((p) => p[0])
     .y((p) => p[1]);
 
@@ -235,160 +240,244 @@ export function TreeScreen({ data }: { data: TreeData }) {
     <div className="screen">
       <header className="screen-head">
         <div>
-          <h1>Meta Pedigree <span className="tag">内部预览</span></h1>
-          <p className="muted">具身智能谱系 · {data.nodes.length} 个组织 · {data.edges.length} 条亲缘边</p>
+          <h1>
+            Meta Pedigree <span className="tag">内部预览</span>
+          </h1>
+          <p className="muted">
+            具身智能谱系 · {data.nodes.length} 个组织 · {data.edges.length} 条亲缘边
+          </p>
         </div>
         <div className="head-actions">
           <div className="switcher" role="tablist" aria-label="视图切换">
-            <button role="tab" aria-selected="true" className="on">谱系树</button>
-            <button role="tab" aria-selected="false" disabled title="M2 启用">时间轴</button>
-            <button role="tab" aria-selected="false" disabled title="M2 启用">关系网</button>
+            <button
+              role="tab"
+              aria-selected={view !== 'timeline'}
+              className={view !== 'timeline' ? 'on' : ''}
+              onClick={() => setView('tree')}
+            >
+              谱系树
+            </button>
+            <button
+              role="tab"
+              aria-selected={view === 'timeline'}
+              className={view === 'timeline' ? 'on' : ''}
+              onClick={() => setView('timeline')}
+            >
+              时间轴
+            </button>
+            <button role="tab" aria-selected="false" disabled title="T-012 启用">
+              关系网
+            </button>
           </div>
-          <button className="ghost" onClick={() => { setCollapsed(new Set()); setZoomReset((v) => v + 1); }}>全部展开</button>
-          <button className="ghost" onClick={() => { setCollapsed(new Set(forest.all.keys())); setZoomReset((v) => v + 1); }}>全部收起</button>
-          <button className="ghost" onClick={() => setTable((v) => !v)}>{table ? '返回图表' : '表格视图'}</button>
+          <button
+            className="ghost"
+            onClick={() => {
+              setCollapsed(new Set());
+              setZoomReset((v) => v + 1);
+            }}
+          >
+            全部展开
+          </button>
+          <button
+            className="ghost"
+            onClick={() => {
+              setCollapsed(new Set(forest.all.keys()));
+              setZoomReset((v) => v + 1);
+            }}
+          >
+            全部收起
+          </button>
+          {view === 'tree' && (
+            <button className="ghost" onClick={() => setTable((v) => !v)}>
+              {table ? '返回图表' : '表格视图'}
+            </button>
+          )}
           <button className="ghost" onClick={toggleTheme} title="切换深浅色">
             {theme === 'dark' ? '浅色' : '深色'}
           </button>
-          <button className="ghost" onClick={() => void signOut()}>退出</button>
+          <button className="ghost" onClick={() => void signOut()}>
+            退出
+          </button>
         </div>
       </header>
 
       {urlNotices.length > 0 && !noticesHidden && (
         <div className="banner" role="status">
           <span>{urlNotices.join(' ')}</span>
-          <button className="ghost" onClick={() => setNoticesHidden(true)}>知道了</button>
+          <button className="ghost" onClick={() => setNoticesHidden(true)}>
+            知道了
+          </button>
         </div>
       )}
 
       <div className={`screen-body${focusId ? ' with-drawer' : ''}`}>
-        {table ? (
-        <div className="table-wrap">
-          <table>
-            <caption>谱系数据（与图表同一数据源；无障碍替代）</caption>
-            <thead>
-              <tr><th>组织</th><th>国家</th><th>成立</th><th>父组织（全部）</th><th>子组织数</th></tr>
-            </thead>
-            <tbody>
-              {data.nodes.map((n) => {
-                const f = forest.all.get(n.id)!;
-                return (
-                  <tr key={n.id}>
-                    <td>{n.name}</td>
-                    <td>{n.country_code ?? '—'}</td>
-                    <td>{n.founded_date ? `${n.founded_date.slice(0, 4)} (${YEAR_PRECISION[n.founded_precision]})` : '—'}</td>
-                    <td>{f.parents.length ? f.parents.map((p) => `${p.parentName}（${PREDICATE_LABEL[p.predicate] ?? p.predicate}${p.date ? ` ${p.date.slice(0, 4)}` : ''}）`).join('；') : '根节点'}</td>
-                    <td>{n.child_count}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="canvas-wrap" ref={wrapRef}>
-          <svg
-            ref={svgRef}
-            viewBox={`0 0 ${contentWidth} ${contentHeight}`}
-            width="100%"
-            height={box.height}
-            role="img"
-            aria-label="组织谱系树：点击节点查看详情，节点上的 + / − 展开或收起"
-            className="tree-svg"
-          >
-            <g className="canvas">
-              {links.map((l, i) => (
-                <g key={`${l.from.id}-${l.to.id}-${i}`}>
-                  <path
-                    className="link"
-                    d={linkPath({ source: [l.from.x, l.from.y], target: [l.to.x, l.to.y] }) ?? ''}
-                  />
-                  {l.label && (
-                    <text className="link-label" x={(l.from.x + l.to.x) / 2 + 6} y={(l.from.y + l.to.y) / 2 - 2}>
-                      {l.label}
+        {view === 'timeline' ? (
+          <TimelineScreen data={data} focusId={focusId} onFocus={focusNode} time={url.state.time} onTime={setTime} />
+        ) : table ? (
+          <div className="table-wrap">
+            <table>
+              <caption>谱系数据（与图表同一数据源；无障碍替代）</caption>
+              <thead>
+                <tr>
+                  <th>组织</th>
+                  <th>国家</th>
+                  <th>成立</th>
+                  <th>父组织（全部）</th>
+                  <th>子组织数</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.nodes.map((n) => {
+                  const f = forest.all.get(n.id)!;
+                  return (
+                    <tr key={n.id}>
+                      <td>{n.name}</td>
+                      <td>{n.country_code ?? '—'}</td>
+                      <td>
+                        {n.founded_date
+                          ? `${n.founded_date.slice(0, 4)} (${YEAR_PRECISION[n.founded_precision]})`
+                          : '—'}
+                      </td>
+                      <td>
+                        {f.parents.length
+                          ? f.parents
+                              .map(
+                                (p) =>
+                                  `${p.parentName}（${PREDICATE_LABEL[p.predicate] ?? p.predicate}${p.date ? ` ${p.date.slice(0, 4)}` : ''}）`,
+                              )
+                              .join('；')
+                          : '根节点'}
+                      </td>
+                      <td>{n.child_count}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="canvas-wrap" ref={wrapRef}>
+            <svg
+              ref={svgRef}
+              viewBox={`0 0 ${contentWidth} ${contentHeight}`}
+              width="100%"
+              height={box.height}
+              role="img"
+              aria-label="组织谱系树：点击节点查看详情，节点上的 + / − 展开或收起"
+              className="tree-svg"
+            >
+              <g className="canvas">
+                {links.map((l, i) => (
+                  <g key={`${l.from.id}-${l.to.id}-${i}`}>
+                    <path
+                      className="link"
+                      d={linkPath({ source: [l.from.x, l.from.y], target: [l.to.x, l.to.y] }) ?? ''}
+                    />
+                    {l.label && (
+                      <text className="link-label" x={(l.from.x + l.to.x) / 2 + 6} y={(l.from.y + l.to.y) / 2 - 2}>
+                        {l.label}
+                      </text>
+                    )}
+                  </g>
+                ))}
+                {laid.map((n) => (
+                  <g
+                    key={n.id}
+                    className={`node${focusId === n.id ? ' focused' : ''}`}
+                    transform={`translate(${n.x},${n.y})`}
+                    tabIndex={0}
+                    role="button"
+                    aria-pressed={focusId === n.id}
+                    aria-expanded={n.childCount > 0 ? !n.collapsed : undefined}
+                    onClick={() => focusNode(n.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        focusNode(n.id);
+                      }
+                    }}
+                  >
+                    <title>
+                      {n.label}
+                      {n.parents.length > 1
+                        ? `\n全部父组织：${n.parents.map((p) => `${p.parentName}（${PREDICATE_LABEL[p.predicate] ?? p.predicate}）`).join('；')}`
+                        : ''}
+                    </title>
+                    <circle className="dot" r={7} />
+                    {n.founded && (
+                      <text className="year" dy={-13} textAnchor="middle">
+                        {n.founded.slice(0, 4)}
+                        {n.precision === 'year'
+                          ? ''
+                          : n.precision === 'month'
+                            ? '·M'
+                            : n.precision === 'day'
+                              ? '·D'
+                              : '?'}
+                      </text>
+                    )}
+                    <text className="name" dy={20} textAnchor="middle">
+                      {n.label}
                     </text>
-                  )}
-                </g>
-              ))}
-              {laid.map((n) => (
-                <g
-                  key={n.id}
-                  className={`node${focusId === n.id ? ' focused' : ''}`}
-                  transform={`translate(${n.x},${n.y})`}
-                  tabIndex={0}
-                  role="button"
-                  aria-pressed={focusId === n.id}
-                  aria-expanded={n.childCount > 0 ? !n.collapsed : undefined}
-                  onClick={() => focusNode(n.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      focusNode(n.id);
-                    }
-                  }}
-                >
-                  <title>
-                    {n.label}
-                    {n.parents.length > 1 ? `\n全部父组织：${n.parents.map((p) => `${p.parentName}（${PREDICATE_LABEL[p.predicate] ?? p.predicate}）`).join('；')}` : ''}
-                  </title>
-                  <circle className="dot" r={7} />
-                  {n.founded && (
-                    <text className="year" dy={-13} textAnchor="middle">
-                      {n.founded.slice(0, 4)}{n.precision === 'year' ? '' : n.precision === 'month' ? '·M' : n.precision === 'day' ? '·D' : '?'}
-                    </text>
-                  )}
-                  <text className="name" dy={20} textAnchor="middle">{n.label}</text>
-                  {n.childCount > 0 && (
-                    <g
-                      className="toggle"
-                      transform={`translate(0,9)`}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={n.collapsed ? `展开 ${n.label} 的子组织` : `收起 ${n.label} 的子组织`}
-                      onClick={(e) => { e.stopPropagation(); toggle(n.id); }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
+                    {n.childCount > 0 && (
+                      <g
+                        className="toggle"
+                        transform={`translate(0,9)`}
+                        tabIndex={0}
+                        role="button"
+                        aria-label={n.collapsed ? `展开 ${n.label} 的子组织` : `收起 ${n.label} 的子组织`}
+                        onClick={(e) => {
                           e.stopPropagation();
                           toggle(n.id);
-                        }
-                      }}
-                    >
-                      <circle r={5.5} />
-                      <text dy={3.2} textAnchor="middle">{n.collapsed ? '+' : '−'}</text>
-                    </g>
-                  )}
-                  {n.parents.length > 1 && <circle className="multi" cx={10} cy={-9} r={2.6} />}
-                </g>
-              ))}
-            </g>
-          </svg>
-          <p className="legend">
-            点击节点 = 查看详情（Esc 关闭）；节点上的 + / − = 展开或收起。多父节点（蓝点）在表格视图中列出全部父边。树按控制权优先归属（Franka 归 Agile Robots，DLR 边保留在数据中）。
-          </p>
-        </div>
-      )}
-        {focusId && (forest.all.has(focusId) ? (
-          <DetailDrawer
-            orgId={focusId}
-            nameById={nameById}
-            copyUrl={urlController.link()}
-            onClose={() => focusNode(null)}
-            onFocus={focusNode}
-          />
-        ) : (
-          <PersonDrawer
-            personId={focusId}
-            copyUrl={urlController.link()}
-            onClose={() => focusNode(null)}
-            onFocus={focusNode}
-            onMissing={() => {
-              setFocusNotice(`链接里的对象 ${focusId} 不在当前可见数据中，已忽略该焦点。`);
-              focusNode(null);
-            }}
-            onLoaded={clearFocusNotice}
-          />
-        ))}
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            toggle(n.id);
+                          }
+                        }}
+                      >
+                        <circle r={5.5} />
+                        <text dy={3.2} textAnchor="middle">
+                          {n.collapsed ? '+' : '−'}
+                        </text>
+                      </g>
+                    )}
+                    {n.parents.length > 1 && <circle className="multi" cx={10} cy={-9} r={2.6} />}
+                  </g>
+                ))}
+              </g>
+            </svg>
+            <p className="legend">
+              点击节点 = 查看详情（Esc 关闭）；节点上的 + / − =
+              展开或收起。多父节点（蓝点）在表格视图中列出全部父边。树按控制权优先归属（Franka 归 Agile Robots，DLR
+              边保留在数据中）。
+            </p>
+          </div>
+        )}
+        {focusId &&
+          (forest.all.has(focusId) ? (
+            <DetailDrawer
+              orgId={focusId}
+              nameById={nameById}
+              copyUrl={urlController.link()}
+              onClose={() => focusNode(null)}
+              onFocus={focusNode}
+            />
+          ) : (
+            <PersonDrawer
+              personId={focusId}
+              copyUrl={urlController.link()}
+              onClose={() => focusNode(null)}
+              onFocus={focusNode}
+              onMissing={() => {
+                setFocusNotice(`链接里的对象 ${focusId} 不在当前可见数据中，已忽略该焦点。`);
+                focusNode(null);
+              }}
+              onLoaded={clearFocusNotice}
+            />
+          ))}
       </div>
     </div>
   );

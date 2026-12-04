@@ -3,39 +3,70 @@ import { AuthProvider, useAuth } from './auth/AuthProvider';
 import { LoginScreen } from './features/auth/LoginScreen';
 import { TreeScreen } from './features/tree/TreeScreen';
 import { ApiError, fetchTree, type TreeData } from './lib/api';
+import { SYNTHETIC_FIXTURE, syntheticTree } from './lib/synthetic';
 
 function TreeLoader() {
-  const [data, setData] = useState<TreeData | null>(null);
+  // Dev-only 100-org fixture for the T-011 browser check; never in a prod build.
+  const fixture = import.meta.env.DEV ? window.localStorage.getItem('mp-fixture') : null;
+  const [data, setData] = useState<TreeData | null>(() => (fixture === SYNTHETIC_FIXTURE ? syntheticTree() : null));
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (data) return;
     let alive = true;
     fetchTree()
-      .then((d) => { if (alive) setData(d); })
-      .catch((e: unknown) => { if (alive) setError(e instanceof ApiError ? e.message : String(e)); });
-    return () => { alive = false; };
-  }, []);
+      .then((d) => {
+        if (alive) setData(d);
+      })
+      .catch((e: unknown) => {
+        if (alive) setError(e instanceof ApiError ? e.message : String(e));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [data]);
 
   if (error) {
     return (
       <main className="panel error-panel">
         <h2>读取谱系失败</h2>
-        <p className="error" role="alert">{error}</p>
+        <p className="error" role="alert">
+          {error}
+        </p>
         <p className="muted">常见原因：迁移未应用、网络不可达，或当前账号不是编辑。刷新可重试。</p>
       </main>
     );
   }
-  if (!data) return <main className="panel"><p className="muted">载入谱系数据…</p></main>;
+  if (!data)
+    return (
+      <main className="panel">
+        <p className="muted">载入谱系数据…</p>
+      </main>
+    );
   if (data.nodes.length === 0) {
-    return <main className="panel"><p className="muted">暂无可见的组织（seed 数据尚未导入？）。</p></main>;
+    return (
+      <main className="panel">
+        <p className="muted">暂无可见的组织（seed 数据尚未导入？）。</p>
+      </main>
+    );
   }
   return <TreeScreen data={data} />;
 }
 
 function Gate() {
   const { session, appUser, loading, error } = useAuth();
-  if (loading) return <main className="panel"><p className="muted">检查登录状态…</p></main>;
-  if (error && !session) return <main className="panel"><p className="error">{error}</p></main>;
+  if (loading)
+    return (
+      <main className="panel">
+        <p className="muted">检查登录状态…</p>
+      </main>
+    );
+  if (error && !session)
+    return (
+      <main className="panel">
+        <p className="error">{error}</p>
+      </main>
+    );
   if (!session) return <LoginScreen />;
   if (!appUser || (appUser.role !== 'editor' && appUser.role !== 'admin')) {
     return (
