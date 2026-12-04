@@ -1,0 +1,109 @@
+{
+ "facts": [
+  {
+   "id": "6e5edbb9-2494-5623-b4b8-c2a791f50418",
+   "subject_kind": "org",
+   "subject_id": "c413219a-d04e-58db-808e-270c9723d012",
+   "predicate_code": "also_known_as",
+   "start_date": null,
+   "start_precision": "unknown",
+   "certainty": "exact",
+   "status": "published",
+   "visibility": "public",
+   "attrs": {
+    "alias": "BD"
+   },
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Boston Dynamics – Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Boston_Dynamics"
+    }
+   ]
+  },
+  {
+   "id": "37bb57aa-3b50-5cd4-b595-3d98d521fc98",
+   "subject_kind": "org",
+   "subject_id": "e899926e-9fc2-55a1-8f2c-970f66ad06a6",
+   "predicate_code": "also_known_as",
+   "start_date": null,
+   "start_precision": "unknown",
+   "certainty": "exact",
+   "status": "published",
+   "visibility": "public",
+   "attrs": {
+    "alias": "Hyundai"
+   },
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Hyundai Motor Group – Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Hyundai_Motor_Group"
+    }
+   ]
+  },
+  {
+   "id": "54c712f6-635f-508c-bb0e-6b6122bcce09",
+   "subject_kind": "org",
+   "subject_id": "d1139180-8785-5d60-b2a7-ca3949aa88ba",
+   "predicate_code": "also_known_as",
+   "start_date": null,
+   "start_precision": "unknown",
+   "certainty": "exact",
+   "status": "published",
+   "visibility": "public",
+   "attrs": {
+    "alias": "DLR"
+   },
+   "sources": [
+    {
+     "kind": "other",
+     "title": "German Aerospace Center – Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/German_Aerospace_Center"
+    }
+   ]
+  },
+  {
+   "id": "40a50edb-81d6-55ec-bd7b-a517d5cd2349",
+   "subject_kind": "org",
+   "subject_id": "743297de-a84a-5005-b544-3932e585d3f5",
+   "predicate_code": "also_known_as",
+   "start_date": null,
+   "start_precision": "unknown",
+   "certainty": "exact",
+   "status": "published",
+   "visibility": "public",
+   "attrs": {
+    "alias": "M.I.T."
+   },
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Massachusetts Institute of Technology – Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Massachusetts_Institute_of_Technology"
+    }
+   ]
+  },
+  {
+   "id": "c0782466-27b9-5f03-a6b5-65f89ceea9c2",
+   "subject_kind": "person",
+   "subject_id": "a6c200b4-3e09-538b-a19f-cd8ba5fd9d92",
+   "predicate_code": "also_known_as",
+   "start_date": null,
+   "start_precision": "unknown",
+   "certainty": "exact",
+   "status": "published",
+   "visibility": "public",
+   "attrs": {
+    "alias": "Raibert"
+   },
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Marc Raibert – Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Marc_Raibert"
+    }
+   ]
+  }
+ ]
+}

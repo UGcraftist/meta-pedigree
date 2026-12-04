@@ -200,3 +200,10 @@ th { background: var(--paper-2); font-weight: 600; }
 .filters label { display: inline-flex; gap: 4px; align-items: center; }
 .filters input, .filters select { padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); font: inherit; }
 .filters input[aria-label='筛选起始年份'], .filters input[aria-label='筛选结束年份'] { width: 64px; }
+
+/* T-013b: S-05 search */
+.search { position: relative; }
+.search input { width: 220px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; }
+.search-results { position: absolute; z-index: 5; top: 100%; left: 0; margin-top: 4px; width: 320px; max-height: 340px; overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+.search-group ul { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.badge.alias { color: var(--sage); border: 1px solid var(--sage); margin-left: 6px; font-size: 11px; }

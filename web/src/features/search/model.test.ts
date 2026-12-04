@@ -27,18 +27,24 @@ const NODES = [
 describe('parseFilters', () => {
   it('accepts the three org axes and keeps author order (never sorts)', () => {
     const parsed = parseFilters('kind:lab,time:2000-2024,region:cn');
-    expect(parsed.state).toEqual({ time: { from: 2000, to: 2024 }, region: 'CN', kind: 'lab' });
+    expect(parsed.state).toEqual({
+      time: { from: 2000, to: 2024 },
+      region: 'CN',
+      kind: 'lab',
+      confidence: null,
+      source: null,
+    });
     expect(parsed.normalized).toBe('kind:lab,time:2000-2024,region:cn');
     expect(parsed.notices).toEqual([]);
   });
 
   it('drops unknown axes/values with a notice instead of applying them', () => {
-    const parsed = parseFilters('kind:unicorn,region:U,confidence:exact,time:20-20');
-    expect(parsed.state).toEqual({ time: null, region: null, kind: null });
+    const parsed = parseFilters('kind:unicorn,region:U,confidence:high,time:20-20');
+    expect(parsed.state).toEqual({ time: null, region: null, kind: null, confidence: null, source: null });
     expect(parsed.normalized).toBeNull();
     expect(parsed.notices.join(' ')).toContain('unicorn');
     expect(parsed.notices.join(' ')).toContain('不是国家/地区代码');
-    expect(parsed.notices.join(' ')).toContain('confidence');
+    expect(parsed.notices.join(' ')).toContain('high');
     expect(parsed.notices.join(' ')).toContain('年份');
   });
 
@@ -63,12 +69,12 @@ describe('parseFilters', () => {
 
   it('handles empty and null input', () => {
     expect(parseFilters(null)).toEqual({
-      state: { time: null, region: null, kind: null },
+      state: { time: null, region: null, kind: null, confidence: null, source: null },
       normalized: null,
       notices: [],
     });
     expect(parseFilters('')).toEqual({
-      state: { time: null, region: null, kind: null },
+      state: { time: null, region: null, kind: null, confidence: null, source: null },
       normalized: null,
       notices: [],
     });
@@ -86,11 +92,19 @@ describe('applyFilters', () => {
 
 describe('composeFilters (no-op Apply keeps author order)', () => {
   it('replaces values in place and appends new axes', () => {
-    expect(composeFilters('kind:lab,region:US', { time: null, region: 'CN', kind: 'lab' })).toBe('kind:lab,region:CN');
-    expect(composeFilters('region:US,kind:lab', { time: '2000-2024', region: 'US', kind: 'lab' })).toBe(
-      'region:US,kind:lab,time:2000-2024',
-    );
-    expect(composeFilters(null, { time: null, region: null, kind: null })).toBeNull();
+    expect(
+      composeFilters('kind:lab,region:US', { time: null, region: 'CN', kind: 'lab', confidence: null, source: null }),
+    ).toBe('kind:lab,region:CN');
+    expect(
+      composeFilters('region:US,kind:lab', {
+        time: '2000-2024',
+        region: 'US',
+        kind: 'lab',
+        confidence: null,
+        source: null,
+      }),
+    ).toBe('region:US,kind:lab,time:2000-2024');
+    expect(composeFilters(null, { time: null, region: null, kind: null, confidence: null, source: null })).toBeNull();
   });
 });
 
@@ -108,8 +122,8 @@ describe('applyToTree', () => {
 
 describe('missingCounts', () => {
   it('always reports a number, including zero (never conflated with none)', () => {
-    expect(missingCounts(NODES)).toEqual({ time: 1, region: 1, kind: 0 });
-    expect(missingCounts([NODES[0]])).toEqual({ time: 0, region: 0, kind: 0 });
+    expect(missingCounts(NODES)).toEqual({ time: 1, region: 1, kind: 0, confidence: 0, source: 0 });
+    expect(missingCounts([NODES[0]])).toEqual({ time: 0, region: 0, kind: 0, confidence: 0, source: 0 });
   });
 });
 

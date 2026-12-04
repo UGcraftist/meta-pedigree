@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KINDS, composeFilters, timeFilterValue, type FilterState } from './model';
+import { CONFIDENCES, KINDS, SOURCES, composeFilters, timeFilterValue, type FilterState } from './model';
 
 interface FilterPanelProps {
   state: FilterState;
@@ -18,6 +18,8 @@ interface FilterPanelProps {
 export function FilterPanel({ state, raw, regions, onApply }: FilterPanelProps) {
   const [region, setRegion] = useState(state.region ?? '');
   const [kind, setKind] = useState(state.kind ?? '');
+  const [confidence, setConfidence] = useState(state.confidence ?? '');
+  const [source, setSource] = useState(state.source ?? '');
   const [from, setFrom] = useState(state.time ? String(state.time.from) : '');
   const [to, setTo] = useState(state.time ? String(state.time.to) : '');
   const [error, setError] = useState<string | null>(null);
@@ -25,6 +27,8 @@ export function FilterPanel({ state, raw, regions, onApply }: FilterPanelProps) 
   useEffect(() => {
     setRegion(state.region ?? '');
     setKind(state.kind ?? '');
+    setConfidence(state.confidence ?? '');
+    setSource(state.source ?? '');
     setFrom(state.time ? String(state.time.from) : '');
     setTo(state.time ? String(state.time.to) : '');
   }, [state]);
@@ -37,7 +41,15 @@ export function FilterPanel({ state, raw, regions, onApply }: FilterPanelProps) 
       return;
     }
     setError(null);
-    onApply(composeFilters(raw, { time, region: region || null, kind: kind || null }));
+    onApply(
+      composeFilters(raw, {
+        time,
+        region: region || null,
+        kind: kind || null,
+        confidence: confidence || null,
+        source: source || null,
+      }),
+    );
   };
 
   const reset = () => {
@@ -46,6 +58,8 @@ export function FilterPanel({ state, raw, regions, onApply }: FilterPanelProps) 
     setTo('');
     setRegion('');
     setKind('');
+    setConfidence('');
+    setSource('');
     onApply(null);
   };
 
@@ -97,6 +111,28 @@ export function FilterPanel({ state, raw, regions, onApply }: FilterPanelProps) 
           {KINDS.map((value) => (
             <option key={value} value={value}>
               {value}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        置信
+        <select value={confidence} onChange={(e) => setConfidence(e.target.value)} aria-label="置信">
+          <option value="">全部</option>
+          {CONFIDENCES.map((value) => (
+            <option key={value} value={value}>
+              {value === 'exact' ? '确切' : '近似'}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        来源
+        <select value={source} onChange={(e) => setSource(e.target.value)} aria-label="来源">
+          <option value="">全部</option>
+          {SOURCES.map((value) => (
+            <option key={value} value={value}>
+              {value === 'none' ? '无来源事实' : '有来源事实'}
             </option>
           ))}
         </select>

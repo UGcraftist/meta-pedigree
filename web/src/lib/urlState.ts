@@ -211,14 +211,16 @@ export interface UrlLocation {
 export interface HistoryPort {
   readSearch(): string;
   readLocation(): UrlLocation;
-  write(url: string): void;
+  /** `push=true` adds a history entry (FR-024); the default replaces. */
+  write(url: string, push?: boolean): void;
   subscribe(onChange: () => void): () => void;
 }
 
 export interface UrlStateController {
   get(): ParsedUrlState;
-  /** Normalises the state, then writes only if the canonical string changed. */
-  set(next: UrlState): void;
+  /** Normalises the state, then writes only if the canonical string changed.
+   *  `push` adds a history entry (search → focus, FR-024). */
+  set(next: UrlState, push?: boolean): void;
   subscribe(listener: () => void): () => void;
   /** Absolute link for a state (defaults to the current one) — what "复制链接" copies. */
   link(state?: UrlState): string;
@@ -253,7 +255,7 @@ export function createUrlStateController(port: HistoryPort): UrlStateController 
     get: () => current,
     start,
     stop,
-    set(next) {
+    set(next, push = false) {
       const normalized = parseUrlState(serializeUrlState(next)).state;
       const canonical = serializeUrlState(normalized);
       const location = port.readLocation();
@@ -263,7 +265,7 @@ export function createUrlStateController(port: HistoryPort): UrlStateController 
       // t/f/view notice is regenerated, and an "ignored" notice for a value the
       // write dropped cannot outlive its parameter.
       current = parseUrlState(canonical);
-      if (target !== actual) port.write(target);
+      if (target !== actual) port.write(target, push);
       emit();
     },
     subscribe(listener) {
@@ -290,7 +292,8 @@ export const windowPort: HistoryPort = {
     pathname: window.location.pathname,
     hash: window.location.hash,
   }),
-  write: (url) => window.history.replaceState(null, '', url),
+  write: (url, push = false) =>
+    push ? window.history.pushState(null, '', url) : window.history.replaceState(null, '', url),
   subscribe: (onChange) => {
     window.addEventListener('popstate', onChange);
     return () => window.removeEventListener('popstate', onChange);

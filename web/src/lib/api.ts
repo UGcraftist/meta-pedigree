@@ -45,6 +45,51 @@ export async function fetchOrgDetail(id: string): Promise<OrgDetailRow | null> {
   return (data as OrgDetailRow | null) ?? null;
 }
 
+export interface SearchHitRow {
+  entity_kind: 'org' | 'person';
+  entity_id: string;
+  name: string;
+  matched_alias: string | null;
+  rank: number;
+}
+
+/** S-05 search (T-013b): orgs/persons by name and sourced alias facts. */
+export async function searchEntities(query: string): Promise<SearchHitRow[]> {
+  const q = query.trim();
+  if (q === '') return [];
+  const { data, error } = await supabase.rpc('search_entities', { p_q: q });
+  if (error) throw new ApiError(`搜索失败: ${error.message}`);
+  return (data ?? []) as SearchHitRow[];
+}
+
+export interface OrgFactFacetRow {
+  subject_id: string;
+  certainty: string | null;
+  /** embedded fact_sources: empty means the fact has no source (facts_for's no_source) */
+  fact_sources: { source_id: string }[];
+}
+
+/** Published org-subject facts for the confidence/source axes (T-013b). */
+export async function fetchOrgFactFacets(): Promise<OrgFactFacetRow[]> {
+  const rows: OrgFactFacetRow[] = [];
+  const page = 1000;
+  for (let offset = 0; ; offset += page) {
+    const { data, error } = await supabase
+      .from('facts')
+      .select('subject_id,certainty,fact_sources(source_id)')
+      .eq('subject_kind', 'org')
+      .neq('status', 'superseded')
+      .eq('visibility', 'public')
+      .order('id')
+      .range(offset, offset + page - 1);
+    if (error) throw new ApiError(`读取 facts 失败: ${error.message}`);
+    const batch = (data ?? []) as OrgFactFacetRow[];
+    rows.push(...batch);
+    if (batch.length < page) break;
+  }
+  return rows;
+}
+
 export interface RelationTypeMetaRow {
   code: string;
   label_zh: string | null;
