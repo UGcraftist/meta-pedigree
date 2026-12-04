@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
+  fetchEditorOrgRow,
+  fetchEditorPersonRow,
   fetchOrgCandidates,
   fetchOrgDetail,
   fetchPersonDetail,
@@ -149,7 +151,9 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
   const loadOrg = async () => {
     setErrors([]);
     try {
-      const row = await fetchOrgDetail(editOrgId.trim());
+      // Editor row read first: the public view hides hidden rows, but an editor
+      // must be able to load (and unhide) one they just hid.
+      const row = (await fetchEditorOrgRow(editOrgId.trim())) ?? (await fetchOrgDetail(editOrgId.trim()));
       if (!row) {
         setErrors(['该组织不存在或对当前账号不可见。']);
         return;
@@ -161,6 +165,7 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
         kind: row.kind,
         country: row.country_code ?? '',
         foundedYear: row.founded_date ? row.founded_date.slice(0, 4) : '',
+        visibility: 'visibility' in row ? row.visibility : 'public',
       };
       setOrg(next);
       setBaselineOrg(next);
@@ -174,7 +179,7 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
   const loadPerson = async () => {
     setErrors([]);
     try {
-      const row = await fetchPersonDetail(editPersonId.trim());
+      const row = (await fetchEditorPersonRow(editPersonId.trim())) ?? (await fetchPersonDetail(editPersonId.trim()));
       if (!row) {
         setErrors(['该人物不存在或对当前账号不可见。']);
         return;
@@ -186,6 +191,7 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
         country: row.country_code ?? '',
         birthYear: row.birth_date ? row.birth_date.slice(0, 4) : '',
         deathYear: row.death_date ? row.death_date.slice(0, 4) : '',
+        visibility: 'visibility' in row ? row.visibility : 'public',
       };
       setPerson(next);
       setBaselinePerson(next);
@@ -203,7 +209,11 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
     if (org.foundedYear !== baselineOrg.foundedYear) keys.push('founded_date');
     if (org.visibility !== baselineOrg.visibility) keys.push('visibility');
     if (org.noSource !== baselineOrg.noSource) keys.push('no_source');
-    if (org.sourceUrl !== '' || org.sourceTitle !== '') keys.push('sources');
+    if (org.sourceUrl !== '' || org.sourceTitle !== '') {
+      keys.push('sources');
+      // attaching a real source must clear no_source, or the drawer hides it
+      if (!org.noSource) keys.push('no_source');
+    }
     return keys;
   };
 

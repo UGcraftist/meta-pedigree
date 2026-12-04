@@ -234,6 +234,42 @@ export function setFactStatus(factId: string, status: 'published' | 'disputed', 
   return rpc<void>('set_fact_status', { p_fact: factId, p_status: status, p_reason: reason });
 }
 
+/** Editor-only row read: the public views hide `visibility='hidden'`, but an
+ * editor must be able to load such a row again (T-014b edit form). */
+export async function fetchEditorOrgRow(id: string): Promise<{
+  id: string;
+  name: string;
+  kind: string;
+  country_code: string | null;
+  founded_date: string | null;
+  visibility: 'public' | 'hidden';
+} | null> {
+  const { data, error } = await supabase
+    .from('orgs')
+    .select('id,name,kind,country_code,founded_date,visibility')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw new ApiError(`读取组织失败: ${error.message}`);
+  return (data as never) ?? null;
+}
+
+export async function fetchEditorPersonRow(id: string): Promise<{
+  id: string;
+  name: string;
+  country_code: string | null;
+  birth_date: string | null;
+  death_date: string | null;
+  visibility: 'public' | 'hidden';
+} | null> {
+  const { data, error } = await supabase
+    .from('persons')
+    .select('id,name,country_code,birth_date,death_date,visibility')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw new ApiError(`读取人物失败: ${error.message}`);
+  return (data as never) ?? null;
+}
+
 /** History of an org/person row itself (field edits), newest first. */
 export async function fetchEntityHistory(entity: 'org' | 'person', id: string): Promise<AuditRow[]> {
   const { data, error } = await supabase

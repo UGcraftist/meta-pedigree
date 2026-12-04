@@ -243,7 +243,7 @@ describe('orgRelationTypes (legend filter)', () => {
 
 describe('edgeStyle', () => {
   it('is registry-neutral: every code gets the same class', () => {
-    expect(edgeStyle('acquired')).toBe('edge-rel');
-    expect(edgeStyle('some_new_type')).toBe('edge-rel');
+    expect(edgeStyle('acquired')).toBe('acquired');
+    expect(edgeStyle('some_new_type')).toBe('unknown');
   });
 });

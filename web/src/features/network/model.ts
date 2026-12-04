@@ -259,10 +259,17 @@ export function layoutNetwork(
 }
 
 /**
- * The registry decides what an edge means; the client no longer carries a
- * predicate→class table (T-014b de-hardcoding). Every edge gets one neutral
- * style, with the registry label carrying the semantics.
+ * A small presentational map: known codes keep their line style, anything the
+ * registry adds later gets the neutral `unknown` style (CR-016: a neutral class
+ * for unknown codes, not a transport of semantics).
  */
-export function edgeStyle(_predicate: string): string {
-  return 'edge-rel';
+export function edgeStyle(predicate: string): string {
+  if (predicate === 'acquired') return 'acquired';
+  if (predicate === 'merged_into') return 'merged';
+  if (predicate === 'split_from') return 'split';
+  if (predicate === 'renamed_from') return 'renamed';
+  if (predicate === 'controlled_by') return 'controlled';
+  if (predicate === 'allied_with') return 'allied';
+  if (predicate === 'related_to') return 'related';
+  return 'unknown';
 }

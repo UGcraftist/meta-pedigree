@@ -81,6 +81,21 @@ describe('prefilled edit payload', () => {
       sources: [{ url: 'https://example.com/mit' }],
     });
   });
+
+  it('refuses a source on a no-source edit and a source without a founded year', () => {
+    const conflict = buildOrgPayload(
+      { ...org, id: '11111111-1111-4111-8111-111111111111', foundedYear: '1861', noSource: true },
+      ['name', 'sources'],
+    );
+    expect(conflict.ok).toBe(false);
+    expect(conflict.errors.join(' ')).toContain('无来源');
+    const noYear = buildOrgPayload(
+      { ...org, id: '11111111-1111-4111-8111-111111111111', foundedYear: '', sourceUrl: 'https://example.com/x' },
+      ['name', 'sources'],
+    );
+    expect(noYear.ok).toBe(false);
+    expect(noYear.errors.join(' ')).toContain('成立年');
+  });
 });
 
 describe('person / registry / source payloads', () => {

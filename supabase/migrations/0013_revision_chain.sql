@@ -11,8 +11,9 @@
 --     action merge, summary {decision, candidates, source_id}) without merging
 --     rows (FR-014; CR-016 item 6).
 --   * upsert_stance_axis lets R1 add a stance axis without a deploy (FR-011).
--- All functions are create or replace (reversible in 0014); the relation_edges
--- redefinition re-issues anon/authenticated grants. Owner pastes in the editor.
+-- All functions are create or replace (re-creatable in 0014); the relation_edges
+-- redefinition re-issues anon/authenticated grants. Revision rows and the view
+-- definition are data/DDL, not undone by reverting code. Owner pastes in the editor.
 
 begin;
 
@@ -84,6 +85,8 @@ declare
   v_fact_certainty public.certainty;
   v_fact_qualifier public.certainty;
   v_fact_attrs jsonb;
+  v_fact_no_source boolean;
+  v_eff_no_source boolean;
   v_summary jsonb := '{}'::jsonb;
 begin
   if not public.is_editor() then
@@ -157,26 +160,33 @@ begin
       where subject_kind = 'org' and subject_id = v_id and predicate_code = 'founded'
         and status in ('published', 'disputed');
     else
-      select id, start_date, visibility, certainty, qualifier, attrs
-        into v_fact, v_fact_date, v_fact_visibility, v_fact_certainty, v_fact_qualifier, v_fact_attrs
+      select id, start_date, visibility, certainty, qualifier, attrs, no_source
+        into v_fact, v_fact_date, v_fact_visibility, v_fact_certainty, v_fact_qualifier, v_fact_attrs, v_fact_no_source
       from public.facts
       where subject_kind = 'org' and subject_id = v_id and predicate_code = 'founded'
-        and status = 'published'
+        -- a disputed founding row is superseded too; preserving both would leave
+        -- two active facts for one conflict_key after a date change (T-014b)
+        and status in ('published', 'disputed')
       order by created_at desc, id desc limit 1;
+
+      v_eff_no_source := case when payload ? 'no_source' then v_no_source else coalesce(v_fact_no_source, false) end;
 
       if v_fact is null then
         insert into public.facts (subject_kind, subject_id, predicate_code,
           start_date, start_precision, certainty, qualifier, visibility, no_source, status, created_by)
         values ('org', v_id, 'founded', v_founded, v_founded_prec, 'exact', 'exact',
-          coalesce(v_visibility, 'public'), v_no_source, 'published', auth.uid())
+          coalesce(v_visibility, 'public'), v_eff_no_source, 'published', auth.uid())
         returning id into v_fact;
-        perform public.entry_sources(v_fact, payload -> 'sources', v_no_source);
+        perform public.entry_sources(v_fact, payload -> 'sources', v_eff_no_source);
+        if exists (select 1 from public.fact_sources where fact_id = v_fact) then
+          update public.facts set no_source = false where id = v_fact;
+        end if;
         insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
         values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'fact', v_fact, 'publish',
-                jsonb_build_object('start_date', v_founded, 'no_source', v_no_source));
+                jsonb_build_object('start_date', v_founded, 'no_source', v_eff_no_source));
 
       elsif v_fact_date is distinct from v_founded then
-        if not v_no_source then
+        if not v_eff_no_source then
           if coalesce(jsonb_typeof(payload -> 'sources') = 'array'
                       and exists (
                         select 1 from jsonb_array_elements(payload -> 'sources') e
@@ -191,25 +201,31 @@ begin
           status, revision_of, created_by)
         values ('org', v_id, 'founded', v_founded, v_founded_prec,
           coalesce(v_fact_certainty, 'exact'), coalesce(v_fact_qualifier, 'exact'),
-          coalesce(v_visibility, v_fact_visibility, 'public'), v_no_source,
+          coalesce(v_visibility, v_fact_visibility, 'public'), v_eff_no_source,
           coalesce(v_fact_attrs, '{}'::jsonb), 'published', v_fact, auth.uid())
         returning id into v_new_fact;
-        perform public.entry_sources(v_new_fact, payload -> 'sources', v_no_source);
+        perform public.entry_sources(v_new_fact, payload -> 'sources', v_eff_no_source);
+        if exists (select 1 from public.fact_sources where fact_id = v_new_fact) then
+          update public.facts set no_source = false where id = v_new_fact;
+        end if;
         insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
         values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'fact', v_new_fact, 'publish',
-                jsonb_build_object('start_date', v_founded, 'no_source', v_no_source,
+                jsonb_build_object('start_date', v_founded, 'no_source', v_eff_no_source,
                                    'revision_of', v_fact));
         v_fact := v_new_fact;
 
       else
         update public.facts set
           start_precision = v_founded_prec, visibility = coalesce(v_visibility, visibility),
-          no_source = case when payload ? 'no_source' then v_no_source else no_source end
+          no_source = v_eff_no_source
         where id = v_fact;
-        if v_no_source then
+        if payload ? 'sources' and coalesce(jsonb_typeof(payload -> 'sources') = 'array'
+             and exists (select 1 from jsonb_array_elements(payload -> 'sources') e
+                         where nullif(e ->> 'url', '') is not null), false) then
+          perform public.entry_sources(v_fact, payload -> 'sources', false);
+          update public.facts set no_source = false where id = v_fact;
+        elsif v_eff_no_source then
           delete from public.fact_sources where fact_id = v_fact;
-        else
-          perform public.entry_sources(v_fact, payload -> 'sources', v_no_source);
         end if;
       end if;
     end if;

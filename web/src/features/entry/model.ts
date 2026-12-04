@@ -111,6 +111,12 @@ export function buildOrgPayload(form: OrgForm, touched?: string[]): Built<Record
   if (form.sourceUrl.trim() !== '' && !/^https?:\/\//i.test(form.sourceUrl.trim())) {
     errors.push('来源 URL 需以 http(s):// 开头。');
   }
+  if (editing && foundedDate === null && form.sourceUrl.trim() !== '') {
+    errors.push('没有成立年份时无法挂来源，请先填写成立年。');
+  }
+  if (form.sourceUrl.trim() !== '' && form.noSource) {
+    errors.push('勾选“无来源”时不要再填来源 URL。');
+  }
   if (errors.length > 0) return { ok: false, payload: null, errors };
 
   const payload: Record<string, unknown> = { ...(form.id ? { id: form.id } : {}), name: form.name.trim() };

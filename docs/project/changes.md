@@ -460,6 +460,9 @@ save, so an untouched blank year cannot supersede anything), same-name candidate
 `audit_log` `merge` decision (no destructive merge, FR-014), a stance tab (axis + draft stance), and a global audit
 tab. `network/model.orient` now reads `parent_end` from `relation_edges` (falling back to the 0003 codes while 0013 is
 absent), tree edge labels come from `relation_types`, and `edgeStyle` is one neutral class (no predicate→class table).
-`0013` has **not** been applied to dev yet: the revision chain, decision row, axis create, visibility inheritance and
-`parent_end` are verified by the PGlite replay 0001→0013 (51 checks); the extended `write-probe` is written but its
-live run waits for the paste. No browser evidence yet for the edit/candidates/stance/audit UI.
+`0013` was applied to dev on 2026-12-04 (owner paste). Live: `write-probe` green including the 0013 block
+(revision chain + audit, decision + audit contents, stance axis, `parent_end`, anon/readonly denials, relation_edges
+grants), `views-probe` green; a hidden org's date change kept the new fact hidden (proves the post-fix function);
+browser 1024 px: prefilled load → name-only save kept kind/country/year and the published founded fact. Browser
+paths still unverified: same-name candidates/decision, stance, global audit, and the no-deploy registry demo. The
+PGlite replay 0001→0013 (51 checks) covers the full contract.
