@@ -458,8 +458,9 @@ founded fact into a revision chain (old row `superseded`, new row `revision_of`;
 and adds `record_merge_decision` + `upsert_stance_axis`. Client: the station gains prefilled org/person load (touched-key
 save, so an untouched blank year cannot supersede anything), same-name candidates with an
 `audit_log` `merge` decision (no destructive merge, FR-014), a stance tab (axis + draft stance), and a global audit
-tab. `network/model.orient` now reads `parent_end` from `relation_edges` (falling back to the 0003 codes while 0013 is
-absent); tree edge labels come from `relation_types`; `edgeStyle` keeps its small presentational map and gives unknown codes a neutral class (no registry-driven class derivation).
+tab. `network/model.orient` now reads `parent_end` from `relation_edges` with no client fallback; tree edge labels come
+from `relation_types`; `edgeStyle` keeps its small presentational map and gives unknown codes a neutral class (no
+registry-driven class derivation).
 `0013` was applied to dev on 2026-12-04 (owner paste). Live: `write-probe` green including the 0013 block
 (revision chain + audit, decision + audit contents, stance axis, `parent_end`, anon/readonly denials, relation_edges
 grants), `views-probe` green; a hidden org's date change kept the new fact hidden (proves the post-fix function);
