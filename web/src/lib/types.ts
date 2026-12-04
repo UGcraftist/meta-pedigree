@@ -37,6 +37,8 @@ export interface RelationEdgeRow {
   label_zh: string | null;
   label_en: string | null;
   implied_parent: boolean;
+  /** component of relation_types.parent_end (0013) */
+  parent_end: 'subject' | 'object';
   relation_date: string | null;
   start_precision: string;
   end_date: string | null;

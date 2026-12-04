@@ -81,30 +81,50 @@ function dump(values: Record<string, string>): Record<string, string> {
 }
 
 export function buildOrgPayload(form: OrgForm, touched?: string[]): Built<Record<string, unknown>> {
-  const errors: string[] = [];
-  if (form.name.trim() === '') errors.push('名称必填。');
-  if (form.country.trim() !== '' && !COUNTRY.test(form.country.trim())) errors.push('国家代码需两个字母，例如 US。');
-  const founded = yearDate(form.foundedYear);
-  if (founded === 'invalid') errors.push('成立年份需四位数字。');
-  const foundedDate = founded && founded !== 'invalid' ? founded : null;
-  if (foundedDate !== null && !form.noSource && form.sourceUrl.trim() === '') {
-    errors.push('成立年份需要来源 URL，或勾选“无来源”。');
-  }
-  if (form.sourceUrl.trim() !== '' && !/^https?:\/\//i.test(form.sourceUrl.trim())) {
-    errors.push('来源 URL 需以 http(s):// 开头。');
-  }
-  if (errors.length > 0) return { ok: false, payload: null, errors };
   // On a prefilled edit (T-014b) only the touched keys are sent: the SQL update
-  // is presence-based, so an untouched blank year must not supersede the fact.
+  // is presence-based, so an untouched blank year must not supersede the fact
+  // and must not demand a source for the prefilled year.
   const editing = form.id !== undefined;
   // Editing without an explicit touched list is a name-only save, never the
   // create payload: that fallback is what used to wipe fields.
   const effectiveTouched = touched ?? (editing ? ['name'] : undefined);
   const include = (key: string) => !editing || effectiveTouched === undefined || effectiveTouched.includes(key);
+  const foundedTouched = include('founded_date');
+  const sourceTouched = include('sources') || include('no_source');
+
+  const errors: string[] = [];
+  if (form.name.trim() === '') errors.push('名称必填。');
+  if (include('country_code') && form.country.trim() !== '' && !COUNTRY.test(form.country.trim())) {
+    errors.push('国家代码需两个字母，例如 US。');
+  }
+  const founded = yearDate(form.foundedYear);
+  if (!editing || foundedTouched) {
+    if (founded === 'invalid') errors.push('成立年份需四位数字。');
+  }
+  const foundedDate = founded && founded !== 'invalid' ? founded : null;
+  if (!editing && foundedDate !== null && !form.noSource && form.sourceUrl.trim() === '') {
+    errors.push('成立年份需要来源 URL，或勾选“无来源”。');
+  }
+  if (editing && foundedTouched && foundedDate !== null && !form.noSource && form.sourceUrl.trim() === '') {
+    errors.push('修改成立年份需要来源 URL，或勾选“无来源”。');
+  }
+  if (form.sourceUrl.trim() !== '' && !/^https?:\/\//i.test(form.sourceUrl.trim())) {
+    errors.push('来源 URL 需以 http(s):// 开头。');
+  }
+  if (foundedDate === null && form.sourceUrl.trim() !== '') {
+    errors.push('没有成立年份时无法挂来源，请先填写成立年。');
+  }
+  if (form.sourceUrl.trim() !== '' && form.noSource) {
+    errors.push('勾选“无来源”时不要再填来源 URL。');
+  }
+  if (errors.length > 0) return { ok: false, payload: null, errors };
+
   const payload: Record<string, unknown> = { ...(form.id ? { id: form.id } : {}), name: form.name.trim() };
   if (include('kind')) payload.kind = form.kind;
   if (include('country_code')) payload.country_code = form.country.trim().toUpperCase() || null;
-  if (include('founded_date')) {
+  // A source/no-source decision on its own must reach the SQL same-date branch,
+  // which needs the (unchanged) founded_date in the payload to attach it.
+  if (foundedTouched || (sourceTouched && foundedDate !== null)) {
     payload.founded_date = foundedDate;
     payload.founded_precision = foundedDate ? 'year' : 'unknown';
   }
@@ -116,7 +136,7 @@ export function buildOrgPayload(form: OrgForm, touched?: string[]): Built<Record
   return { ok: true, errors: [], payload };
 }
 
-export function buildPersonPayload(form: PersonForm): Built<Record<string, unknown>> {
+export function buildPersonPayload(form: PersonForm, touched?: string[]): Built<Record<string, unknown>> {
   const errors: string[] = [];
   if (form.name.trim() === '') errors.push('姓名必填。');
   if (form.country.trim() !== '' && !COUNTRY.test(form.country.trim())) errors.push('国家代码需两个字母。');
@@ -125,20 +145,21 @@ export function buildPersonPayload(form: PersonForm): Built<Record<string, unkno
   if (birth === 'invalid') errors.push('出生年份需四位数字。');
   if (death === 'invalid') errors.push('去世年份需四位数字。');
   if (errors.length > 0) return { ok: false, payload: null, errors };
-  return {
-    ok: true,
-    errors: [],
-    payload: {
-      ...(form.id ? { id: form.id } : {}),
-      name: form.name.trim(),
-      country_code: form.country.trim().toUpperCase() || null,
-      birth_date: birth && birth !== 'invalid' ? birth : null,
-      birth_precision: birth && birth !== 'invalid' ? 'year' : 'unknown',
-      death_date: death && death !== 'invalid' ? death : null,
-      death_precision: death && death !== 'invalid' ? 'year' : 'unknown',
-      visibility: form.visibility,
-    },
-  };
+  const editing = form.id !== undefined;
+  const effectiveTouched = touched ?? (editing ? ['name'] : undefined);
+  const include = (key: string) => !editing || effectiveTouched === undefined || effectiveTouched.includes(key);
+  const payload: Record<string, unknown> = { ...(form.id ? { id: form.id } : {}), name: form.name.trim() };
+  if (include('country_code')) payload.country_code = form.country.trim().toUpperCase() || null;
+  if (include('birth_date')) {
+    payload.birth_date = birth && birth !== 'invalid' ? birth : null;
+    payload.birth_precision = birth && birth !== 'invalid' ? 'year' : 'unknown';
+  }
+  if (include('death_date')) {
+    payload.death_date = death && death !== 'invalid' ? death : null;
+    payload.death_precision = death && death !== 'invalid' ? 'year' : 'unknown';
+  }
+  if (include('visibility')) payload.visibility = form.visibility;
+  return { ok: true, errors: [], payload };
 }
 
 function kindList(value: string): string[] {
@@ -244,6 +265,11 @@ export function mapEntryError(message: string): string {
   if (text.includes('does not accept')) return '谓词不接受这种主体/客体类型，请检查登记的主客体种类。';
   if (text.includes('requires an object')) return '该谓词需要一个客体，请填写客体类型与 ID。';
   if (text.includes('cannot extract elements')) return '数组字段格式不对（应传数组）。';
+  if (text.includes('axis code must match')) return '立场轴编码需小写字母/数字/下划线。';
+  if (text.includes('scale_min')) return '立场量程需满足 min < max。';
+  if (text.includes('decision must be')) return '决策类型无效。';
+  if (text.includes('at least two candidates')) return '同名决策至少需要两个候选组织。';
+  if (text.includes('unknown stance axis')) return '立场轴不存在。';
   if (text.includes('country_code')) return '国家代码格式不正确。';
   if (text.includes('not-null') || text.includes('null value in column')) return '有必填字段为空，请补全后再提交。';
   if (text.includes('violates check constraint')) return '字段组合不符合约束（例如日期与精度需同时填写）。';

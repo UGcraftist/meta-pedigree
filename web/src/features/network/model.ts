@@ -2,10 +2,10 @@
  * S-04 network model (T-012, CR-014). Pure: aggregation, orientation, lineage
  * chain and a seeded, synchronous layout — no React, no fetch.
  *
- * `relation_edges` (0010) keeps the raw subject/object of every published
- * org→org relation; the client orients an implied_parent edge with the same
- * rule as `0003_tree_direction.sql` (split_from / controlled_by / merged_into
- * are object→subject), so the network and the pedigree agree.
+ * `relation_edges` (0010/0013) keeps the raw subject/object of every published
+ * org→org relation plus `parent_end`; the client orients an implied_parent edge
+ * from that registry column (falling back to the 0003 codes only while 0013 is
+ * not applied), so the network and the pedigree agree.
  */
 import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation, randomLcg } from 'd3';
 import type { RelationEdgeRow, TreeNodeRow } from '../../lib/types';
@@ -49,12 +49,10 @@ export interface NetworkModel {
   registryOnly: string[];
 }
 
-const PARENT_BY_OBJECT = new Set(['split_from', 'controlled_by', 'merged_into']);
-
-/** Orientation of an implied_parent edge, matching 0003_tree_direction.sql. */
+/** Orientation comes from the registry (`parent_end`, 0013) — no code list. */
 export function orient(edge: RelationEdgeRow): { from: string; to: string } {
   if (!edge.implied_parent) return { from: edge.subject_id, to: edge.object_id };
-  if (PARENT_BY_OBJECT.has(edge.predicate_code)) return { from: edge.object_id, to: edge.subject_id };
+  if (edge.parent_end === 'object') return { from: edge.object_id, to: edge.subject_id };
   return { from: edge.subject_id, to: edge.object_id };
 }
 
@@ -253,7 +251,11 @@ export function layoutNetwork(
   return positions;
 }
 
-/** The style class for a predicate; unknown registry codes get the generic style. */
+/**
+ * A small presentational map: known codes keep their line style, anything the
+ * registry adds later gets the neutral `unknown` style (CR-016: a neutral class
+ * for unknown codes, not a transport of semantics).
+ */
 export function edgeStyle(predicate: string): string {
   if (predicate === 'acquired') return 'acquired';
   if (predicate === 'merged_into') return 'merged';

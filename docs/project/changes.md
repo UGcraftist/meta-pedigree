@@ -449,3 +449,23 @@ published `founded` fact and an org `create` audit; `electoral_alliance` registe
 bad UUID/predicate/object/source with a list. 1024 px: station 760 px, `scrollWidth 1009`, Escape closes.
 `is_editor` admin widening is recorded in `security.md`. No-permission state is R2-only (`ux.md:137`); the station
 is editor-gated before it renders.
+
+### T-014b implementation log (2026-12-04)
+
+Scope from plan/CR-016: the S-10 edit half, registry de-hardcoding, same-name decisions, stance axes, global audit tab.
+`0013_revision_chain` (`create or replace`; owner pastes) adds `relation_edges.parent_end`, turns `upsert_org`'s
+founded fact into a revision chain (old row `superseded`, new row `revision_of`; `no_source` drops `fact_sources`),
+and adds `record_merge_decision` + `upsert_stance_axis`. Client: the station gains prefilled org/person load (touched-key
+save, so an untouched blank year cannot supersede anything), same-name candidates with an
+`audit_log` `merge` decision (no destructive merge, FR-014), a stance tab (axis + draft stance), and a global audit
+tab. `network/model.orient` now reads `parent_end` from `relation_edges` with no client fallback; tree edge labels come
+from `relation_types`; `edgeStyle` keeps its small presentational map and gives unknown codes a neutral class (no
+registry-driven class derivation).
+`0013` was applied to dev on 2026-12-04 (owner paste). Live: `write-probe` green including the 0013 block
+(revision chain + audit, decision + audit contents, stance axis, `parent_end`, anon/readonly denials, relation_edges
+grants), `views-probe` green; a hidden org's date change kept the new fact hidden (proves the post-fix function);
+browser 1024 px: prefilled load → name-only save kept kind/country/year and the published founded fact. Browser
+paths still unverified in the browser: same-name candidates/decision, stance, and the global audit tab (they are
+covered by the live write-probe). The no-deploy demo is browser-checked: a `t_demo_link` type created in 词语表 made
+the tree edge render 「演示关系」 without a deploy (cleaned up). The PGlite replay 0001→0013 was re-run against the
+final file (revision/conflict/source cases); the live probes are the deployed-function evidence.

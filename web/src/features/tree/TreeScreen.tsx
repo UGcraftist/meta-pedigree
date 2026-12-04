@@ -3,7 +3,7 @@ import * as d3 from 'd3';
 import { useAuth } from '../../auth/AuthProvider';
 import type { TreeData } from '../../lib/api';
 import { useUrlState } from '../../lib/useUrlState';
-import { buildForest, PREDICATE_LABEL, type ForestNode } from './layout';
+import { buildForest, type ForestNode } from './layout';
 import { DetailDrawer } from './DetailDrawer';
 import { PersonDrawer } from './PersonDrawer';
 import { useTheme } from '../../lib/theme';
@@ -84,6 +84,12 @@ export function TreeScreen({
   // S-06 (T-013a): the filter layer sits upstream of every rendering, so the
   // tree, table, timeline and network all show the same filtered dataset.
   const filterParse = useMemo(() => parseFilters(url.state.filters), [url.state.filters]);
+  const predicateLabels = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const type of relationTypes) if (type.label_zh) map.set(type.code, type.label_zh);
+    return map;
+  }, [relationTypes]);
+  const labelFor = useCallback((code: string) => predicateLabels.get(code) ?? code, [predicateLabels]);
   const regionOptions = useMemo(
     () =>
       [...new Set(data.nodes.map((node) => node.country_code).filter((code): code is string => Boolean(code)))].sort(),
@@ -291,7 +297,7 @@ export function TreeScreen({
           const to = local.get(child.id);
           if (!to) continue;
           const edge = to.parents.find((p) => p.parentName === node.label);
-          l.push({ from: node, to, label: edge ? (PREDICATE_LABEL[edge.predicate] ?? edge.predicate) : '' });
+          l.push({ from: node, to, label: edge ? labelFor(edge.predicate) : '' });
         }
       }
     }
@@ -299,7 +305,7 @@ export function TreeScreen({
     const rightmost = placed.reduce((m, p) => Math.max(m, p.ox - NODE_W / 2 + p.comp.width + NODE_W + PAD), box.width);
     const bottom = placed.length === 0 ? box.height : cursorY + rowHeight + NODE_H * 2 + PAD;
     return { laid: nodes, links: l, contentWidth: rightmost, contentHeight: bottom };
-  }, [forest, collapsed, box.width, box.height]);
+  }, [forest, collapsed, box.width, box.height, labelFor]);
 
   const zoomTo = useCallback((k: number) => {
     const svg = svgRef.current;
@@ -512,7 +518,7 @@ export function TreeScreen({
                           ? f.parents
                               .map(
                                 (p) =>
-                                  `${p.parentName}（${PREDICATE_LABEL[p.predicate] ?? p.predicate}${p.date ? ` ${p.date.slice(0, 4)}` : ''}）`,
+                                  `${p.parentName}（${labelFor(p.predicate)}${p.date ? ` ${p.date.slice(0, 4)}` : ''}）`,
                               )
                               .join('；')
                           : '根节点'}
@@ -569,7 +575,7 @@ export function TreeScreen({
                     <title>
                       {n.label}
                       {n.parents.length > 1
-                        ? `\n全部父组织：${n.parents.map((p) => `${p.parentName}（${PREDICATE_LABEL[p.predicate] ?? p.predicate}）`).join('；')}`
+                        ? `\n全部父组织：${n.parents.map((p) => `${p.parentName}（${labelFor(p.predicate)}）`).join('；')}`
                         : ''}
                     </title>
                     <circle className="dot" r={7} />

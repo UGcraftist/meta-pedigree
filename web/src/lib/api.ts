@@ -99,13 +99,14 @@ export interface RelationTypeMetaRow {
   subject_kinds: string[] | null;
   object_kinds: string[] | null;
   is_active: boolean;
+  parent_end: 'subject' | 'object';
 }
 
 /** Registry metadata for the network legend (T-012/CR-014); editor session only. */
 export async function fetchRelationTypes(): Promise<RelationTypeMetaRow[]> {
   const { data, error } = await supabase
     .from('relation_types')
-    .select('code,label_zh,label_en,implied_parent,subject_kinds,object_kinds,is_active');
+    .select('code,label_zh,label_en,implied_parent,parent_end,subject_kinds,object_kinds,is_active');
   if (error) return [];
   return (data ?? []) as RelationTypeMetaRow[];
 }
@@ -189,6 +190,8 @@ export async function fetchRolePredicates(): Promise<Set<string>> {
 export interface AuditRow {
   id: number;
   actor_email: string | null;
+  entity?: string;
+  entity_id?: string | null;
   action: string;
   summary: Record<string, unknown>;
   at: string;
@@ -231,6 +234,42 @@ export function setFactStatus(factId: string, status: 'published' | 'disputed', 
   return rpc<void>('set_fact_status', { p_fact: factId, p_status: status, p_reason: reason });
 }
 
+/** Editor-only row read: the public views hide `visibility='hidden'`, but an
+ * editor must be able to load such a row again (T-014b edit form). */
+export async function fetchEditorOrgRow(id: string): Promise<{
+  id: string;
+  name: string;
+  kind: string;
+  country_code: string | null;
+  founded_date: string | null;
+  visibility: 'public' | 'hidden';
+} | null> {
+  const { data, error } = await supabase
+    .from('orgs')
+    .select('id,name,kind,country_code,founded_date,visibility')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw new ApiError(`读取组织失败: ${error.message}`);
+  return (data as never) ?? null;
+}
+
+export async function fetchEditorPersonRow(id: string): Promise<{
+  id: string;
+  name: string;
+  country_code: string | null;
+  birth_date: string | null;
+  death_date: string | null;
+  visibility: 'public' | 'hidden';
+} | null> {
+  const { data, error } = await supabase
+    .from('persons')
+    .select('id,name,country_code,birth_date,death_date,visibility')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw new ApiError(`读取人物失败: ${error.message}`);
+  return (data as never) ?? null;
+}
+
 /** History of an org/person row itself (field edits), newest first. */
 export async function fetchEntityHistory(entity: 'org' | 'person', id: string): Promise<AuditRow[]> {
   const { data, error } = await supabase
@@ -256,4 +295,49 @@ export async function fetchFactHistory(factIds: string[]): Promise<AuditRow[]> {
     .limit(50);
   if (error) throw new ApiError(`读取编辑历史失败: ${error.message}`);
   return (data ?? []) as AuditRow[];
+}
+
+// ── S-10 edit half (T-014b) ─────────────────────────────────────────────────
+
+/** Same-name candidates for the org form; never auto-merged (FR-014). */
+export async function fetchOrgCandidates(name: string): Promise<{ id: string; name: string; kind: string }[]> {
+  const q = name.trim();
+  if (q === '') return [];
+  // Same-name decision candidates are exact-name matches (FR-014), not a
+  // substring search; no LIKE metacharacter can slip in.
+  const { data, error } = await supabase.from('orgs').select('id,name,kind').eq('name', q).limit(10);
+  if (error) throw new ApiError(`读取同名候选失败: ${error.message}`);
+  return (data ?? []) as { id: string; name: string; kind: string }[];
+}
+
+/** Latest audit entries across entities; the global audit tab (T-014b). */
+export async function fetchRecentAudit(limit = 50): Promise<AuditRow[]> {
+  const { data, error } = await supabase
+    .from('audit_log')
+    .select('id,actor_email,entity,entity_id,action,summary,at')
+    .order('at', { ascending: false })
+    .limit(limit);
+  if (error) throw new ApiError(`读取审计失败: ${error.message}`);
+  return (data ?? []) as AuditRow[];
+}
+
+/** Record a same-name decision without merging rows (FR-014/CR-016). */
+export function recordMergeDecision(
+  candidates: string[],
+  sourceId: string,
+  decision: 'keep_separate' | 'merge_later',
+): Promise<number> {
+  return rpc<number>('record_merge_decision', {
+    p_candidates: candidates,
+    p_source_id: sourceId,
+    p_decision: decision,
+  });
+}
+
+export function upsertStanceAxis(payload: Record<string, unknown>): Promise<string> {
+  return rpc<string>('upsert_stance_axis', { payload });
+}
+
+export function upsertStance(payload: Record<string, unknown>): Promise<string> {
+  return rpc<string>('upsert_stance', { payload });
 }
