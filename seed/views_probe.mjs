@@ -72,12 +72,15 @@ const NODE_SHAPE = { id: "string", name: "string", kind: "string", country_code:
 const EDGE_SHAPE = { fact_id: "string", parent_org_id: "string", child_org_id: "string", predicate_code: "string", relation_date: "string|null", start_precision: "string", end_date: "string|null", end_precision: "string", qualifier: "string", amount: "number|null" };
 const DETAIL_SHAPE = { id: "string", name: "string", kind: "string", country_code: "string|null", founded_date: "string|null", founded_precision: "string", notes: "string|null" };
 const FACT_SHAPE = { id: "string", predicate: "string", label_zh: "string|null", label_en: "string|null", status: "string", conflict_key: "string", subject_kind: "string|null", subject_id: "string|null", subject_name: "string|null", object_kind: "string|null", object_id: "string|null", object_name: "string|null", start_date: "string|null", start_precision: "string", end_date: "string|null", end_precision: "string|null", qualifier: "string|null", amount: "number|null", attrs: "object|null", certainty: "string|null", no_source: "boolean" };
-const RELATION_EDGE_SHAPE = { fact_id: "string", subject_kind: "string", subject_id: "string", object_kind: "string", object_id: "string", predicate_code: "string", label_zh: "string|null", label_en: "string|null", implied_parent: "boolean", relation_date: "string|null", start_precision: "string", end_date: "string|null", end_precision: "string|null", qualifier: "string|null", amount: "number|null" };
+const RELATION_EDGE_SHAPE = { fact_id: "string", subject_kind: "string", subject_id: "string", object_kind: "string", object_id: "string", predicate_code: "string", label_zh: "string|null", label_en: "string|null", implied_parent: "boolean", parent_end: "string", relation_date: "string|null", start_precision: "string", end_date: "string|null", end_precision: "string|null", qualifier: "string|null", amount: "number|null" };
 const PERSON_DETAIL_SHAPE = { id: "string", name: "string", aliases: "array|null", country_code: "string|null", birth_date: "string|null", birth_precision: "string", death_date: "string|null", death_precision: "string", notes: "string|null" };
 const SOURCE_SHAPE = { title: "string", url: "string|null", kind: "string|null", quote: "string|null", locator: "string|null", author: "string|null", page: "string|null", published_at: "string|null", accessed_at: "string|null" };
 for (const n of nodes) assertShape(`tree_nodes[${n.name}]`, n, NODE_SHAPE);
 for (const e of edges) assertShape(`tree_edges[${e.fact_id}]`, e, EDGE_SHAPE);
-for (const r of relations) assertShape(`relation_edges[${r.fact_id}]`, r, RELATION_EDGE_SHAPE);
+for (const r of relations) {
+  assertShape(`relation_edges[${r.fact_id}]`, r, RELATION_EDGE_SHAPE);
+  if (r.parent_end !== "subject" && r.parent_end !== "object") fail(`relation_edges[${r.fact_id}].parent_end: ${r.parent_end}`);
+}
 for (const o of detail) {
   assertShape(`org_detail[${o.name}]`, o, DETAIL_SHAPE);
   if (!Array.isArray(o.facts)) fail(`org_detail[${o.name}].facts: not an array`);

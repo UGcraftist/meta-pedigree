@@ -190,6 +190,8 @@ export async function fetchRolePredicates(): Promise<Set<string>> {
 export interface AuditRow {
   id: number;
   actor_email: string | null;
+  entity?: string;
+  entity_id?: string | null;
   action: string;
   summary: Record<string, unknown>;
   at: string;
@@ -265,7 +267,9 @@ export async function fetchFactHistory(factIds: string[]): Promise<AuditRow[]> {
 export async function fetchOrgCandidates(name: string): Promise<{ id: string; name: string; kind: string }[]> {
   const q = name.trim();
   if (q === '') return [];
-  const { data, error } = await supabase.from('orgs').select('id,name,kind').ilike('name', `%${q}%`).limit(10);
+  // Same-name decision candidates are exact-name matches (FR-014), not a
+  // substring search; no LIKE metacharacter can slip in.
+  const { data, error } = await supabase.from('orgs').select('id,name,kind').eq('name', q).limit(10);
   if (error) throw new ApiError(`读取同名候选失败: ${error.message}`);
   return (data ?? []) as { id: string; name: string; kind: string }[];
 }
@@ -274,7 +278,7 @@ export async function fetchOrgCandidates(name: string): Promise<{ id: string; na
 export async function fetchRecentAudit(limit = 50): Promise<AuditRow[]> {
   const { data, error } = await supabase
     .from('audit_log')
-    .select('id,actor_email,action,summary,at')
+    .select('id,actor_email,entity,entity_id,action,summary,at')
     .order('at', { ascending: false })
     .limit(limit);
   if (error) throw new ApiError(`读取审计失败: ${error.message}`);

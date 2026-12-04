@@ -5,8 +5,8 @@
 --     in network/model.ts); orientation stays server-derived in tree_edges.
 --   * upsert_org's founded fact becomes a revision chain: a changed date
 --     supersedes the old published fact and inserts a revision_of row; a
---     no_source revise drops the old fact_sources. No in-place mutation of
---     published evidence.
+--     no_source revise drops the old fact_sources. A changed date supersedes and
+--     inserts a revision; only same-date metadata is updated in place.
 --   * record_merge_decision records a curator's same-name decision (audit
 --     action merge, summary {decision, candidates, source_id}) without merging
 --     rows (FR-014; CR-016 item 6).
@@ -80,6 +80,10 @@ declare
   v_fact uuid;
   v_new_fact uuid;
   v_fact_date date;
+  v_fact_visibility public.visibility;
+  v_fact_certainty public.certainty;
+  v_fact_qualifier public.certainty;
+  v_fact_attrs jsonb;
   v_summary jsonb := '{}'::jsonb;
 begin
   if not public.is_editor() then
@@ -153,7 +157,9 @@ begin
       where subject_kind = 'org' and subject_id = v_id and predicate_code = 'founded'
         and status in ('published', 'disputed');
     else
-      select id, start_date into v_fact, v_fact_date from public.facts
+      select id, start_date, visibility, certainty, qualifier, attrs
+        into v_fact, v_fact_date, v_fact_visibility, v_fact_certainty, v_fact_qualifier, v_fact_attrs
+      from public.facts
       where subject_kind = 'org' and subject_id = v_id and predicate_code = 'founded'
         and status = 'published'
       order by created_at desc, id desc limit 1;
@@ -181,10 +187,12 @@ begin
         end if;
         update public.facts set status = 'superseded', updated_at = now() where id = v_fact;
         insert into public.facts (subject_kind, subject_id, predicate_code,
-          start_date, start_precision, certainty, qualifier, visibility, no_source,
+          start_date, start_precision, certainty, qualifier, visibility, no_source, attrs,
           status, revision_of, created_by)
-        values ('org', v_id, 'founded', v_founded, v_founded_prec, 'exact', 'exact',
-          coalesce(v_visibility, 'public'), v_no_source, 'published', v_fact, auth.uid())
+        values ('org', v_id, 'founded', v_founded, v_founded_prec,
+          coalesce(v_fact_certainty, 'exact'), coalesce(v_fact_qualifier, 'exact'),
+          coalesce(v_visibility, v_fact_visibility, 'public'), v_no_source,
+          coalesce(v_fact_attrs, '{}'::jsonb), 'published', v_fact, auth.uid())
         returning id into v_new_fact;
         perform public.entry_sources(v_new_fact, payload -> 'sources', v_no_source);
         insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
@@ -196,7 +204,7 @@ begin
       else
         update public.facts set
           start_precision = v_founded_prec, visibility = coalesce(v_visibility, visibility),
-          no_source = v_no_source
+          no_source = case when payload ? 'no_source' then v_no_source else no_source end
         where id = v_fact;
         if v_no_source then
           delete from public.fact_sources where fact_id = v_fact;
@@ -228,11 +236,18 @@ begin
     raise exception 'editor role required' using errcode = '42501';
   end if;
   perform public.ensure_app_user();
-  if p_decision not in ('keep_separate', 'merge_later') then
+  if p_decision is null or p_decision not in ('keep_separate', 'merge_later') then
     raise exception 'decision must be keep_separate or merge_later' using errcode = '23514';
   end if;
-  if p_candidates is null or cardinality(p_candidates) < 2 then
+  if p_candidates is null or cardinality(p_candidates) < 2
+     or exists (select 1 from unnest(p_candidates) c where c is null) then
     raise exception 'at least two candidates are required' using errcode = '23514';
+  end if;
+  if exists (
+    select 1 from unnest(p_candidates) c
+    where not exists (select 1 from public.orgs o where o.id = c)
+  ) then
+    raise exception 'dangling candidate org' using errcode = '23503';
   end if;
   if p_source_id is null or not exists (select 1 from public.sources where id = p_source_id) then
     raise exception 'dangling source %', p_source_id using errcode = '23503';

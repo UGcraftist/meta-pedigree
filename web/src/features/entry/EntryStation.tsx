@@ -165,7 +165,7 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
       setOrg(next);
       setBaselineOrg(next);
       setCandidates([]);
-      setSaved(row.id);
+      setSaved(null);
     } catch (e) {
       setErrors([mapEntryError(e instanceof Error ? e.message : String(e))]);
     }
@@ -189,7 +189,7 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
       };
       setPerson(next);
       setBaselinePerson(next);
-      setSaved(row.id);
+      setSaved(null);
     } catch (e) {
       setErrors([mapEntryError(e instanceof Error ? e.message : String(e))]);
     }
@@ -221,7 +221,9 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
     setErrors([]);
     try {
       const rows = await fetchOrgCandidates(org.name);
-      setCandidates(rows.filter((row) => row.id !== org.id));
+      // Keep the loaded org in the candidate set: the decision is about all
+      // same-name rows, including the one being viewed.
+      setCandidates(rows);
     } catch (e) {
       setErrors([mapEntryError(e instanceof Error ? e.message : String(e))]);
     }
@@ -699,6 +701,15 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
               type="button"
               disabled={busy}
               onClick={() => {
+                if (
+                  axis.min.trim() === '' ||
+                  axis.max.trim() === '' ||
+                  Number.isNaN(Number(axis.min)) ||
+                  Number.isNaN(Number(axis.max))
+                ) {
+                  setErrors(['立场量程需填写数字。']);
+                  return;
+                }
                 setErrors([]);
                 setBusy(true);
                 upsertStanceAxis({
@@ -736,6 +747,10 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
               type="button"
               disabled={busy}
               onClick={() => {
+                if (stance.value.trim() === '' || Number.isNaN(Number(stance.value))) {
+                  setErrors(['立场值需填写数字。']);
+                  return;
+                }
                 setErrors([]);
                 setBusy(true);
                 upsertStance({
@@ -769,7 +784,8 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
             <ul className="station-audit">
               {audit.map((row) => (
                 <li key={row.id}>
-                  {new Date(row.at).toLocaleString()} · {row.actor_email ?? '—'} · {row.action} ·{' '}
+                  {new Date(row.at).toLocaleString()} · {row.actor_email ?? '—'} · {row.action} · {row.entity ?? '—'}{' '}
+                  {row.entity_id ? row.entity_id.slice(0, 8) : ''} ·{' '}
                   {Object.entries(row.summary)
                     .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
                     .join(' · ')}

@@ -242,9 +242,8 @@ describe('orgRelationTypes (legend filter)', () => {
 });
 
 describe('edgeStyle', () => {
-  it('maps known predicates and falls back for unknown registry codes', () => {
-    expect(edgeStyle('acquired')).toBe('acquired');
-    expect(edgeStyle('allied_with')).toBe('allied');
-    expect(edgeStyle('some_new_type')).toBe('unknown');
+  it('is registry-neutral: every code gets the same class', () => {
+    expect(edgeStyle('acquired')).toBe('edge-rel');
+    expect(edgeStyle('some_new_type')).toBe('edge-rel');
   });
 });

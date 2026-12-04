@@ -89,7 +89,7 @@ export function TreeScreen({
     for (const type of relationTypes) if (type.label_zh) map.set(type.code, type.label_zh);
     return map;
   }, [relationTypes]);
-  const labelFor = (code: string) => predicateLabels.get(code) ?? code;
+  const labelFor = useCallback((code: string) => predicateLabels.get(code) ?? code, [predicateLabels]);
   const regionOptions = useMemo(
     () =>
       [...new Set(data.nodes.map((node) => node.country_code).filter((code): code is string => Boolean(code)))].sort(),
@@ -305,7 +305,7 @@ export function TreeScreen({
     const rightmost = placed.reduce((m, p) => Math.max(m, p.ox - NODE_W / 2 + p.comp.width + NODE_W + PAD), box.width);
     const bottom = placed.length === 0 ? box.height : cursorY + rowHeight + NODE_H * 2 + PAD;
     return { laid: nodes, links: l, contentWidth: rightmost, contentHeight: bottom };
-  }, [forest, collapsed, box.width, box.height]);
+  }, [forest, collapsed, box.width, box.height, labelFor]);
 
   const zoomTo = useCallback((k: number) => {
     const svg = svgRef.current;

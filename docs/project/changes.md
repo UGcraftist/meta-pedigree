@@ -458,6 +458,8 @@ founded fact into a revision chain (old row `superseded`, new row `revision_of`;
 and adds `record_merge_decision` + `upsert_stance_axis`. Client: the station gains prefilled org/person load (touched-key
 save, so an untouched blank year cannot supersede anything), same-name candidates with an
 `audit_log` `merge` decision (no destructive merge, FR-014), a stance tab (axis + draft stance), and a global audit
-tab. `network/model.orient` now reads `parent_end` from `relation_edges`, and tree edge labels come from
-`relation_types` instead of the hardcoded map (unknown codes render as their code). PGlite replay + extended
-`write-probe` cover the revision chain, decision row, axis create and `parent_end`; the migration is one paste.
+tab. `network/model.orient` now reads `parent_end` from `relation_edges` (falling back to the 0003 codes while 0013 is
+absent), tree edge labels come from `relation_types`, and `edgeStyle` is one neutral class (no predicate→class table).
+`0013` has **not** been applied to dev yet: the revision chain, decision row, axis create, visibility inheritance and
+`parent_end` are verified by the PGlite replay 0001→0013 (51 checks); the extended `write-probe` is written but its
+live run waits for the paste. No browser evidence yet for the edit/candidates/stance/audit UI.

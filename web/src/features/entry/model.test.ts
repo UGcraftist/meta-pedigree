@@ -58,6 +58,29 @@ describe('prefilled edit payload', () => {
     const full = buildOrgPayload(org);
     expect(full.payload).toHaveProperty('founded_date');
   });
+
+  it('a name-only save of a seeded org with a year and no source is valid', () => {
+    // the real prefill: founded year comes from the row, sourceUrl is empty
+    const built = buildOrgPayload(
+      { ...org, id: '11111111-1111-4111-8111-111111111111', foundedYear: '1861', sourceUrl: '' },
+      ['name'],
+    );
+    expect(built.ok).toBe(true);
+    expect(built.errors).toEqual([]);
+    expect(built.payload).toEqual({ id: '11111111-1111-4111-8111-111111111111', name: 'Acme Robotics' });
+  });
+
+  it('a source added on its own carries the unchanged founded_date so it can attach', () => {
+    const built = buildOrgPayload(
+      { ...org, id: '11111111-1111-4111-8111-111111111111', foundedYear: '1861', sourceUrl: 'https://example.com/mit' },
+      ['name', 'sources'],
+    );
+    expect(built.ok).toBe(true);
+    expect(built.payload).toMatchObject({
+      founded_date: '1861-01-01',
+      sources: [{ url: 'https://example.com/mit' }],
+    });
+  });
 });
 
 describe('person / registry / source payloads', () => {

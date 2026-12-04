@@ -596,6 +596,24 @@ async function insertSource(u) {
 // ── 0013: revision chain, merge decision, stance axis, parent_end ─────────
 {
   const orgs = (await svc("orgs?select=id&limit=2")).json ?? [];
+  // Both new RPCs must be denied for anon and the non-editor account.
+  for (const [path, body] of [
+    ["rpc/record_merge_decision", { p_candidates: orgs.map((o) => o.id), p_source_id: randomUUID(), p_decision: "keep_separate" }],
+    ["rpc/upsert_stance_axis", { payload: { code: "probe_denied", label_zh: "x", scale_min: 0, scale_max: 1 } }],
+  ]) {
+    const a = await call(anon, path, { method: "POST", body });
+    const ro = await call(anon, path, { method: "POST", token: readonly.token, body });
+    if ((a.status === 401 || a.status === 403 || a.json?.code === "42501") && (ro.status === 403 || ro.json?.code === "42501")) {
+      ok(`0013: anon and readonly denied on ${path.split("/")[1]}`);
+    } else fail(`0013: ${path} denial wrong (anon ${a.status}, readonly ${ro.status})`);
+  }
+  // The read gate: relation_edges keeps its 0010 grants after 0013 redefines it.
+  const anonEdges = await call(anon, "relation_edges?select=id&limit=1");
+  if (anonEdges.status === 401 || anonEdges.status === 403) ok("0013: anon denied relation_edges");
+  else fail(`0013: anon relation_edges returned ${anonEdges.status}`);
+  const authEdges = await call(anon, "relation_edges?select=id&limit=1", { token: editor.token });
+  if (authEdges.status === 200) ok("0013: authenticated can read relation_edges");
+  else fail(`0013: authenticated relation_edges returned ${authEdges.status}`);
   const created = await call(anon, "rpc/upsert_org", {
     method: "POST",
     token: editor.token,
@@ -631,6 +649,11 @@ async function insertSource(u) {
       });
       if (decision.status < 300) ok("0013: same-name decision recorded");
       else fail(`0013: record_merge_decision returned ${decision.status}`);
+      const decisionAudit = await svc(`audit_log?select=action,summary&entity=eq.org&entity_id=eq.${orgs[0].id}&action=eq.merge&order=at.desc&limit=1`);
+      const row = decisionAudit.json?.[0];
+      if (row?.summary?.decision === "keep_separate" && Array.isArray(row.summary.candidates) && row.summary.source_id === sourceId) {
+        ok("0013: decision audit carries decision/candidates/source");
+      } else fail(`0013: decision audit wrong: ${JSON.stringify(decisionAudit.json)}`);
     }
   }
 
@@ -644,14 +667,15 @@ async function insertSource(u) {
   await svc("stance_axes?code=eq.probe_axis", { method: "DELETE" });
 
   const edges = await svc("relation_edges?select=parent_end&limit=1");
-  if (Array.isArray(edges.json) && edges.json.every((row) => row.parent_end === "subject" || row.parent_end === "object")) {
+  if (Array.isArray(edges.json) && edges.json.length > 0 && edges.json.every((row) => row.parent_end === "subject" || row.parent_end === "object")) {
     ok("0013: relation_edges exposes parent_end");
-  } else fail(`0013: relation_edges parent_end missing: ${JSON.stringify(edges.json)}`);
+  } else fail(`0013: relation_edges parent_end missing or empty: ${JSON.stringify(edges.json)}`);
 }
 
 // ── cleanup: facts + sources (audit rows stay by design) ──────────────────
 await svc(`facts?id=eq.${newFact}`, { method: "DELETE" });
 await svc(`sources?url=eq.${encodeURIComponent("https://example.com/write-probe")}`, { method: "DELETE" });
+await svc(`sources?or=(url.eq.${encodeURIComponent("https://example.com/t014b-rev")},url.eq.${encodeURIComponent("https://example.com/t014b-rev2")})`, { method: "DELETE" });
 console.log("  note: audit_log rows from this probe are kept (append-only by design)");
 
 if (failures.length) {

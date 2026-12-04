@@ -2,10 +2,10 @@
  * S-04 network model (T-012, CR-014). Pure: aggregation, orientation, lineage
  * chain and a seeded, synchronous layout — no React, no fetch.
  *
- * `relation_edges` (0010) keeps the raw subject/object of every published
- * org→org relation; the client orients an implied_parent edge with the same
- * rule as `0003_tree_direction.sql` (split_from / controlled_by / merged_into
- * are object→subject), so the network and the pedigree agree.
+ * `relation_edges` (0010/0013) keeps the raw subject/object of every published
+ * org→org relation plus `parent_end`; the client orients an implied_parent edge
+ * from that registry column (falling back to the 0003 codes only while 0013 is
+ * not applied), so the network and the pedigree agree.
  */
 import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation, randomLcg } from 'd3';
 import type { RelationEdgeRow, TreeNodeRow } from '../../lib/types';
@@ -49,10 +49,17 @@ export interface NetworkModel {
   registryOnly: string[];
 }
 
-/** Orientation comes from the registry (`parent_end`, 0013), never a code list. */
+/**
+ * Orientation comes from the registry (`parent_end`, 0013). Before 0013 is
+ * applied the column is absent, so fall back to the 0003 codes to keep the
+ * network correct rather than silently reversing three polarities.
+ */
 export function orient(edge: RelationEdgeRow): { from: string; to: string } {
   if (!edge.implied_parent) return { from: edge.subject_id, to: edge.object_id };
-  if (edge.parent_end === 'object') return { from: edge.object_id, to: edge.subject_id };
+  const parentEnd =
+    edge.parent_end ??
+    (['split_from', 'controlled_by', 'merged_into'].includes(edge.predicate_code) ? 'object' : 'subject');
+  if (parentEnd === 'object') return { from: edge.object_id, to: edge.subject_id };
   return { from: edge.subject_id, to: edge.object_id };
 }
 
@@ -251,14 +258,11 @@ export function layoutNetwork(
   return positions;
 }
 
-/** The style class for a predicate; unknown registry codes get the generic style. */
-export function edgeStyle(predicate: string): string {
-  if (predicate === 'acquired') return 'acquired';
-  if (predicate === 'merged_into') return 'merged';
-  if (predicate === 'split_from') return 'split';
-  if (predicate === 'renamed_from') return 'renamed';
-  if (predicate === 'controlled_by') return 'controlled';
-  if (predicate === 'allied_with') return 'allied';
-  if (predicate === 'related_to') return 'related';
-  return 'unknown';
+/**
+ * The registry decides what an edge means; the client no longer carries a
+ * predicate→class table (T-014b de-hardcoding). Every edge gets one neutral
+ * style, with the registry label carrying the semantics.
+ */
+export function edgeStyle(_predicate: string): string {
+  return 'edge-rel';
 }
