@@ -17,6 +17,14 @@
 
 begin;
 
+-- The UI gate allows editor and admin; keep the database predicate in step.
+create or replace function public.is_editor() returns boolean
+language sql
+stable
+as $$
+  select coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') in ('editor', 'admin');
+$$;
+
 -- ── Registry polarity ───────────────────────────────────────────────────────
 
 alter table public.relation_types
@@ -67,20 +75,29 @@ with recursive walk (id, depth) as (
   from walk
   join public.tree_edges e on e.parent_org_id = walk.id
   where walk.depth < 20
+),
+best_depth as (
+  select id, min(depth) as depth from walk group by id
 )
 select
   o.id, o.name, o.kind, o.country_code, o.founded_date, o.founded_precision,
-  walk.depth,
-  (walk.depth = 0) as is_root,
+  bd.depth,
+  (bd.depth = 0) as is_root,
   (select count(*) from public.tree_edges e where e.parent_org_id = o.id) as child_count,
   (select count(*) from public.tree_edges e where e.child_org_id = o.id) as parent_count
 from public.orgs o
-left join walk on walk.id = o.id
+left join best_depth bd on bd.id = o.id
 where o.visibility = 'public';
 
--- Re-issue the grants the drop destroyed (0003 relied on platform defaults).
-revoke all on public.tree_edges from public, anon;
-revoke all on public.tree_nodes from public, anon;
+comment on view public.tree_edges is
+  'Published pedigree edges, normalized from relation_types.parent_end; base-table RLS applies (security_invoker).';
+comment on view public.tree_nodes is
+  'Public orgs with min-depth from the root set (best_depth), plus child/parent counts; base-table RLS applies.';
+
+-- Re-issue the grants the drop destroyed; Supabase's defaults would leave more
+-- than SELECT on a recreated view, so strip authenticated first.
+revoke all on public.tree_edges from public, anon, authenticated;
+revoke all on public.tree_nodes from public, anon, authenticated;
 grant select on public.tree_edges to authenticated;
 grant select on public.tree_nodes to authenticated;
 
@@ -104,7 +121,9 @@ begin
             jsonb_build_object('status', new.status, 'predicate_code', new.predicate_code));
     return new;
   end if;
-  if old.status is distinct from new.status then
+  -- submit_fact writes its own publish row (0006); do not duplicate it here.
+  if old.status is distinct from new.status
+     and not (old.status in ('draft', 'in_review') and new.status = 'published') then
     v_summary := v_summary || jsonb_build_object('status', jsonb_build_object('from', old.status, 'to', new.status));
   end if;
   if old.predicate_code is distinct from new.predicate_code then
@@ -200,12 +219,13 @@ declare
   v_country text := nullif(payload ->> 'country_code', '');
   v_founded date := nullif(payload ->> 'founded_date', '')::date;
   v_founded_prec public.date_precision := coalesce(nullif(payload ->> 'founded_precision', '')::public.date_precision,
-    case when v_founded is null then 'unknown' else 'year' end);
+    case when v_founded is null then 'unknown'::public.date_precision else 'year'::public.date_precision end);
   v_dissolved date := nullif(payload ->> 'dissolved_date', '')::date;
   v_dissolved_prec public.date_precision := coalesce(nullif(payload ->> 'dissolved_precision', '')::public.date_precision,
-    case when v_dissolved is null then 'unknown' else 'year' end);
-  v_visibility public.visibility := coalesce(nullif(payload ->> 'visibility', '')::public.visibility, 'public');
+    case when v_dissolved is null then 'unknown'::public.date_precision else 'year'::public.date_precision end);
+  v_visibility public.visibility := nullif(payload ->> 'visibility', '')::public.visibility;
   v_notes text := nullif(payload ->> 'notes', '');
+  v_has_notes boolean := payload ? 'notes';
   v_no_source boolean := coalesce((payload ->> 'no_source')::boolean, false);
   v_fact uuid;
   v_summary jsonb := '{}'::jsonb;
@@ -230,7 +250,9 @@ begin
       name = v_name, kind = v_kind, country_code = v_country,
       founded_date = v_founded, founded_precision = v_founded_prec,
       dissolved_date = v_dissolved, dissolved_precision = v_dissolved_prec,
-      visibility = v_visibility, notes = v_notes, updated_at = now()
+      visibility = coalesce(v_visibility, visibility),
+      notes = case when v_has_notes then v_notes else notes end,
+      updated_at = now()
     where id = v_id;
     if v_old.name is distinct from v_name then
       v_summary := v_summary || jsonb_build_object('name', jsonb_build_object('from', v_old.name, 'to', v_name));
@@ -246,12 +268,12 @@ begin
     end if;
     insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
     values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'org', v_id,
-            case when v_summary = '{}'::jsonb then 'update' else 'update' end, v_summary);
+            'update'::public.audit_action, v_summary);
   else
     insert into public.orgs (name, kind, country_code, founded_date, founded_precision,
       dissolved_date, dissolved_precision, visibility, notes)
     values (v_name, v_kind, v_country, v_founded, v_founded_prec,
-      v_dissolved, v_dissolved_prec, v_visibility, v_notes)
+      v_dissolved, v_dissolved_prec, coalesce(v_visibility, 'public'), v_notes)
     returning id into v_id;
     insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
     values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'org', v_id, 'create',
@@ -259,6 +281,11 @@ begin
   end if;
 
   -- FR-008: one sourced founded fact keeps the time position authoritative.
+  if v_founded is null then
+    update public.facts set status = 'superseded', updated_at = now()
+    where subject_kind = 'org' and subject_id = v_id and predicate_code = 'founded'
+      and status in ('published', 'disputed');
+  end if;
   if v_founded is not null then
     if not v_no_source and not exists (
       select 1 from public.facts
@@ -276,9 +303,9 @@ begin
     order by created_at, id limit 1;
     if v_fact is null then
       insert into public.facts (subject_kind, subject_id, predicate_code,
-        start_date, start_precision, certainty, qualifier, visibility, no_source, created_by)
+        start_date, start_precision, certainty, qualifier, visibility, no_source, status, created_by)
       values ('org', v_id, 'founded', v_founded, v_founded_prec, 'exact', 'exact',
-        v_visibility, v_no_source, auth.uid())
+        v_visibility, v_no_source, 'published', auth.uid())
       returning id into v_fact;
       perform public.entry_sources(v_fact, payload -> 'sources', v_no_source);
     else
@@ -308,10 +335,10 @@ declare
   v_country text := nullif(payload ->> 'country_code', '');
   v_birth date := nullif(payload ->> 'birth_date', '')::date;
   v_birth_prec public.date_precision := coalesce(nullif(payload ->> 'birth_precision', '')::public.date_precision,
-    case when v_birth is null then 'unknown' else 'year' end);
+    case when v_birth is null then 'unknown'::public.date_precision else 'year'::public.date_precision end);
   v_death date := nullif(payload ->> 'death_date', '')::date;
   v_death_prec public.date_precision := coalesce(nullif(payload ->> 'death_precision', '')::public.date_precision,
-    case when v_death is null then 'unknown' else 'year' end);
+    case when v_death is null then 'unknown'::public.date_precision else 'year'::public.date_precision end);
   v_visibility public.visibility := coalesce(nullif(payload ->> 'visibility', '')::public.visibility, 'public');
   v_notes text := nullif(payload ->> 'notes', '');
   v_summary jsonb := '{}'::jsonb;
@@ -379,7 +406,7 @@ begin
   if found then
     update public.relation_types set
       label_zh = coalesce(nullif(payload ->> 'label_zh', ''), label_zh),
-      label_en = coalesce(nullif(payload ->> 'label_en', ''), label_en),
+      label_en = coalesce(payload ->> 'label_en', label_en),
       implied_parent = coalesce((payload ->> 'implied_parent')::boolean, implied_parent),
       parent_end = coalesce(nullif(payload ->> 'parent_end', ''), parent_end),
       subject_kinds = coalesce(
@@ -401,7 +428,7 @@ begin
     insert into public.relation_types (code, label_zh, label_en, implied_parent, parent_end,
       subject_kinds, object_kinds, attrs_schema, is_active)
     values (v_code,
-      nullif(payload ->> 'label_zh', ''), nullif(payload ->> 'label_en', ''),
+      nullif(payload ->> 'label_zh', ''), coalesce(payload ->> 'label_en', ''),
       coalesce((payload ->> 'implied_parent')::boolean, false),
       coalesce(nullif(payload ->> 'parent_end', ''), 'subject'),
       case when payload ? 'subject_kinds' then array(select jsonb_array_elements_text(payload -> 'subject_kinds')) end,
@@ -483,6 +510,9 @@ begin
     raise exception 'editor role required' using errcode = '42501';
   end if;
   perform public.ensure_app_user();
+  if nullif(p_status, '') is null then
+    raise exception 'status is required' using errcode = '23514';
+  end if;
   v_new := nullif(p_status, '')::public.fact_status;
   if v_new not in ('published', 'disputed') then
     raise exception 'only published ↔ disputed is allowed (got %)', p_status using errcode = '23514';
@@ -499,10 +529,13 @@ begin
     return;
   end if;
   update public.facts set status = v_new, updated_at = now() where id = p_fact;
-  insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
-  values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'fact', p_fact, 'update',
-          jsonb_build_object('status', jsonb_build_object('from', v_old.status, 'to', v_new),
-                             'reason', nullif(p_reason, '')));
+  -- The facts audit trigger records {status:{from,to}}; the reason is appended
+  -- as its own row so the history shows why the curator changed it.
+  if nullif(p_reason, '') is not null then
+    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'fact', p_fact, 'update',
+            jsonb_build_object('reason', p_reason));
+  end if;
 end;
 $$;
 

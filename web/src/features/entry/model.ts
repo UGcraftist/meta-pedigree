@@ -36,6 +36,19 @@ export interface RelationTypeForm {
   objectKinds: string;
 }
 
+export interface RelationForm extends EntryFormBase {
+  subjectKind: 'org' | 'person';
+  subjectId: string;
+  predicate: string;
+  objectKind: '' | 'org' | 'person';
+  objectId: string;
+  startYear: string;
+  endYear: string;
+  sourceUrl: string;
+  sourceTitle: string;
+  noSource: boolean;
+}
+
 export interface SourceForm {
   url: string;
   kind: string;
@@ -142,12 +155,51 @@ export function buildRelationTypePayload(form: RelationTypeForm): Built<Record<s
     payload: {
       code: form.code.trim(),
       label_zh: form.labelZh.trim(),
-      label_en: form.labelEn.trim() || null,
+      label_en: form.labelEn.trim(),
       implied_parent: form.impliedParent,
       parent_end: form.parentEnd,
       subject_kinds: kindList(form.subjectKinds),
       object_kinds: kindList(form.objectKinds),
       is_active: true,
+    },
+  };
+}
+
+export function buildRelationPayload(form: RelationForm): Built<Record<string, unknown>> {
+  const errors: string[] = [];
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(form.subjectId.trim())) errors.push('主体 ID 需是 UUID。');
+  if (form.predicate.trim() === '') errors.push('谓词必填（先在词语表登记）。');
+  if (form.objectKind !== '' && form.objectId.trim() !== '' && !uuid.test(form.objectId.trim())) {
+    errors.push('客体 ID 需是 UUID。');
+  }
+  if (form.objectKind !== '' && form.objectId.trim() === '') errors.push('选择了客体类型就要填客体 ID。');
+  const start = yearDate(form.startYear);
+  const end = yearDate(form.endYear);
+  if (start === 'invalid') errors.push('开始年份需四位数字。');
+  if (end === 'invalid') errors.push('结束年份需四位数字。');
+  if (!form.noSource && form.sourceUrl.trim() === '') errors.push('需要来源 URL，或勾选“无来源”。');
+  if (form.sourceUrl.trim() !== '' && !/^https?:\/\//i.test(form.sourceUrl.trim())) {
+    errors.push('来源 URL 需以 http(s):// 开头。');
+  }
+  if (errors.length > 0) return { ok: false, payload: null, errors };
+  return {
+    ok: true,
+    errors: [],
+    payload: {
+      subject_kind: form.subjectKind,
+      subject_id: form.subjectId.trim(),
+      predicate_code: form.predicate.trim(),
+      object_kind: form.objectKind || null,
+      object_id: form.objectKind !== '' ? form.objectId.trim() : null,
+      start_date: start && start !== 'invalid' ? start : null,
+      start_precision: start && start !== 'invalid' ? 'year' : 'unknown',
+      end_date: end && end !== 'invalid' ? end : null,
+      end_precision: end && end !== 'invalid' ? 'year' : 'unknown',
+      no_source: form.noSource,
+      visibility: form.visibility,
+      sources:
+        form.sourceUrl.trim() !== '' ? [dump({ url: form.sourceUrl.trim(), title: form.sourceTitle.trim() })] : [],
     },
   };
 }
@@ -186,5 +238,7 @@ export function mapEntryError(message: string): string {
   if (text.includes('inactive')) return '该谓词已停用。';
   if (text.includes('duplicate key')) return '编码已存在，请换一个。';
   if (text.includes('country_code')) return '国家代码格式不正确。';
+  if (text.includes('not-null') || text.includes('null value in column')) return '有必填字段为空，请补全后再提交。';
+  if (text.includes('violates check constraint')) return '字段组合不符合约束（例如日期与精度需同时填写）。';
   return message;
 }

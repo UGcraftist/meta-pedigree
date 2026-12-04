@@ -218,8 +218,30 @@ export function upsertSource(payload: Record<string, unknown>): Promise<string> 
 }
 
 /** published ↔ disputed (FR-005); editor only. */
+/** Draft fact via the 0006 write path; the station then publishes it. */
+export function upsertFact(payload: Record<string, unknown>): Promise<string> {
+  return rpc<string>('upsert_fact', { payload });
+}
+
+export function submitFact(factId: string): Promise<void> {
+  return rpc<void>('submit_fact', { p_fact: factId });
+}
+
 export function setFactStatus(factId: string, status: 'published' | 'disputed', reason: string | null): Promise<void> {
   return rpc<void>('set_fact_status', { p_fact: factId, p_status: status, p_reason: reason });
+}
+
+/** History of an org/person row itself (field edits), newest first. */
+export async function fetchEntityHistory(entity: 'org' | 'person', id: string): Promise<AuditRow[]> {
+  const { data, error } = await supabase
+    .from('audit_log')
+    .select('id,actor_email,action,summary,at')
+    .eq('entity', entity)
+    .eq('entity_id', id)
+    .order('at', { ascending: false })
+    .limit(50);
+  if (error) throw new ApiError(`读取编辑历史失败: ${error.message}`);
+  return (data ?? []) as AuditRow[];
 }
 
 /** Per-object history (FR-007): audit rows for the object's facts, newest first. */

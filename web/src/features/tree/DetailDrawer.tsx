@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ApiError, fetchFactHistory, fetchOrgDetail, setFactStatus, type AuditRow } from '../../lib/api';
+import {
+  ApiError,
+  fetchEntityHistory,
+  fetchFactHistory,
+  fetchOrgDetail,
+  setFactStatus,
+  type AuditRow,
+} from '../../lib/api';
+import { mapEntryError } from '../entry/model';
 import type { OrgDetailRow, OrgFactRow } from '../../lib/types';
 import { factView, type FactSegment } from './triple';
 import { formatFactWhen, precisionSpan } from './format';
@@ -24,6 +32,7 @@ interface DetailDrawerProps {
   copyUrl: string;
   onClose: () => void;
   onFocus: (id: string) => void;
+  canEdit?: boolean;
 }
 
 /**
@@ -48,11 +57,13 @@ function FactBody({
   orgId,
   onFocus,
   onStatus,
+  canEdit,
 }: {
   fact: OrgFactRow;
   orgId: string;
   onFocus: (id: string) => void;
   onStatus: (fact: OrgFactRow) => void;
+  canEdit?: boolean;
 }) {
   // org_detail resolves BOTH ends server-side. factView fixes the order
   // (subject first) so viewing the object side cannot invert the sentence.
@@ -77,9 +88,11 @@ function FactBody({
         </span>
         <span className="fact-when" title={interval ? `${interval.from} – ${interval.to}` : undefined}>
           {when}
-          <button className="ghost fact-status" onClick={() => onStatus(fact)}>
-            {fact.status === 'disputed' ? '恢复发布' : '标记争议'}
-          </button>
+          {canEdit && (
+            <button className="ghost fact-status" onClick={() => onStatus(fact)}>
+              {fact.status === 'disputed' ? '恢复发布' : '标记争议'}
+            </button>
+          )}
           {fact.start_precision === 'unknown' && <span className="precision">（精度未知）</span>}
           {fact.status === 'disputed' && <span className="badge disputed">争议</span>}
         </span>
@@ -94,15 +107,17 @@ function FactItem({
   orgId,
   onFocus,
   onStatus,
+  canEdit,
 }: {
   fact: OrgFactRow;
   orgId: string;
   onFocus: (id: string) => void;
   onStatus: (fact: OrgFactRow) => void;
+  canEdit?: boolean;
 }) {
   return (
     <li className="fact-row">
-      <FactBody fact={fact} orgId={orgId} onFocus={onFocus} onStatus={onStatus} />
+      <FactBody fact={fact} orgId={orgId} onFocus={onFocus} onStatus={onStatus} canEdit={canEdit} />
     </li>
   );
 }
@@ -113,11 +128,13 @@ function ConflictItem({
   orgId,
   onFocus,
   onStatus,
+  canEdit,
 }: {
   facts: OrgFactRow[];
   orgId: string;
   onFocus: (id: string) => void;
   onStatus: (fact: OrgFactRow) => void;
+  canEdit?: boolean;
 }) {
   const view = factView(facts[0], orgId);
   const label = facts[0].label_zh ?? PREDICATE_LABEL[facts[0].predicate] ?? facts[0].predicate;
@@ -130,7 +147,7 @@ function ConflictItem({
       </div>
       <div className="conflict-grid">
         {facts.map((fact) => (
-          <FactBody key={fact.id} fact={fact} orgId={orgId} onFocus={onFocus} onStatus={onStatus} />
+          <FactBody key={fact.id} fact={fact} orgId={orgId} onFocus={onFocus} onStatus={onStatus} canEdit={canEdit} />
         ))}
       </div>
     </li>
@@ -138,7 +155,7 @@ function ConflictItem({
 }
 
 /** S-07 detail drawer (T-006): one org, its published and disputed facts and their sources. */
-export function DetailDrawer({ orgId, nameById, copyUrl, onClose, onFocus }: DetailDrawerProps) {
+export function DetailDrawer({ orgId, nameById, copyUrl, onClose, onFocus, canEdit }: DetailDrawerProps) {
   const [detail, setDetail] = useState<OrgDetailRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -179,9 +196,9 @@ export function DetailDrawer({ orgId, nameById, copyUrl, onClose, onFocus }: Det
   useEffect(() => {
     if (!detail) return;
     let alive = true;
-    fetchFactHistory(detail.facts.map((fact) => fact.id))
-      .then((rows) => {
-        if (alive) setHistory(rows);
+    Promise.all([fetchFactHistory(detail.facts.map((fact) => fact.id)), fetchEntityHistory('org', orgId)])
+      .then(([factRows, orgRows]) => {
+        if (alive) setHistory([...factRows, ...orgRows].sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 50));
       })
       .catch(() => undefined);
     return () => {
@@ -195,7 +212,7 @@ export function DetailDrawer({ orgId, nameById, copyUrl, onClose, onFocus }: Det
       await setFactStatus(fact.id, fact.status === 'disputed' ? 'published' : 'disputed', null);
       setAttempt((n) => n + 1);
     } catch (e) {
-      setStatusError(e instanceof Error ? e.message : String(e));
+      setStatusError(mapEntryError(e instanceof Error ? e.message : String(e)));
     }
   };
 
@@ -262,6 +279,7 @@ export function DetailDrawer({ orgId, nameById, copyUrl, onClose, onFocus }: Det
                     orgId={orgId}
                     onFocus={onFocus}
                     onStatus={(fact) => void changeStatus(fact)}
+                    canEdit={canEdit}
                   />
                 ) : (
                   <FactItem
@@ -270,6 +288,7 @@ export function DetailDrawer({ orgId, nameById, copyUrl, onClose, onFocus }: Det
                     orgId={orgId}
                     onFocus={onFocus}
                     onStatus={(fact) => void changeStatus(fact)}
+                    canEdit={canEdit}
                   />
                 ),
               )}

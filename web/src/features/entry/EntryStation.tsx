@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { upsertOrg, upsertPerson, upsertRelationType, upsertSource } from '../../lib/api';
+import { submitFact, upsertFact, upsertOrg, upsertPerson, upsertRelationType, upsertSource } from '../../lib/api';
 import {
   buildOrgPayload,
   buildPersonPayload,
+  buildRelationPayload,
   buildRelationTypePayload,
   buildSourcePayload,
   mapEntryError,
   type OrgForm,
+  type RelationForm,
   type PersonForm,
   type RelationTypeForm,
   type SourceForm,
@@ -37,6 +39,20 @@ const EMPTY_RELATION: RelationTypeForm = {
   subjectKinds: 'org',
   objectKinds: 'org',
 };
+const EMPTY_RELATION_FORM: RelationForm = {
+  subjectKind: 'org',
+  subjectId: '',
+  predicate: '',
+  objectKind: 'org',
+  objectId: '',
+  startYear: '',
+  endYear: '',
+  sourceUrl: '',
+  sourceTitle: '',
+  noSource: false,
+  visibility: 'public',
+};
+
 const EMPTY_SOURCE: SourceForm = { url: '', kind: 'article', title: '', author: '', page: '', quote: '' };
 
 /**
@@ -50,6 +66,7 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
   const [person, setPerson] = useState<PersonForm>(EMPTY_PERSON);
   const [relation, setRelation] = useState<RelationTypeForm>(EMPTY_RELATION);
   const [source, setSource] = useState<SourceForm>(EMPTY_SOURCE);
+  const [relationForm, setRelationForm] = useState<RelationForm>(EMPTY_RELATION_FORM);
   const [errors, setErrors] = useState<string[]>([]);
   const [saved, setSaved] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -77,6 +94,27 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
     }
   };
 
+  const submitRelation = async () => {
+    setSaved(null);
+    const built = buildRelationPayload(relationForm);
+    if (!built.ok || built.payload === null) {
+      setErrors(built.errors);
+      return;
+    }
+    setErrors([]);
+    setBusy(true);
+    try {
+      const id = await upsertFact(built.payload);
+      await submitFact(id);
+      setSaved(id);
+      window.setTimeout(onSaved, 600);
+    } catch (e) {
+      setErrors([mapEntryError(e instanceof Error ? e.message : String(e))]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const field = (label: string, input: React.ReactNode) => (
     <label>
       {label}
@@ -85,7 +123,15 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
   );
 
   return (
-    <div className="station-backdrop" role="dialog" aria-modal="true" aria-label="录入台">
+    <div
+      className="station-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="录入台"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') onClose();
+      }}
+    >
       <div className="station">
         <header>
           <h2>录入台</h2>
@@ -123,6 +169,14 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
               void submit(() => buildOrgPayload(org), upsertOrg);
             }}
           >
+            {field(
+              '组织 ID（编辑已有组织时填写）',
+              <input
+                value={org.id ?? ''}
+                onChange={(e) => setOrg({ ...org, id: e.target.value || undefined })}
+                placeholder="留空则新建"
+              />,
+            )}
             {field('名称', <input value={org.name} onChange={(e) => setOrg({ ...org, name: e.target.value })} />)}
             {field(
               '类型',
@@ -236,6 +290,106 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
             <p className="muted">别名不在这里填写：别名是带来源的 also_known_as 事实。</p>
             <button type="submit" disabled={busy}>
               {busy ? '保存中…' : '保存人物'}
+            </button>
+          </form>
+        )}
+
+        {tab === 'relation' && (
+          <form
+            className="station-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submitRelation();
+            }}
+          >
+            {field(
+              '主体类型',
+              <select
+                value={relationForm.subjectKind}
+                onChange={(e) => setRelationForm({ ...relationForm, subjectKind: e.target.value as 'org' | 'person' })}
+              >
+                <option value="org">组织</option>
+                <option value="person">人物</option>
+              </select>,
+            )}
+            {field(
+              '主体 ID',
+              <input
+                value={relationForm.subjectId}
+                onChange={(e) => setRelationForm({ ...relationForm, subjectId: e.target.value })}
+                placeholder="UUID"
+              />,
+            )}
+            {field(
+              '谓词',
+              <input
+                value={relationForm.predicate}
+                onChange={(e) => setRelationForm({ ...relationForm, predicate: e.target.value })}
+                placeholder="founded / worked_at / acquired …"
+              />,
+            )}
+            {field(
+              '客体类型',
+              <select
+                value={relationForm.objectKind}
+                onChange={(e) =>
+                  setRelationForm({ ...relationForm, objectKind: e.target.value as '' | 'org' | 'person' })
+                }
+              >
+                <option value="">无客体</option>
+                <option value="org">组织</option>
+                <option value="person">人物</option>
+              </select>,
+            )}
+            {field(
+              '客体 ID',
+              <input
+                value={relationForm.objectId}
+                onChange={(e) => setRelationForm({ ...relationForm, objectId: e.target.value })}
+                placeholder="UUID（可留空）"
+              />,
+            )}
+            {field(
+              '开始年',
+              <input
+                value={relationForm.startYear}
+                size={4}
+                onChange={(e) => setRelationForm({ ...relationForm, startYear: e.target.value })}
+              />,
+            )}
+            {field(
+              '结束年',
+              <input
+                value={relationForm.endYear}
+                size={4}
+                onChange={(e) => setRelationForm({ ...relationForm, endYear: e.target.value })}
+              />,
+            )}
+            {field(
+              '来源 URL',
+              <input
+                value={relationForm.sourceUrl}
+                onChange={(e) => setRelationForm({ ...relationForm, sourceUrl: e.target.value })}
+                placeholder="https://…"
+              />,
+            )}
+            {field(
+              '来源标题',
+              <input
+                value={relationForm.sourceTitle}
+                onChange={(e) => setRelationForm({ ...relationForm, sourceTitle: e.target.value })}
+              />,
+            )}
+            <label className="inline">
+              <input
+                type="checkbox"
+                checked={relationForm.noSource}
+                onChange={(e) => setRelationForm({ ...relationForm, noSource: e.target.checked })}
+              />
+              无来源
+            </label>
+            <button type="submit" disabled={busy}>
+              {busy ? '保存中…' : '保存并发布关系'}
             </button>
           </form>
         )}

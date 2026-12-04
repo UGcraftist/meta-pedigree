@@ -631,6 +631,7 @@ export function TreeScreen({
           (nameById.has(focusId) ? (
             <DetailDrawer
               orgId={focusId}
+              canEdit={appUser?.role === 'editor' || appUser?.role === 'admin'}
               nameById={nameById}
               copyUrl={urlController.link()}
               onClose={() => focusNode(null)}
