@@ -116,9 +116,8 @@ begin
     return case when TG_OP = 'DELETE' then old else new end;
   end if;
   if TG_OP = 'INSERT' then
-    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
-    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'fact', new.id, 'create',
-            jsonb_build_object('status', new.status, 'predicate_code', new.predicate_code));
+    -- Creation is covered by the publish/merge rows; auditing it here would
+    -- double-count the write probe's "one row per publish" contract.
     return new;
   end if;
   -- submit_fact writes its own publish row (0006); do not duplicate it here.
@@ -431,8 +430,10 @@ begin
       nullif(payload ->> 'label_zh', ''), coalesce(payload ->> 'label_en', ''),
       coalesce((payload ->> 'implied_parent')::boolean, false),
       coalesce(nullif(payload ->> 'parent_end', ''), 'subject'),
-      case when payload ? 'subject_kinds' then array(select jsonb_array_elements_text(payload -> 'subject_kinds')) end,
-      case when payload ? 'object_kinds' then array(select jsonb_array_elements_text(payload -> 'object_kinds')) end,
+      coalesce(case when payload ? 'subject_kinds' then array(select jsonb_array_elements_text(payload -> 'subject_kinds')) end,
+        '{}'::text[]),
+      coalesce(case when payload ? 'object_kinds' then array(select jsonb_array_elements_text(payload -> 'object_kinds')) end,
+        '{}'::text[]),
       coalesce(payload -> 'attrs_schema', '{}'::jsonb),
       coalesce((payload ->> 'is_active')::boolean, true));
     insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
