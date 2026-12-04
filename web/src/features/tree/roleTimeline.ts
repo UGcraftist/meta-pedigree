@@ -42,6 +42,8 @@ export interface RoleSlot {
 }
 
 export interface RoleGap {
+  /** key of the slot the band follows: the band is rendered after this role */
+  afterKey: string;
   /** first day with no recorded coverage (inclusive); the band is [from, to) */
   from: string;
   /** start of the next role (exclusive: that day belongs to the next role) */
@@ -59,6 +61,8 @@ export interface PersonTimeline {
   roles: RoleSlot[];
   undated: RoleSlot[];
   gaps: RoleGap[];
+  /** facts that are not roles (other predicates, or a role predicate oriented org→person) */
+  others: OrgFactRow[];
 }
 
 function minDate(a: string, b: string): string {
@@ -126,7 +130,7 @@ function toSlot(key: string, facts: OrgFactRow[]): RoleSlot {
       : null,
     endText: openEnded ? '至今' : latestEnd ? formatDate(latestEnd.end_date, latestEnd.end_precision) : null,
     startPrecision: earliestStart?.start_precision ?? null,
-    endPrecision: latestEnd?.end_precision ?? null,
+    endPrecision: openEnded ? null : latestEnd?.end_precision ?? null,
     openEnded,
     undecidable,
     disputed: facts.length > 1,
@@ -153,6 +157,10 @@ export function roleTimeline(facts: OrgFactRow[], rolePredicates: ReadonlySet<st
   const slots = groupFacts(roleFacts).map((group) => toSlot(group.key, group.facts));
   const roles = slots.filter((slot) => slot.start !== null).sort(byStart);
   const undated = slots.filter((slot) => slot.start === null).sort((a, b) => (a.key < b.key ? -1 : 1));
+  // Everything else stays visible on the person screen (FR-009): a role
+  // predicate pointing the other way must not vanish between the two lists.
+  const used = new Set(roleFacts.map((fact) => fact.id));
+  const others = facts.filter((fact) => !used.has(fact.id));
 
   const gaps: RoleGap[] = [];
   // An undated role could sit anywhere, so its existence makes any hole
@@ -160,19 +168,21 @@ export function roleTimeline(facts: OrgFactRow[], rolePredicates: ReadonlySet<st
   if (undated.length === 0) {
     let covered: string | null = null; // last day covered by any role so far
     let openOrUnknown = false;
+    let anchor: RoleSlot | null = null; // the slot whose end set the current coverage
     for (const slot of roles) {
-      if (!openOrUnknown && covered !== null && covered < slot.start!.from) {
-        gaps.push({ from: shiftDay(covered, 1), to: slot.start!.from });
+      if (!openOrUnknown && covered !== null && covered < slot.start!.from && anchor !== null) {
+        gaps.push({ afterKey: anchor.key, from: shiftDay(covered, 1), to: slot.start!.from });
       }
       if (slot.openEnded || slot.undecidable || slot.end === null) {
         // covers every later day, or its end cannot be read: no honest band after it
         openOrUnknown = true;
       } else if (covered === null || slot.end.to > covered) {
         covered = slot.end.to;
+        anchor = slot;
       }
     }
   }
-  return { roles, undated, gaps };
+  return { roles, undated, gaps, others };
 }
 
 /**

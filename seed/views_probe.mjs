@@ -187,7 +187,7 @@ if (!raibert) {
   process.exit(1);
 }
 const roleFacts = (raibert.facts ?? []).filter(
-  (f) => f.predicate === "worked_at" && f.start_date !== null && f.subject_kind === "person",
+  (f) => f.predicate === "worked_at" && f.start_date !== null && f.subject_kind === "person" && f.object_kind === "org",
 );
 if (roleFacts.length < 2) {
   console.error(`FAIL: expected >=2 dated worked_at facts for Marc Raibert, found ${roleFacts.length}`);

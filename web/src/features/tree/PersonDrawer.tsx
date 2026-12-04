@@ -130,7 +130,7 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing, o
         if (!alive) return;
         setDetail(row);
         setRolePredicates(predicates);
-        onLoaded();
+        if (row) onLoaded();
       })
       .catch((e: unknown) => {
         if (alive) setError(e instanceof ApiError ? e.message : String(e));
@@ -156,16 +156,13 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing, o
   );
   const latest = useMemo(() => (timeline ? latestRole(timeline.roles) : null), [timeline]);
   const freshness = useMemo(() => roleFreshness(latest, new Date()), [latest]);
-  const gapByFrom = useMemo(() => {
-    // Keyed by the last covered day so a slot finds the band that follows it.
+  const gapByAfter = useMemo(() => {
     const map = new Map<string, RoleGap>();
-    for (const gap of timeline?.gaps ?? []) map.set(shiftDay(gap.from, -1), gap);
+    for (const gap of timeline?.gaps ?? []) map.set(gap.afterKey, gap);
     return map;
   }, [timeline]);
-  const otherFacts = useMemo(
-    () => (detail && rolePredicates ? detail.facts.filter((f) => !rolePredicates.has(f.predicate)) : []),
-    [detail, rolePredicates],
-  );
+  // Derived inside roleTimeline so a fact never falls between the two lists.
+  const otherFacts = timeline?.others ?? [];
 
   const copy = async () => {
     setCopyState('idle');
@@ -213,7 +210,9 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing, o
 
           <p className="muted freshness">
             {freshness.asOf
-              ? `最近确认 ${freshness.asOf}${freshness.stale ? `（过期：超过一年未复核）` : ''}`
+              ? `最新角色（${latest?.orgName ?? '组织不可见'}）最近确认 ${freshness.asOf}${
+                  freshness.stale ? '（过期：超过一年未复核）' : ''
+                }`
               : '最近确认：无来源访问日期'}
           </p>
 
@@ -223,7 +222,7 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing, o
           ) : (
             <ul className="roles">
               {timeline.roles.map((slot) => {
-                const gap = slot.end ? gapByFrom.get(slot.end.to) : undefined;
+                const gap = gapByAfter.get(slot.key);
                 return (
                   <Fragment key={slot.key}>
                     <RoleItem slot={slot} stale={freshness.stale && slot.key === latest?.key} onFocus={onFocus} />

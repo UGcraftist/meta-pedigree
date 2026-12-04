@@ -71,7 +71,7 @@ let rolePredicateCache: Set<string> | null = null;
  * `authenticated` and already joins inside the views.
  */
 export async function fetchRolePredicates(): Promise<Set<string>> {
-  if (rolePredicateCache) return rolePredicateCache;
+  if (rolePredicateCache !== null) return rolePredicateCache;
   const { data, error } = await supabase
     .from('relation_types')
     .select('code,subject_kinds,object_kinds,attrs_schema');
@@ -86,6 +86,9 @@ export async function fetchRolePredicates(): Promise<Set<string>> {
       )
       .map((rt) => rt.code),
   );
-  rolePredicateCache = set;
+  // An empty set is what a non-editor session gets from the RLS-gated table;
+  // caching it would hide every role for the rest of the tab even after the
+  // session gains the right. Only a resolved, non-empty answer is cached.
+  if (set.size > 0) rolePredicateCache = set;
   return set;
 }

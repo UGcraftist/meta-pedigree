@@ -45,7 +45,7 @@ describe('roleTimeline', () => {
   it('draws a half-open gap from the first uncovered day to the next start', () => {
     const early = { ...MIT, end_date: '1990-01-01', end_precision: 'year' as const };
     const t = roleTimeline([BD, early], ROLE);
-    expect(t.gaps).toEqual([{ from: '1991-01-01', to: '1992-01-01' }]);
+    expect(t.gaps).toEqual([{ afterKey: 'k-mit', from: '1991-01-01', to: '1992-01-01' }]);
   });
 
   it('uses the running covered end, so a long earlier role hides a later hole', () => {
@@ -68,6 +68,24 @@ describe('roleTimeline', () => {
     expect(t.gaps).toEqual([]);
   });
 
+  it('anchors a band to one slot even when two roles share the covered end', () => {
+    // a and b both end 1990; the band must render once, after a, not twice.
+    const a = fact({ id: 'f-a', conflict_key: 'k-a', start_date: '1980-01-01', start_precision: 'year', end_date: '1990-01-01', end_precision: 'year' });
+    const b = fact({ id: 'f-b', conflict_key: 'k-b', start_date: '1985-01-01', start_precision: 'year', end_date: '1990-01-01', end_precision: 'year' });
+    const c = fact({ id: 'f-c', conflict_key: 'k-c', start_date: '2000-01-01', start_precision: 'year', end_date: '2001-01-01', end_precision: 'year' });
+    const t = roleTimeline([a, b, c], ROLE);
+    expect(t.gaps).toEqual([{ afterKey: 'k-a', from: '1991-01-01', to: '2000-01-01' }]);
+  });
+
+  it('anchors a band after the role that set the coverage, not the next sorted one', () => {
+    // a covers b (1985–1986); the hole 2011–2014 follows a, before c.
+    const a = fact({ id: 'f-a', conflict_key: 'k-a', start_date: '1980-01-01', start_precision: 'year', end_date: '2010-01-01', end_precision: 'year' });
+    const b = fact({ id: 'f-b', conflict_key: 'k-b', start_date: '1985-01-01', start_precision: 'year', end_date: '1986-01-01', end_precision: 'year' });
+    const c = fact({ id: 'f-c', conflict_key: 'k-c', start_date: '2015-01-01', start_precision: 'year', end_date: '2016-01-01', end_precision: 'year' });
+    const t = roleTimeline([b, a, c], ROLE);
+    expect(t.gaps).toEqual([{ afterKey: 'k-a', from: '2011-01-01', to: '2015-01-01' }]);
+  });
+
   it('only treats person → org facts as roles, never the reverse orientation', () => {
     const reversed = fact({
       id: 'f-rev',
@@ -82,6 +100,8 @@ describe('roleTimeline', () => {
     const t = roleTimeline([MIT, reversed], ROLE);
     expect(t.roles.map((r) => r.key)).toEqual(['k-mit']);
     expect(t.undated).toEqual([]);
+    // it must not fall between the role list and the "other facts" list
+    expect(t.others.map((f) => f.id)).toEqual(['f-rev']);
   });
 
   it('does not draw a gap when the stints overlap', () => {
@@ -121,6 +141,22 @@ describe('roleTimeline', () => {
     expect(t.roles).toHaveLength(1);
     expect(t.roles[0].disputed).toBe(true);
     expect(t.roles[0].end?.to).toBe('1994-12-31');
+  });
+
+  it('puts a non-role fact in others instead of dropping it', () => {
+    const founded = fact({ predicate: 'founded', object_kind: null, object_id: null, object_name: null });
+    const t = roleTimeline([founded, MIT], ROLE);
+    expect(t.roles).toHaveLength(1);
+    expect(t.others.map((f) => f.id)).toEqual(['f1']);
+  });
+
+  it('prints no precision letter on 至今 for a disputed open-ended group', () => {
+    const closed = { ...BD, id: 'f-bd-open', status: 'disputed' as const };
+    const open = { ...BD, id: 'f-bd-open2', end_date: null, end_precision: null, status: 'disputed' as const };
+    const t = roleTimeline([open, closed], ROLE);
+    expect(t.roles[0].openEnded).toBe(true);
+    expect(t.roles[0].endText).toBe('至今');
+    expect(t.roles[0].endPrecision).toBeNull();
   });
 
   it('ignores facts outside the registry role predicates', () => {
