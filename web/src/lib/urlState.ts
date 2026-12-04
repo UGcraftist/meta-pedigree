@@ -3,7 +3,7 @@
  * active filters and the compare set — on one route, in the query string.
  * The hash is never touched. Parsing never throws and never guesses:
  *   - a value that cannot be parsed is dropped, naming its key and raw text;
- *   - a value for a view/window/filter that M1 does not render yet is preserved
+ *   - a value for a filter/view that this build cannot apply is preserved
  *     byte-for-byte and reported as "not applied yet", never rewritten;
  *   - a repeated key is dropped as a whole (never first-wins).
  * Writing uses `replaceState` (no history entry in M1; the back-button view
@@ -17,7 +17,7 @@ export const VIEWS: readonly View[] = ['tree', 'timeline', 'network'];
 export interface UrlState {
   view: View;
   focus: string | null;
-  /** Raw `t` value, preserved byte-for-byte until T-011 applies it. */
+  /** Raw `t` value; applied on the timeline view (T-011/CR-013). */
   time: string | null;
   /** Raw `f` value, preserved byte-for-byte until T-013 applies it. */
   filters: string | null;
@@ -152,7 +152,7 @@ export function parseUrlState(search: string): ParsedUrlState {
       drops.push({ key: 't', raw: timeRaw, reason: 'unparseable' });
       notices.push({ key: 't', text: `参数 t=${timeRaw} 不是年份或年份区间，已忽略。` });
     } else {
-      // T-011 (CR-013) applies the window; no "not applied yet" notice.
+      // Kept as raw text; whether it is applied depends on the view (see below).
       state.time = timeRaw;
     }
   }
@@ -170,6 +170,15 @@ export function parseUrlState(search: string): ParsedUrlState {
 
   const compareRaw = readOne('compare');
   if (compareRaw !== null) state.compare = sanitizeCompare(compareRaw, state.focus, notices);
+
+  // T-011 (CR-013) applies `t` on the timeline; every other view preserves it
+  // but cannot apply it, which is exactly T-009's "preserved, not applied" case.
+  if (state.time !== null && state.view !== 'timeline') {
+    notices.push({
+      key: 't',
+      text: `时间窗 t=${state.time} 只在时间轴视图生效；当前视图未按它过滤（参数已保留）。`,
+    });
+  }
 
   return { state, drops, notices };
 }

@@ -6,10 +6,14 @@
  *   - episode = connected component of the undirected org graph;
  *   - a component of one org is "无谱系" (rendered, still focusable, FR-025);
  *   - a year-precision date is a band, never a point (FR-003);
+ *   - **anchor years** = the org's first and last dated event (founding year or
+ *     a relation date) inside the time window; they drive the band, the episode
+ *     header and the axis, so a relation year outside the founding span extends
+ *     the axis instead of falling beyond it (CR-013 §2);
  *   - a time window (`t=YYYY` / `t=YYYY-YYYY`) keeps an org when its founding
  *     year or one of its relation dates falls inside it;
- *   - an org without a readable founding date is listed as "时间未知" instead of
- *     being placed at an invented position.
+ *   - an org with neither a founding date nor a dated relation is listed as
+ *     "时间未知" instead of being placed at an invented position.
  */
 import type { TreeData } from '../../lib/api';
 import { precisionSpan } from '../tree/format';
@@ -22,13 +26,11 @@ export interface TimeWindow {
 export interface TimelineOrg {
   id: string;
   name: string;
-  kind: string;
-  country: string | null;
   precision: string;
-  /** first and last year of the founding span, inclusive; null when undated */
+  /** anchor years: first/last dated event inside the window, inclusive */
   startYear: number | null;
   endYear: number | null;
-  /** true when the span covers more than the founding year (a range) */
+  /** more than one year between the anchor years (a band, not a point) */
   ranged: boolean;
 }
 
@@ -45,21 +47,28 @@ export interface TimelineEpisode {
   key: string;
   orgs: TimelineOrg[];
   events: TimelineEvent[];
-  /** earliest start / latest end across the episode's dated orgs */
+  /** earliest anchor start / latest anchor end across the episode */
   startYear: number | null;
   endYear: number | null;
 }
 
 export interface TimelineModel {
   episodes: TimelineEpisode[];
-  /** dated orgs with no relation edge in the data */
+  /** dated orgs with no relation edge among the displayed orgs */
   isolated: TimelineOrg[];
-  /** orgs whose founding date is absent or unreadable */
+  /** orgs with neither a founding date nor a dated relation ever recorded */
   undated: TimelineOrg[];
   yearMin: number;
   yearMax: number;
-  /** a window was set and nothing falls inside it */
+  /** a window was set and no dated org falls inside it */
   emptyWindow: boolean;
+}
+
+const PRECISION_TAG: Record<string, string> = { day: 'D', month: 'M', year: 'Y', unknown: '?' };
+
+/** The precision letter shown next to a date (`1986(Y)`); also used by the screen. */
+export function yearTag(precision: string): string {
+  return PRECISION_TAG[precision] ?? precision;
 }
 
 /** `t=YYYY` or `t=YYYY-YYYY`; the URL parser already rejected anything else. */
@@ -100,17 +109,49 @@ function inWindow(from: number, to: number, window: TimeWindow | null): boolean 
   return window === null || (to >= window.from && from <= window.to);
 }
 
-function toOrg(org: TreeData['nodes'][number]): TimelineOrg {
-  const years = foundingYears(org);
+/** The band geometry the screen renders, exposed so vitest can pin it (AC). */
+export function orgBandYears(org: TimelineOrg): { from: number; to: number } | null {
+  if (org.startYear === null || org.endYear === null) return null;
+  return { from: org.startYear, to: org.endYear };
+}
+
+/** The visible label of an org band, e.g. `MIT (Y)` (AC: precision on screen). */
+export function orgBandLabel(org: TimelineOrg): string {
+  return `${org.name} (${yearTag(org.precision)})`;
+}
+
+/**
+ * Anchor years of one org: min/max over its founding span and its relation
+ * dates, each kept only when it overlaps the window. `null` means the org has
+ * no dated event inside the window.
+ */
+function anchorYears(
+  founding: { start: number; end: number } | null,
+  edges: TreeData['edges'],
+  window: TimeWindow | null,
+): { start: number; end: number } | null {
+  const years: number[] = [];
+  if (founding && inWindow(founding.start, founding.end, window)) years.push(founding.start, founding.end);
+  for (const edge of edges) {
+    const span = edgeYears(edge);
+    if (span && inWindow(span.from, span.to, window)) years.push(span.from, span.to);
+  }
+  if (years.length === 0) return null;
+  return { start: Math.min(...years), end: Math.max(...years) };
+}
+
+function toOrg(
+  org: TreeData['nodes'][number],
+  founding: { start: number; end: number } | null,
+  anchor: { start: number; end: number } | null,
+): TimelineOrg {
   return {
     id: org.id,
     name: org.name,
-    kind: org.kind,
-    country: org.country_code,
     precision: org.founded_precision,
-    startYear: years?.start ?? null,
-    endYear: years?.end ?? null,
-    ranged: years !== null && years.end > years.start,
+    startYear: anchor?.start ?? null,
+    endYear: anchor?.end ?? null,
+    ranged: anchor !== null && anchor.end > anchor.start,
   };
 }
 
@@ -129,18 +170,17 @@ export function buildTimeline(data: TreeData, window: TimeWindow | null): Timeli
   const dated: TimelineOrg[] = [];
   const undated: TimelineOrg[] = [];
   for (const node of data.nodes) {
-    const org = toOrg(node);
-    if (org.startYear === null) {
-      undated.push(org);
+    const founding = foundingYears(node);
+    const edges = edgesByOrg.get(node.id) ?? [];
+    const anyDatedRelation = edges.some((edge) => edgeYears(edge) !== null);
+    if (founding === null && !anyDatedRelation) {
+      // No dated event ever recorded: list it, never invent a position.
+      undated.push(toOrg(node, null, null));
       continue;
     }
-    const edges = edgesByOrg.get(node.id) ?? [];
-    const foundingInWindow = inWindow(org.startYear, org.endYear ?? org.startYear, window);
-    const relationInWindow = edges.some((edge) => {
-      const years = edgeYears(edge);
-      return years !== null && inWindow(years.from, years.to, window);
-    });
-    if (window === null || foundingInWindow || relationInWindow) dated.push(org);
+    const anchor = anchorYears(founding, edges, window);
+    if (anchor === null) continue; // all of its events fall outside the window
+    dated.push(toOrg(node, founding, anchor));
   }
   dated.sort((a, b) => (a.startYear ?? 0) - (b.startYear ?? 0) || a.name.localeCompare(b.name));
   undated.sort((a, b) => a.name.localeCompare(b.name));

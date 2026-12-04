@@ -80,9 +80,10 @@ describe('parseUrlState', () => {
       filters: 'region:eu,kind:startup',
       compare: [OTHER],
     });
-    // `t` is applied by T-011 (CR-013), so only the unbuilt `f` control prompts.
-    expect(parsed.notices).toHaveLength(1);
-    expect(parsed.notices[0].text).toContain('T-013');
+    // `t` is applied only on the timeline (CR-013); the tree preserves it and says so.
+    expect(parsed.notices).toHaveLength(2);
+    expect(parsed.notices.map((n) => n.text).join(' ')).toContain('只在时间轴视图生效');
+    expect(parsed.notices.map((n) => n.text).join(' ')).toContain('T-013');
     expect(parsed.drops).toEqual([]);
   });
 
@@ -198,14 +199,19 @@ describe('createUrlStateController', () => {
     controller.dispose();
   });
 
-  it('keeps the not-yet-applied filter notice when an unrelated value changes', () => {
+  it('keeps the not-yet-applied notices when an unrelated value changes', () => {
     const { port } = fakePort('?t=2015-2024&f=region:eu');
     const controller = createUrlStateController(port);
-    // `t` is applied by T-011 (CR-013); only `f` still reports "not applied yet".
-    expect(controller.get().notices).toHaveLength(1);
+    // The tree view preserves `t` but cannot apply it, so both notices stay.
+    expect(controller.get().notices).toHaveLength(2);
 
     controller.set(state({ time: '2015-2024', filters: 'region:eu', focus: ID }));
-    expect(controller.get().notices.map((n) => n.key)).toEqual(['f']);
+    expect(
+      controller
+        .get()
+        .notices.map((n) => n.key)
+        .sort(),
+    ).toEqual(['f', 't']);
     controller.dispose();
   });
 

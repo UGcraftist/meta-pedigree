@@ -95,7 +95,7 @@ export function TreeScreen({ data }: { data: TreeData }) {
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [table]);
+  }, [table, view]);
 
   const { laid, links, contentWidth, contentHeight } = useMemo(() => {
     // Each connected component (a root and its descendants) is laid out as its
@@ -198,6 +198,7 @@ export function TreeScreen({ data }: { data: TreeData }) {
   }, []);
 
   useEffect(() => {
+    if (view !== 'tree' || table) return; // canvas unmounted: nothing to arm
     const svg = svgRef.current;
     if (!svg) return;
     const z = d3
@@ -215,7 +216,7 @@ export function TreeScreen({ data }: { data: TreeData }) {
       d3.select(svg).on('.zoom', null);
       zoomRef.current = null;
     };
-  }, [table]);
+  }, [table, view]);
 
   useEffect(() => {
     if (zoomReset > 0) zoomTo(1);
@@ -250,8 +251,8 @@ export function TreeScreen({ data }: { data: TreeData }) {
           <div className="switcher" role="tablist" aria-label="视图切换">
             <button
               role="tab"
-              aria-selected={view === 'tree'}
-              className={view === 'tree' ? 'on' : ''}
+              aria-selected={view !== 'timeline'}
+              className={view !== 'timeline' ? 'on' : ''}
               onClick={() => setView('tree')}
             >
               谱系树

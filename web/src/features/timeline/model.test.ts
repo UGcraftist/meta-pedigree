@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TreeEdgeRow, TreeNodeRow } from '../../lib/types';
-import { buildTimeline, parseTimeWindow } from './model';
+import { buildTimeline, orgBandLabel, orgBandYears, parseTimeWindow, yearTag } from './model';
 
 function node(over: Partial<TreeNodeRow> & { id: string; name: string }): TreeNodeRow {
   return {
@@ -54,7 +54,9 @@ describe('buildTimeline', () => {
     expect(t.undated.map((o) => o.name)).toEqual(['Foxtrot']);
   });
 
-  it('renders a year-precision founding date as a full-year band and a range wider', () => {
+  it('anchors an org band to founding and relation years, not founding alone (CR-013 §2)', () => {
+    // Range keeps a 1992 relation that ends 2004; the founding year alone would
+    // make the band a point, so the relation range must widen it.
     const ranged = node({ id: 'r', name: 'Range', founded_date: '1992-01-01', founded_precision: 'year' });
     const t = buildTimeline(
       {
@@ -72,10 +74,48 @@ describe('buildTimeline', () => {
       null,
     );
     const [alpha, range] = t.episodes[0].orgs;
-    expect(alpha).toMatchObject({ startYear: 1986, endYear: 1986, ranged: false });
-    expect(range).toMatchObject({ startYear: 1992, endYear: 1992, ranged: false });
-    // the multi-year range is an event span, not a founding span
+    // Alpha is an end of the 1992–2004 relation too, so its anchor extends to 2004.
+    expect(alpha).toMatchObject({ startYear: 1986, endYear: 2004, ranged: true });
+    // founding 1992 + relation 1992–2004 → anchor band 1992–2004
+    expect(range).toMatchObject({ startYear: 1992, endYear: 2004, ranged: true });
+    expect(orgBandYears(range)).toEqual({ from: 1992, to: 2004 });
     expect(t.episodes[0].events[0]).toMatchObject({ from: 1992, to: 2004 });
+    expect(t.yearMax).toBeGreaterThanOrEqual(2004);
+  });
+
+  it('lets a relation year beyond the founding span extend the episode and the axis', () => {
+    // Without this, a 2021 relation would fall beyond a 1990-founded axis.
+    const late = node({ id: 'l', name: 'Late', founded_date: '1975-01-01', founded_precision: 'year' });
+    const t = buildTimeline(
+      {
+        nodes: [A, late],
+        edges: [edge({ parent_org_id: 'l', child_org_id: 'a', relation_date: '2021-06-21', end_precision: 'day' })],
+      },
+      null,
+    );
+    const [lateOrg] = t.episodes[0].orgs.filter((o) => o.id === 'l');
+    expect(lateOrg).toMatchObject({ startYear: 1975, endYear: 2021 });
+    expect(t.yearMax).toBeGreaterThanOrEqual(2021);
+    expect(t.episodes[0].endYear).toBe(2021);
+  });
+
+  it('uses window-filtered anchors: a founding outside the window does not show', () => {
+    // KUKA-style: founded 1898 but the only in-window event is a 2016 relation.
+    const kuka = node({ id: 'k', name: 'KUKA', founded_date: '1898-01-01', founded_precision: 'year' });
+    const midea = node({ id: 'm', name: 'Midea', founded_date: '1968-01-01', founded_precision: 'year' });
+    const t = buildTimeline(
+      {
+        nodes: [kuka, midea],
+        edges: [edge({ parent_org_id: 'm', child_org_id: 'k', relation_date: '2016-06-28', end_precision: 'day' })],
+      },
+      { from: 2016, to: 2024 },
+    );
+    expect(t.episodes[0].orgs.map((o) => [o.name, o.startYear, o.endYear])).toEqual([
+      ['KUKA', 2016, 2016],
+      ['Midea', 2016, 2016],
+    ]);
+    expect(t.episodes[0].startYear).toBe(2016);
+    expect(t.episodes[0].endYear).toBe(2016);
   });
 
   it('filters by the time window: founding year or a relation date inside it', () => {
@@ -91,15 +131,33 @@ describe('buildTimeline', () => {
 
   it('reports an empty window instead of inventing rows', () => {
     const t = buildTimeline(
-      { nodes: [A, B], edges: [edge({ parent_org_id: 'a', child_org_id: 'b' })] },
+      { nodes: [A, B, UNDATED], edges: [edge({ parent_org_id: 'a', child_org_id: 'b' })] },
       { from: 1900, to: 1901 },
     );
     expect(t.episodes).toEqual([]);
     expect(t.isolated).toEqual([]);
     expect(t.emptyWindow).toBe(true);
+    // Undated orgs are still listed (the screen note says so; it must not hide them).
+    expect(t.undated.map((o) => o.name)).toEqual(['Foxtrot']);
   });
 
-  it('sorts episodes by their earliest start year', () => {
+  it('dates an org by its relation years when it has no founding date', () => {
+    const relationOnly = node({ id: 'ro', name: 'RelationOnly' });
+    const t = buildTimeline(
+      {
+        nodes: [relationOnly, A],
+        edges: [edge({ parent_org_id: 'ro', child_org_id: 'a', relation_date: '2016-01-01' })],
+      },
+      null,
+    );
+    expect(t.undated).toEqual([]);
+    expect(t.episodes[0].orgs.map((o) => [o.name, o.startYear])).toEqual([
+      ['Alpha', 1986],
+      ['RelationOnly', 2016],
+    ]);
+  });
+
+  it('sorts episodes by their earliest anchor year', () => {
     const t = buildTimeline(
       {
         nodes: [D, A, C, B],
@@ -110,11 +168,20 @@ describe('buildTimeline', () => {
     expect(t.episodes.map((e) => e.startYear)).toEqual([1986, 2001]);
   });
 
-  it('keeps undated orgs out of the timeline and never invents a position', () => {
+  it('keeps orgs with no dated event at all in the undated strip, never positioned', () => {
     const t = buildTimeline({ nodes: [A, UNDATED], edges: [edge({ parent_org_id: 'a', child_org_id: 'f' })] }, null);
     expect(t.episodes).toEqual([]);
     expect(t.isolated.map((o) => o.id)).toEqual(['a']);
     expect(t.undated.map((o) => o.id)).toEqual(['f']);
+  });
+});
+
+describe('band labels (AC: year band + precision letter on screen)', () => {
+  it('renders the org name with its precision letter', () => {
+    const t = buildTimeline({ nodes: [A], edges: [] }, null);
+    expect(orgBandLabel(t.isolated[0])).toBe('Alpha (Y)');
+    expect(yearTag('month')).toBe('M');
+    expect(yearTag('day')).toBe('D');
   });
 });
 

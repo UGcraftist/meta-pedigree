@@ -290,3 +290,15 @@ unreachable from the tree; (d) S-03's declared `conflicts` state is structurally
    each other on screen.
 5. **Door**: two-way (no schema, no data, no migration); the 100-org check is a real-browser check on a
    synthetic fixture, with the real-data run deferred to T-017.
+
+**Implementation (2026-12-04).** Timeline derived from `tree_nodes` + `tree_edges` (`features/timeline/model.ts`,
+`TimelineScreen.tsx`), 83 vitest green. The independent review found two blocking defects, both fixed in the
+same PR: anchor years were founding-only (a 2021 relation fell beyond a 1990-founded axis; now min/max over
+the founding span and relation dates, window-filtered), and the tree's d3 zoom never re-armed after returning
+from the timeline (`view` added to the zoom/resize effect deps). Also fixed: `t` reports "只在时间轴视图生效"
+on other views (T-009's preserved-but-not-applied rule), the focused-org conflict fetch resets on focus change
+and shows error + 重试, `view=network` selects the 谱系树 tab it actually renders, `无谱系` is worded as
+"当前没有可显示的关系边", the synthetic fixture carries a dated range so the S-03 `ranges` state has a live
+case, event bands carry aria-labels, and DR-0005 keeps its accepted text with a pointer note instead of a
+rewrite. Deferred: the timeline and the drawer both fetch `org_detail` for the focused org; the Prettier-only
+churn in `TreeScreen.tsx` waits for the repo-wide format pass.

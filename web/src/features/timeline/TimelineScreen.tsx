@@ -2,7 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { fetchOrgDetail } from '../../lib/api';
 import type { OrgDetailRow, OrgFactRow } from '../../lib/types';
 import { PREDICATE_LABEL } from '../tree/layout';
-import { buildTimeline, parseTimeWindow, type TimelineEvent, type TimelineOrg } from './model';
+import {
+  buildTimeline,
+  orgBandLabel,
+  orgBandYears,
+  parseTimeWindow,
+  yearTag,
+  type TimelineEvent,
+  type TimelineOrg,
+} from './model';
 
 /**
  * S-03 timeline (T-011, CR-013). Derived from the tree payload, no view and no
@@ -18,7 +26,6 @@ interface TimelineScreenProps {
 }
 
 const PX_PER_YEAR = 46;
-const AUTHOR_TAG: Record<string, string> = { day: 'D', month: 'M', year: 'Y', unknown: '?' };
 
 interface ConflictGroup {
   key: string;
@@ -38,20 +45,11 @@ function disputedGroups(facts: OrgFactRow[]): ConflictGroup[] {
     .map(([key, rows]) => ({ key, predicate: rows[0].predicate, rows }));
 }
 
-function yearTag(precision: string): string {
-  return `(${AUTHOR_TAG[precision] ?? precision})`;
-}
-
 function EventBand({ event, yearMin }: { event: TimelineEvent; yearMin: number }) {
   const left = (event.from - yearMin) * PX_PER_YEAR;
   const width = Math.max(8, (event.to - event.from + 1) * PX_PER_YEAR - 6);
-  return (
-    <span
-      className="tl-event"
-      style={{ left, width }}
-      title={`${event.childName} · ${PREDICATE_LABEL[event.predicate] ?? event.predicate} · ${event.parentName}（${event.from}${event.to > event.from ? `–${event.to}` : ''}）`}
-    />
-  );
+  const label = `${event.childName} · ${PREDICATE_LABEL[event.predicate] ?? event.predicate} · ${event.parentName}（${event.from}${event.to > event.from ? `–${event.to}` : ''}）`;
+  return <span className="tl-event" style={{ left, width }} role="img" aria-label={label} title={label} />;
 }
 
 function OrgBand({
@@ -65,24 +63,24 @@ function OrgBand({
   focusId: string | null;
   onFocus: (id: string) => void;
 }) {
-  const left = (org.startYear! - yearMin) * PX_PER_YEAR;
-  const width = Math.max(PX_PER_YEAR - 4, (org.endYear! - org.startYear! + 1) * PX_PER_YEAR - 4);
+  const band = orgBandYears(org);
+  if (band === null) return null;
+  const left = (band.from - yearMin) * PX_PER_YEAR;
+  const width = Math.max(PX_PER_YEAR - 4, (band.to - band.from + 1) * PX_PER_YEAR - 4);
   return (
     <button
       id={`tl-org-${org.id}`}
       className={`tl-band${focusId === org.id ? ' focused' : ''}`}
       style={{ left, width }}
       onClick={() => onFocus(org.id)}
-      title={`${org.name} · ${org.startYear}${yearTag(org.precision)}`}
+      title={`${org.name} · ${band.from}${yearTag(org.precision)}${band.to > band.from ? `–${band.to}` : ''}`}
       aria-pressed={focusId === org.id}
     >
       <span className="tl-band-year">
-        {org.startYear}
-        {org.ranged ? `–${org.endYear}` : ''}
+        {band.from}
+        {band.to > band.from ? `–${band.to}` : ''}
       </span>
-      <span className="tl-band-label">
-        {org.name} {yearTag(org.precision)}
-      </span>
+      <span className="tl-band-label">{orgBandLabel(org)}</span>
     </button>
   );
 }
@@ -91,6 +89,8 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
   const window = useMemo(() => parseTimeWindow(time), [time]);
   const model = useMemo(() => buildTimeline(data, window), [data, window]);
   const [detail, setDetail] = useState<OrgDetailRow | null>(null);
+  const [detailError, setDetailError] = useState(false);
+  const [detailAttempt, setDetailAttempt] = useState(0);
   const [fromInput, setFromInput] = useState(window ? String(window.from) : '');
   const [toInput, setToInput] = useState(window ? String(window.to) : '');
   const [inputError, setInputError] = useState<string | null>(null);
@@ -101,23 +101,27 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
   }, [time, window]);
 
   // The focused org's disputed groups: same `org_detail` facts the drawer uses.
+  // Reset first so the previous org's conflicts never render under a new focus.
   useEffect(() => {
     if (!focusId) {
       setDetail(null);
+      setDetailError(false);
       return;
     }
     let alive = true;
+    setDetail(null);
+    setDetailError(false);
     fetchOrgDetail(focusId)
       .then((row) => {
         if (alive) setDetail(row);
       })
       .catch(() => {
-        if (alive) setDetail(null);
+        if (alive) setDetailError(true);
       });
     return () => {
       alive = false;
     };
-  }, [focusId]);
+  }, [focusId, detailAttempt]);
 
   // FR-025: arriving from the tree lands on the same org in this view.
   useEffect(() => {
@@ -140,9 +144,15 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
     }
     setInputError(null);
     if (from === '' && to === '') onTime(null);
-    else if (from !== '' && to !== '' && from !== to) onTime(`${from}-${to}`);
-    else onTime(from || to);
+    else if (from === '' || to === '') onTime(from || to);
+    else {
+      const a = Number(from);
+      const b = Number(to);
+      onTime(a === b ? `${a}` : `${Math.min(a, b)}-${Math.max(a, b)}`);
+    }
   };
+
+  const showEmptyPanel = model.emptyWindow && model.undated.length === 0;
 
   return (
     <div className="timeline">
@@ -191,12 +201,17 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
         )}
         {window && (
           <p className="muted" role="status">
-            只显示 {window.from}–{window.to} 年内有事件（成立年或关系日期）的组织与关系。
+            只显示 {window.from}–{window.to}{' '}
+            年内有事件（成立年或关系日期）的组织与关系；起止都留空表示不限制，只填一个表示该年。
           </p>
         )}
+        <p className="muted">
+          时间轴对每个组织只显示一个成立年（`tree_nodes` 的单值）；聚焦后在下方面板展开该组织的争议，全量状态留
+          T-017（CR-013）。
+        </p>
       </div>
 
-      {model.emptyWindow ? (
+      {showEmptyPanel ? (
         <div className="panel">
           <p className="muted">该时段没有记录。</p>
           <button className="ghost" onClick={() => onTime(null)}>
@@ -213,6 +228,12 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
                 </span>
               ))}
             </div>
+
+            {model.emptyWindow && model.undated.length > 0 && (
+              <p className="muted" role="status">
+                该时段没有已定位的记录；时间未知的组织仍列在下方。
+              </p>
+            )}
 
             {model.episodes.map((episode) => (
               <section key={episode.key} className="tl-episode">
@@ -233,7 +254,7 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
                   </div>
                 ))}
                 {episode.events.length > 0 && (
-                  <div className="tl-lane tl-events-lane" aria-hidden="true">
+                  <div className="tl-lane tl-events-lane">
                     {episode.events.map((event) => (
                       <EventBand key={event.id} event={event} yearMin={model.yearMin} />
                     ))}
@@ -246,7 +267,7 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
               <section className="tl-episode">
                 <header className="tl-episode-head">
                   <h3>
-                    无谱系 <span className="muted">{model.isolated.length} 个组织（没有关系边）</span>
+                    无谱系 <span className="muted">{model.isolated.length} 个组织（当前没有可显示的关系边）</span>
                   </h3>
                 </header>
                 <div className="tl-chips">
@@ -275,7 +296,9 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
                 <header className="tl-episode-head">
                   <h3>
                     时间未知{' '}
-                    <span className="muted">{model.undated.length} 个组织（成立年缺失或不可读，不参与定位）</span>
+                    <span className="muted">
+                      {model.undated.length} 个组织（没有可读的成立年或关系日期，不参与定位）
+                    </span>
                   </h3>
                 </header>
                 <div className="tl-chips">
@@ -299,10 +322,19 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
         </div>
       )}
 
-      {detail && (
+      {focusId && (
         <aside className="tl-conflicts" aria-label="聚焦组织的争议">
-          <h4>{detail.name} 的争议</h4>
-          {groups.length === 0 ? (
+          {detail ? <h4>{detail.name} 的争议</h4> : <h4>{focusId} 的争议</h4>}
+          {detailError ? (
+            <p className="muted">
+              读取该组织的争议失败。
+              <button className="ghost" onClick={() => setDetailAttempt((n) => n + 1)}>
+                重试
+              </button>
+            </p>
+          ) : detail === null ? (
+            <p className="muted">载入该组织的争议…</p>
+          ) : groups.length === 0 ? (
             <p className="muted">该组织的已发布事实没有争议分组。</p>
           ) : (
             <ul>

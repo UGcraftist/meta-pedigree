@@ -38,20 +38,22 @@ export function syntheticTree(orgCount = 100): TreeData {
     });
   }
   // Ten components of four orgs (indices 0–39); the remaining orgs are isolated.
+  // One edge is a range so the S-03 "ranges" state has a fixture on screen.
   for (let group = 0; group < 10; group += 1) {
     const base = group * 4;
     for (let step = 0; step < 3; step += 1) {
       const child = base + step;
       const parent = base + step + 1;
+      const relationYear = 1965 + ((child * 11) % 50);
       edges.push({
         fact_id: `syn-f-${child}`,
         parent_org_id: `syn-${parent}`,
         child_org_id: `syn-${child}`,
         predicate_code: 'split_from',
-        relation_date: `${1965 + ((child * 11) % 50)}-01-01`,
+        relation_date: `${relationYear}-01-01`,
         start_precision: 'year',
-        end_date: null,
-        end_precision: 'unknown',
+        end_date: group === 0 && step === 0 ? `${relationYear + 9}-01-01` : null,
+        end_precision: group === 0 && step === 0 ? 'year' : 'unknown',
         qualifier: 'exact',
         amount: null,
       });
