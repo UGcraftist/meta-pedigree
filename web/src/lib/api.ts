@@ -45,6 +45,52 @@ export async function fetchOrgDetail(id: string): Promise<OrgDetailRow | null> {
   return (data as OrgDetailRow | null) ?? null;
 }
 
+export interface SearchHitRow {
+  entity_kind: 'org' | 'person';
+  entity_id: string;
+  name: string;
+  matched_alias: string | null;
+  rank: number;
+}
+
+/** S-05 search (T-013b): orgs/persons by name and sourced alias facts. */
+export async function searchEntities(query: string): Promise<SearchHitRow[]> {
+  const q = query.trim();
+  if (q === '') return [];
+  const { data, error } = await supabase.rpc('search_entities', { p_q: q });
+  if (error) throw new ApiError(`搜索失败: ${error.message}`);
+  return (data ?? []) as SearchHitRow[];
+}
+
+export interface OrgFactFacetRow {
+  subject_id: string;
+  certainty: string | null;
+  /** facts.no_source is the column facts_for uses; do not re-derive it. */
+  no_source: boolean;
+}
+
+/** Published org-subject facts for the confidence/source axes (T-013b). */
+export async function fetchOrgFactFacets(): Promise<OrgFactFacetRow[]> {
+  const rows: OrgFactFacetRow[] = [];
+  const page = 500;
+  for (let offset = 0; ; offset += page) {
+    const { data, error } = await supabase
+      .from('facts')
+      .select('subject_id,certainty,no_source')
+      .eq('subject_kind', 'org')
+      .neq('predicate_code', 'also_known_as')
+      .in('status', ['published', 'disputed'])
+      .eq('visibility', 'public')
+      .order('id')
+      .range(offset, offset + page - 1);
+    if (error) throw new ApiError(`读取 facts 失败: ${error.message}`);
+    const batch = (data ?? []) as OrgFactFacetRow[];
+    rows.push(...batch);
+    if (batch.length < page) break;
+  }
+  return rows;
+}
+
 export interface RelationTypeMetaRow {
   code: string;
   label_zh: string | null;
@@ -69,7 +115,7 @@ export async function fetchRelationEdges(): Promise<RelationEdgeRow[]> {
   // PostgREST caps a response (Supabase default 1000 rows); page so the
   // 1,500-relation scale state is not silently truncated (FR-026/T-020).
   const rows: RelationEdgeRow[] = [];
-  const page = 1000;
+  const page = 500;
   for (let offset = 0; ; offset += page) {
     const { data, error } = await supabase
       .from('relation_edges')

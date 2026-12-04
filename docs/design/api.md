@@ -36,7 +36,8 @@ operators and error shapes.
 | `GET relation_edges?select=*&order=fact_id` | S-04 network: every published public org→org relation with raw ends, registry label and `implied_parent` (0010, CR-014) | US-017 |
 | `GET org_detail?id=eq.<id>` | org row + **published and disputed** facts with sources as JSON (detail panel) | US-001, US-002, US-004, US-008 |
 | `GET person_detail?id=eq.<id>` | person row + **published and disputed** facts with sources as JSON (S-07 person screen, T-024); same fact shape as `org_detail` | US-009 |
-| `GET orgs?name=ilike.*q*&kind=eq.company` | name search and facet filter (until T-013b adds `search_entities`) | US-005, US-008, US-014 |
+| `GET orgs?name=ilike.*q*&kind=eq.company` | name search and facet filter (ad-hoc; S-05 uses `search_entities`) | US-005, US-008, US-014 |
+| `POST /rest/v1/rpc/search_entities` `{p_q}` | S-05 search over public orgs/persons by name and sourced alias facts; returns `entity_kind, entity_id, name, matched_alias, rank` (≤20, ILIKE primary + trigram fallback; 0011, CR-015). anon 401, authenticated 200 | US-005, US-013, US-024 |
 | `GET facts?id=eq.<id>` | fact detail: sources are embedded by the RPC/view layer in T-007; R1 detail uses `org_detail` | US-001, US-002, US-006, US-009 |
 | `GET sources?select=*&id=in.(...)` / `fact_sources` | source list per fact, source CRUD backing | US-001 |
 | `GET relation_types` / `GET stance_axes` | controlled vocabulary (registry) | US-024 |

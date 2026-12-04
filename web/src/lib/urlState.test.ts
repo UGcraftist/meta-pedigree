@@ -25,6 +25,7 @@ function fakePort(initialSearch = '') {
   let search = initialSearch;
   const location = { origin: 'https://example.test', pathname: '/app', hash: '#anchor' };
   const writes: string[] = [];
+  const pushes: boolean[] = [];
   let listener: (() => void) | null = null;
 
   const applyWrite = (url: string) => {
@@ -39,8 +40,9 @@ function fakePort(initialSearch = '') {
   const port: HistoryPort = {
     readSearch: () => search,
     readLocation: () => location,
-    write: (url) => {
+    write: (url, push = false) => {
       writes.push(url);
+      pushes.push(push);
       applyWrite(url);
     },
     subscribe: (onChange) => {
@@ -56,6 +58,7 @@ function fakePort(initialSearch = '') {
   return {
     port,
     writes,
+    pushes,
     location,
     counts: () => ({ subscribes, unsubscribes }),
     setSearch: (next: string) => {
@@ -204,6 +207,16 @@ describe('createUrlStateController', () => {
 
     controller.set(state({ time: '2015-2024', filters: 'region:eu', focus: ID }));
     expect(controller.get().notices.map((n) => n.key)).toEqual(['t']);
+    controller.dispose();
+  });
+
+  it('pushes a history entry only when asked (FR-024) and replaces by default', () => {
+    const { port, writes, pushes } = fakePort('');
+    const controller = createUrlStateController(port);
+    controller.set(state({ focus: ID }));
+    controller.set(state({ focus: OTHER }), true);
+    expect(writes).toEqual([`/app?focus=${ID}#anchor`, `/app?focus=${OTHER}#anchor`]);
+    expect(pushes).toEqual([false, true]);
     controller.dispose();
   });
 
