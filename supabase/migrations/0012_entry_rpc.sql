@@ -176,6 +176,9 @@ begin
     for v_src in select * from jsonb_array_elements(p_sources) loop
     v_url := public.normalize_url(nullif(v_src ->> 'url', ''));
     v_sid := null;
+    if v_url is null then
+      continue;
+    end if;
     if v_url is not null then
       select id into v_sid from public.sources where url = v_url order by created_at, id limit 1;
     end if;
@@ -212,6 +215,7 @@ as $$
 declare
   v_id uuid := nullif(payload ->> 'id', '')::uuid;
   v_old public.orgs;
+  v_new public.orgs;
   v_name text := btrim(coalesce(payload ->> 'name', ''));
   v_kind public.org_kind := coalesce(nullif(payload ->> 'kind', '')::public.org_kind, 'company');
   v_country text := nullif(payload ->> 'country_code', '');
@@ -246,24 +250,35 @@ begin
       raise exception 'dangling org %', v_id using errcode = '23503';
     end if;
     update public.orgs set
-      name = v_name, kind = v_kind, country_code = v_country,
-      founded_date = v_founded, founded_precision = v_founded_prec,
-      dissolved_date = v_dissolved, dissolved_precision = v_dissolved_prec,
+      name = v_name,
+      kind = case when payload ? 'kind' then v_kind else kind end,
+      country_code = case when payload ? 'country_code' then v_country else country_code end,
+      founded_date = case when payload ? 'founded_date' then v_founded else founded_date end,
+      founded_precision = case when payload ? 'founded_date' then v_founded_prec else founded_precision end,
+      dissolved_date = case when payload ? 'dissolved_date' then v_dissolved else dissolved_date end,
+      dissolved_precision = case when payload ? 'dissolved_date' then v_dissolved_prec else dissolved_precision end,
       visibility = coalesce(v_visibility, visibility),
       notes = case when v_has_notes then v_notes else notes end,
       updated_at = now()
     where id = v_id;
-    if v_old.name is distinct from v_name then
-      v_summary := v_summary || jsonb_build_object('name', jsonb_build_object('from', v_old.name, 'to', v_name));
+    select * into v_new from public.orgs where id = v_id;
+    if v_old.name is distinct from v_new.name then
+      v_summary := v_summary || jsonb_build_object('name', jsonb_build_object('from', v_old.name, 'to', v_new.name));
     end if;
-    if v_old.kind is distinct from v_kind then
-      v_summary := v_summary || jsonb_build_object('kind', jsonb_build_object('from', v_old.kind, 'to', v_kind));
+    if v_old.kind is distinct from v_new.kind then
+      v_summary := v_summary || jsonb_build_object('kind', jsonb_build_object('from', v_old.kind, 'to', v_new.kind));
     end if;
-    if v_old.country_code is distinct from v_country then
-      v_summary := v_summary || jsonb_build_object('country_code', jsonb_build_object('from', v_old.country_code, 'to', v_country));
+    if v_old.country_code is distinct from v_new.country_code then
+      v_summary := v_summary || jsonb_build_object('country_code', jsonb_build_object('from', v_old.country_code, 'to', v_new.country_code));
     end if;
-    if v_old.founded_date is distinct from v_founded then
-      v_summary := v_summary || jsonb_build_object('founded_date', jsonb_build_object('from', v_old.founded_date, 'to', v_founded));
+    if v_old.founded_date is distinct from v_new.founded_date then
+      v_summary := v_summary || jsonb_build_object('founded_date', jsonb_build_object('from', v_old.founded_date, 'to', v_new.founded_date));
+    end if;
+    if v_old.dissolved_date is distinct from v_new.dissolved_date then
+      v_summary := v_summary || jsonb_build_object('dissolved_date', jsonb_build_object('from', v_old.dissolved_date, 'to', v_new.dissolved_date));
+    end if;
+    if v_old.visibility is distinct from v_new.visibility then
+      v_summary := v_summary || jsonb_build_object('visibility', jsonb_build_object('from', v_old.visibility, 'to', v_new.visibility));
     end if;
     if v_summary <> '{}'::jsonb then
       insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
@@ -281,12 +296,14 @@ begin
   end if;
 
   -- FR-008: one sourced founded fact keeps the time position authoritative.
-  if v_founded is null then
+  -- Only a payload that carries founded_date may create/change/clear it; a
+  -- name-only revise must not supersede the sourced fact.
+  if payload ? 'founded_date' and v_founded is null then
     update public.facts set status = 'superseded', updated_at = now()
     where subject_kind = 'org' and subject_id = v_id and predicate_code = 'founded'
       and status in ('published', 'disputed');
   end if;
-  if v_founded is not null then
+  if payload ? 'founded_date' and v_founded is not null then
     if not v_no_source then
       select id, start_date into v_fact, v_fact_date from public.facts
       where subject_kind = 'org' and subject_id = v_id and predicate_code = 'founded'
@@ -335,6 +352,7 @@ as $$
 declare
   v_id uuid := nullif(payload ->> 'id', '')::uuid;
   v_old public.persons;
+  v_new public.persons;
   v_name text := btrim(coalesce(payload ->> 'name', ''));
   v_country text := nullif(payload ->> 'country_code', '');
   v_birth date := nullif(payload ->> 'birth_date', '')::date;
@@ -364,15 +382,31 @@ begin
       raise exception 'dangling person %', v_id using errcode = '23503';
     end if;
     update public.persons set
-      name = v_name, country_code = v_country,
-      birth_date = v_birth, birth_precision = v_birth_prec,
-      death_date = v_death, death_precision = v_death_prec,
+      name = v_name,
+      country_code = case when payload ? 'country_code' then v_country else country_code end,
+      birth_date = case when payload ? 'birth_date' then v_birth else birth_date end,
+      birth_precision = case when payload ? 'birth_date' then v_birth_prec else birth_precision end,
+      death_date = case when payload ? 'death_date' then v_death else death_date end,
+      death_precision = case when payload ? 'death_date' then v_death_prec else death_precision end,
       visibility = coalesce(v_visibility, visibility),
       notes = case when v_has_notes then v_notes else notes end,
       updated_at = now()
     where id = v_id;
-    if v_old.name is distinct from v_name then
-      v_summary := v_summary || jsonb_build_object('name', jsonb_build_object('from', v_old.name, 'to', v_name));
+    select * into v_new from public.persons where id = v_id;
+    if v_old.name is distinct from v_new.name then
+      v_summary := v_summary || jsonb_build_object('name', jsonb_build_object('from', v_old.name, 'to', v_new.name));
+    end if;
+    if v_old.country_code is distinct from v_new.country_code then
+      v_summary := v_summary || jsonb_build_object('country_code', jsonb_build_object('from', v_old.country_code, 'to', v_new.country_code));
+    end if;
+    if v_old.birth_date is distinct from v_new.birth_date then
+      v_summary := v_summary || jsonb_build_object('birth_date', jsonb_build_object('from', v_old.birth_date, 'to', v_new.birth_date));
+    end if;
+    if v_old.death_date is distinct from v_new.death_date then
+      v_summary := v_summary || jsonb_build_object('death_date', jsonb_build_object('from', v_old.death_date, 'to', v_new.death_date));
+    end if;
+    if v_old.visibility is distinct from v_new.visibility then
+      v_summary := v_summary || jsonb_build_object('visibility', jsonb_build_object('from', v_old.visibility, 'to', v_new.visibility));
     end if;
     if v_summary <> '{}'::jsonb then
       insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)

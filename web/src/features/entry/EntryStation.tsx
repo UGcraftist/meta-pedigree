@@ -131,11 +131,11 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
   );
 
   return (
-    <div className="station-backdrop" role="dialog" aria-modal="true" aria-label="录入台">
+    <div className="station-backdrop" role="dialog" aria-modal="true" aria-label="数据录入与核验台">
       <div className="station">
         <header>
           <h2>数据录入与核验台</h2>
-          <button className="ghost" onClick={onClose} aria-label="关闭录入台">
+          <button className="ghost" onClick={onClose} aria-label="关闭数据录入与核验台">
             ×
           </button>
         </header>
@@ -169,14 +169,6 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
               void submit(() => buildOrgPayload(org), upsertOrg);
             }}
           >
-            {field(
-              '组织 ID（编辑已有组织时填写）',
-              <input
-                value={org.id ?? ''}
-                onChange={(e) => setOrg({ ...org, id: e.target.value || undefined })}
-                placeholder="留空则新建"
-              />,
-            )}
             {field('名称', <input value={org.name} onChange={(e) => setOrg({ ...org, name: e.target.value })} />)}
             {field(
               '类型',

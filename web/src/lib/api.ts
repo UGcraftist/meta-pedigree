@@ -217,7 +217,6 @@ export function upsertSource(payload: Record<string, unknown>): Promise<string> 
   return rpc<string>('upsert_source', { payload });
 }
 
-/** published ↔ disputed (FR-005); editor only. */
 /** Draft fact via the 0006 write path; the station then publishes it. */
 export function upsertFact(payload: Record<string, unknown>): Promise<string> {
   return rpc<string>('upsert_fact', { payload });
@@ -227,6 +226,7 @@ export function submitFact(factId: string): Promise<void> {
   return rpc<void>('submit_fact', { p_fact: factId });
 }
 
+/** published ↔ disputed (FR-005); editor only. */
 export function setFactStatus(factId: string, status: 'published' | 'disputed', reason: string | null): Promise<void> {
   return rpc<void>('set_fact_status', { p_fact: factId, p_status: status, p_reason: reason });
 }
