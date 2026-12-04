@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   buildOrgPayload,
   buildPersonPayload,
@@ -225,6 +225,10 @@ describe('mapEntryError', () => {
     expect(mapEntryError('fact needs a source or no_source=true')).toContain('来源');
     expect(mapEntryError('only published ↔ disputed is allowed (got x)')).toContain('争议');
     expect(mapEntryError('duplicate key value violates unique constraint')).toContain('编码已存在');
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(mapEntryError('Failed to fetch')).toContain('操作未完成');
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
     expect(mapEntryError('predicate worked_at does not accept org subjects')).toContain('主体/客体');
     expect(mapEntryError('predicate founded requires an object')).toContain('客体');
     expect(mapEntryError('cannot extract elements from a scalar')).toContain('数组');

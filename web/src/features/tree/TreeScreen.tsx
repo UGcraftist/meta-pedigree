@@ -459,7 +459,6 @@ export function TreeScreen({
         缺失：时间 {missing.time} · 地区 {missing.region} · 类型 {missing.kind} · 置信{' '}
         {facets === null ? (facetsError ? '读取失败' : '载入中') : missing.confidence} · 来源{' '}
         {facets === null ? (facetsError ? '读取失败' : '载入中') : missing.source}
-        {filtered.nodes.length === 0 ? ' · 没有符合条件的组织' : ''}
       </p>
       {facetsError && (
         <p className="error" role="alert">
@@ -468,6 +467,18 @@ export function TreeScreen({
             重试
           </button>
         </p>
+      )}
+
+      {filtered.nodes.length === 0 && data.nodes.length > 0 && (
+        <div className="empty-state">
+          <p role="status">当前筛选没有匹配的组织{url.state.filters ? `（${url.state.filters}）` : ''}。</p>
+          <div className="drawer-actions">
+            <button className="ghost" onClick={() => setFilters(null)}>
+              清除筛选
+            </button>
+            <span className="muted">也可以调整上方的时间、地区、类型或事实属性。</span>
+          </div>
+        </div>
       )}
 
       <div className={`screen-body${focusId ? ' with-drawer' : ''}`}>
@@ -480,7 +491,7 @@ export function TreeScreen({
             focusId={focusId}
             onFocus={focusNode}
           />
-        ) : view === 'timeline' ? (
+        ) : view === 'timeline' && filtered.nodes.length === 0 ? null : view === 'timeline' ? (
           <TimelineScreen
             data={filtered}
             focusId={focusId}

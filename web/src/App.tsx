@@ -85,7 +85,14 @@ function TreeLoader() {
   if (data.nodes.length === 0) {
     return (
       <main className="panel">
-        <p className="muted">暂无可见的组织（seed 数据尚未导入？）。</p>
+        <h2>还没有可显示的组织</h2>
+        <p className="muted">数据库还没有可公开的组织：可能尚未导入，或全部未公开。请联系管理员导入后重试。</p>
+        <div className="drawer-actions">
+          <button className="ghost" onClick={() => setVersion((value) => value + 1)}>
+            重试
+          </button>
+          <span className="muted">导入完成后点重试即可，不需要刷新页面。</span>
+        </div>
       </main>
     );
   }

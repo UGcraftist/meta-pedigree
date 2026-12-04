@@ -294,7 +294,11 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
               role="tab"
               aria-selected={tab === value}
               className={tab === value ? 'on' : ''}
-              onClick={() => setTab(value)}
+              onClick={() => {
+                setTab(value);
+                setErrors([]);
+                setSaved(null);
+              }}
             >
               {label}
             </button>
@@ -806,11 +810,17 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
         )}
 
         {errors.length > 0 && (
-          <ul className="error" role="alert">
-            {errors.map((error) => (
-              <li key={error}>{error}</li>
-            ))}
-          </ul>
+          <div className="station-error" role="alert">
+            <p>
+              <strong>操作未完成</strong>
+            </p>
+            <ul className="error">
+              {errors.map((error) => (
+                <li key={error}>{error}</li>
+              ))}
+            </ul>
+            <p className="muted">按上面的提示修正后重试；权限或网络问题请稍后再试或联系管理员。</p>
+          </div>
         )}
         {saved && (
           <p className="station-saved" role="status">

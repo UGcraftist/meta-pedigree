@@ -231,3 +231,9 @@ th { background: var(--paper-2); font-weight: 600; }
 .station-candidates { grid-column: 1 / -1; display: grid; gap: 6px; font-size: 12px; }
 .station-candidates ul { margin: 0; padding-left: 18px; }
 .station-audit { grid-column: 1 / -1; list-style: none; padding: 0; font-size: 12px; display: grid; gap: 4px; max-height: 45vh; overflow: auto; }
+
+/* T-016: empty/error states (S-08) */
+.empty-state { border: 1px dashed var(--line); border-radius: 8px; padding: 12px 16px; margin: 8px 0; background: color-mix(in srgb, var(--paper) 92%, var(--ink)); }
+.empty-state p { margin: 0 0 6px; }
+.station-error { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+.station-error ul { margin: 4px 0; padding-left: 18px; }
