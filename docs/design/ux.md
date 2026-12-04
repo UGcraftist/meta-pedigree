@@ -117,7 +117,7 @@ canonical: fixed parameter order (view, focus, t, f, compare), defaults omitted,
 copies exactly it (FR-027). Without URL state, sharing means the reader has to re-navigate by hand
 and sees a different picture — which breaks US-019.
 
-**Decided 2026-11-14 (UGcraftist): carry state in the URL**, minimal set only (view, focus, time, filters, comparison) — every screen stays on one route, no per-screen routing. S-09 "复制链接" copies this exact string; unknown IDs in an old link are dropped with a one-line notice. **Corrected 2026-11-25 (CR-009):** the query string is the address-bar form (the earlier `#/org/ORG-eu-012?...` sketch is retired), values are object UUIDs, and writes use `replaceState` without adding history entries — the back-button view history is M2 (FR-024/T-012). `view` allows only `tree|timeline|network`; the table is the NFR-009 alternative rendering of the same view, not a fourth URL view.
+**Decided 2026-11-14 (UGcraftist): carry state in the URL**, minimal set only (view, focus, time, filters, comparison) — every screen stays on one route, no per-screen routing. S-09 "复制链接" copies this exact string; unknown IDs in an old link are dropped with a one-line notice. **Corrected 2026-11-25 (CR-009):** the query string is the address-bar form (the earlier `#/org/ORG-eu-012?...` sketch is retired), values are object UUIDs, and writes use `replaceState` without adding history entries — the back-button view history is M2 (FR-024/T-013). `view` allows only `tree|timeline|network`; the table is the NFR-009 alternative rendering of the same view, not a fourth URL view.
 
 ## States checklist (Must screens)
 Every Must screen must cover: default · loading · empty · error · partial data · long content ·

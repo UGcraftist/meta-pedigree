@@ -302,3 +302,46 @@ and shows error + 重试, `view=network` selects the 谱系树 tab it actually r
 case, event bands carry aria-labels, and DR-0005 keeps its accepted text with a pointer note instead of a
 rewrite. Deferred: the timeline and the drawer both fetch `org_detail` for the focused org; the Prettier-only
 churn in `TreeScreen.tsx` waits for the repo-wide format pass.
+
+## CR-014 — S-04 network: widen the read model; registry-driven five-relation encodings
+
+**Context.** T-012 (S-04 network) was planned as "five relation encodings + legend" over the existing
+`tree_edges`. The advisor read found `0003_tree_direction.sql:40-46` filters that view to `rt.implied_parent`:
+`renamed_from`, `allied_with` and `related_to` are structurally absent, `acquired` is in but the AC did not
+name it, and the five-code list was copied from prose instead of the registry (FR-009 requires a new type to
+render without a code change). `ux.md:120` also promises the back-button history to FR-024/T-012 while
+`plan.md` assigns FR-024 to T-013. The seed has 7 org→org facts across 4 codes and zero
+`merged_into`/`renamed_from`/`allied_with` instances, so a multi-type screen demo is not possible today.
+
+**Decision (UGcraftist, 2026-12-04).**
+1. **Route A — widen the read model.** New view `relation_edges` (migration `0010_relation_edges`, number from
+   the ledger): every published, public org→org relation with its raw `subject_id`/`object_id`,
+   `predicate_code`, registry `label_zh`/`label_en`, `implied_parent` flag, dates and qualifier. Grants are
+   re-issued in the same file (anon revoked, authenticated SELECT-only, `security_invoker`); `views-probe`
+   asserts shape + anon 401 + authenticated 200. One-way door: the owner approves the PR **and pastes 0010**
+   in the SQL editor before merge.
+2. **Aggregation is per `(pair, predicate)`**, never per pair alone: each aggregated edge keeps its `fact_id`
+   list (provenance chip). This preserves FR-013's per-type encoding.
+3. **Legend is registry-driven** (`code`, `label_zh`, `implied_parent` from the view/registry); an unknown code
+   gets a generic style and its raw code as the label (FR-009/FR-013). `tree/layout.ts`'s hardcoded
+   `parent_of`/`subsidiary_of`/`spin_out_of` map is retired (they are not registry codes).
+4. **Chain is directional** (FR-012): `chain(v) = ancestors(v) ∪ descendants(v) ∪ {v}`, traversing only
+   `implied_parent` edges (orientation as in `0003`: split_from/controlled_by/merged_into are object→subject);
+   non-lineage edges render but never propagate, so an `allied_with` edge cannot drag a stranger into the chain.
+5. **Layout is a pure, seeded function**: d3-force with `.randomSource(randomLcg(seed))`, a synchronous tick
+   budget, then `stop()` — same data + seed → identical positions (unit-tested). The view is frozen by default
+   ("paused layout" is the state, not an affordance); `重排` uses the next ephemeral seed, not the URL (the URL
+   set is fixed at view/focus/t/f/compare).
+6. **Esc restores the previous view** from a snapshot `{ UrlState, transform }` captured when focus is set (tree
+   and network); no-focus Esc is a no-op and must never reset zoom; a deep-link focus clears without inventing a
+   previous view; pan/zoom while focused is reverted (the AC says "exact previous view"). Filters are part of
+   the snapshot, so when T-013 adds `f` no T-012 code changes.
+7. **Person focus** is not an org in the network: the chain/dim path ignores it and `PersonDrawer` keeps it.
+8. **`t` is preserved but not applied** by the network (FR-025 preserves it; an agreed semantics is missing) —
+   the existing "只在时间轴视图生效" notice stays truthful; the AC says so.
+9. **AC honesty**: the multi-type on-screen demo moves to T-017 (CR-012 precedent); unit tests cover all styles
+   and the unknown-code fallback; the 40-relation and 1,500-relation states use the dev synthetic fixture;
+   FR-026's acceptance stays T-020 (build to it, report evidence, do not claim it).
+10. **FR-024 → T-013**: `ux.md:120` corrected (back-button history is T-013); T-012 does not own `pushState`.
+11. **Plan row**: Requirement column gains FR-025 (and FR-009 via the registry legend); estimate 1.0 → 2.0.
+12. **Door**: one-way (new view + migration + owner paste); owner approves the PR before merge.

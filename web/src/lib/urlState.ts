@@ -124,13 +124,8 @@ export function parseUrlState(search: string): ParsedUrlState {
       drops.push({ key: 'view', raw: viewRaw, reason: 'unparseable' });
       notices.push({ key: 'view', text: `参数 view=${viewRaw} 不是 tree/timeline/network，已忽略。` });
     } else {
+      // All three views render now (T-011, T-012); no "not built" notice.
       state.view = view;
-      if (view === 'network') {
-        notices.push({
-          key: 'view',
-          text: 'view=network 属 T-012（FR-025 的视图切换），当前仍显示树视图（参数已保留）。',
-        });
-      }
     }
   }
 

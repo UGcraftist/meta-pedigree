@@ -8,6 +8,9 @@ import { DetailDrawer } from './DetailDrawer';
 import { PersonDrawer } from './PersonDrawer';
 import { useTheme } from '../../lib/theme';
 import { TimelineScreen } from '../timeline/TimelineScreen';
+import { NetworkScreen } from '../network/NetworkScreen';
+import type { RelationEdgeRow } from '../../lib/types';
+import type { RelationTypeMetaRow } from '../../lib/api';
 
 interface LaidNode {
   id: string;
@@ -30,7 +33,15 @@ function treeChildren(n: ForestNode, collapsed: Set<string>): ForestNode[] {
   return collapsed.has(n.id) ? [] : n.children;
 }
 
-export function TreeScreen({ data }: { data: TreeData }) {
+export function TreeScreen({
+  data,
+  relations,
+  relationTypes,
+}: {
+  data: TreeData;
+  relations: RelationEdgeRow[];
+  relationTypes: RelationTypeMetaRow[];
+}) {
   const { signOut } = useAuth();
   const [theme, toggleTheme] = useTheme();
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -39,7 +50,7 @@ export function TreeScreen({ data }: { data: TreeData }) {
   const [url, urlController] = useUrlState();
   const focusId = url.state.focus;
   const view = url.state.view;
-  const setView = (next: 'tree' | 'timeline') => {
+  const setView = (next: 'tree' | 'timeline' | 'network') => {
     urlController.set({ ...urlController.get().state, view: next });
   };
   const setTime = (raw: string | null) => {
@@ -265,7 +276,12 @@ export function TreeScreen({ data }: { data: TreeData }) {
             >
               时间轴
             </button>
-            <button role="tab" aria-selected="false" disabled title="T-012 启用">
+            <button
+              role="tab"
+              aria-selected={view === 'network'}
+              className={view === 'network' ? 'on' : ''}
+              onClick={() => setView('network')}
+            >
               关系网
             </button>
           </div>
@@ -311,7 +327,15 @@ export function TreeScreen({ data }: { data: TreeData }) {
       )}
 
       <div className={`screen-body${focusId ? ' with-drawer' : ''}`}>
-        {view === 'timeline' ? (
+        {view === 'network' ? (
+          <NetworkScreen
+            nodes={data.nodes}
+            relations={relations}
+            relationTypes={relationTypes}
+            focusId={focusId}
+            onFocus={focusNode}
+          />
+        ) : view === 'timeline' ? (
           <TimelineScreen data={data} focusId={focusId} onFocus={focusNode} time={url.state.time} onTime={setTime} />
         ) : table ? (
           <div className="table-wrap">

@@ -35,6 +35,7 @@ const nodes = await get("tree_nodes?select=*&order=depth.asc,name.asc&limit=200"
 const edges = await get("tree_edges?select=*&limit=200");
 const detail = await get("org_detail?select=*&limit=50");
 const people = await get("person_detail?select=*&limit=200");
+const relations = await get("relation_edges?select=*&limit=2000");
 
 // DR-0007:48 — the retired OpenAPI documented these payloads; the contract now
 // lives in api.md, so the live response shape is asserted here and in write-probe.
@@ -71,10 +72,12 @@ const NODE_SHAPE = { id: "string", name: "string", kind: "string", country_code:
 const EDGE_SHAPE = { fact_id: "string", parent_org_id: "string", child_org_id: "string", predicate_code: "string", relation_date: "string|null", start_precision: "string", end_date: "string|null", end_precision: "string", qualifier: "string", amount: "number|null" };
 const DETAIL_SHAPE = { id: "string", name: "string", kind: "string", country_code: "string|null", founded_date: "string|null", founded_precision: "string", notes: "string|null" };
 const FACT_SHAPE = { id: "string", predicate: "string", label_zh: "string|null", label_en: "string|null", status: "string", conflict_key: "string", subject_kind: "string|null", subject_id: "string|null", subject_name: "string|null", object_kind: "string|null", object_id: "string|null", object_name: "string|null", start_date: "string|null", start_precision: "string", end_date: "string|null", end_precision: "string|null", qualifier: "string|null", amount: "number|null", attrs: "object|null", certainty: "string|null", no_source: "boolean" };
+const RELATION_EDGE_SHAPE = { fact_id: "string", subject_kind: "string", subject_id: "string", object_kind: "string", object_id: "string", predicate_code: "string", label_zh: "string|null", label_en: "string|null", implied_parent: "boolean", relation_date: "string|null", start_precision: "string", end_date: "string|null", end_precision: "string|null", qualifier: "string|null", amount: "number|null" };
 const PERSON_DETAIL_SHAPE = { id: "string", name: "string", aliases: "array|null", country_code: "string|null", birth_date: "string|null", birth_precision: "string", death_date: "string|null", death_precision: "string", notes: "string|null" };
 const SOURCE_SHAPE = { title: "string", url: "string|null", kind: "string|null", quote: "string|null", locator: "string|null", author: "string|null", page: "string|null", published_at: "string|null", accessed_at: "string|null" };
 for (const n of nodes) assertShape(`tree_nodes[${n.name}]`, n, NODE_SHAPE);
 for (const e of edges) assertShape(`tree_edges[${e.fact_id}]`, e, EDGE_SHAPE);
+for (const r of relations) assertShape(`relation_edges[${r.fact_id}]`, r, RELATION_EDGE_SHAPE);
 for (const o of detail) {
   assertShape(`org_detail[${o.name}]`, o, DETAIL_SHAPE);
   if (!Array.isArray(o.facts)) fail(`org_detail[${o.name}].facts: not an array`);
@@ -98,6 +101,10 @@ console.log("response shapes: contract keys/types ok");
 console.log(`tree_nodes:    ${nodes.length} rows (roots: ${nodes.filter((n) => n.is_root).length})`);
 for (const n of nodes) console.log(`  ${"  ".repeat(n.depth)}${n.name} [d${n.depth}]`);
 console.log(`tree_edges:    ${edges.length} rows`);
+console.log(`relation_edges: ${relations.length} rows`);
+if (relations.length < edges.length) fail(`relation_edges (${relations.length}) has fewer rows than tree_edges (${edges.length}); 0010 must widen, not narrow`);
+if (!relations.some((r) => !r.implied_parent)) fail("relation_edges has no non-lineage row (allied_with/related_to missing); 0010 regressed to the tree_edges filter");
+if (new Set(relations.map((r) => r.fact_id)).size !== relations.length) fail("relation_edges has duplicate fact_id rows");
 for (const e of edges) console.log(`  ${e.predicate_code} ${e.relation_date ?? "?"} → child ${e.child_org_id}`);
 console.log(`org_detail:    ${detail.length} rows`);
 console.log(`person_detail: ${people.length} rows`);
@@ -226,7 +233,7 @@ if (!anon) {
   }
   console.log("  anon org_detail access: SKIPPED (--allow-anon-skip)");
 } else {
-  for (const view of ["org_detail", "person_detail", "tree_edges", "tree_nodes"]) {
+  for (const view of ["org_detail", "person_detail", "tree_edges", "tree_nodes", "relation_edges"]) {
     let anonStatus = 0;
     try {
       const res = await fetch(`${url}/rest/v1/${view}?limit=1`, {
@@ -277,7 +284,7 @@ if (!editorEmail || !editorPassword) {
     process.exit(1);
   }
   const { access_token: token } = await tokenRes.json();
-  for (const view of ["tree_nodes", "tree_edges", "org_detail", "person_detail"]) {
+  for (const view of ["tree_nodes", "tree_edges", "org_detail", "person_detail", "relation_edges"]) {
     const res = await fetch(`${url}/rest/v1/${view}?limit=1`, {
       headers: { apikey: anon, authorization: `Bearer ${token}` },
     });

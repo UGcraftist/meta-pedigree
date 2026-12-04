@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import { toTreeData, type TreeData } from './treeData';
-import type { AppUserRow, OrgDetailRow, PersonDetailRow, TreeEdgeRow, TreeNodeRow } from './types';
+import type { AppUserRow, OrgDetailRow, PersonDetailRow, RelationEdgeRow, TreeEdgeRow, TreeNodeRow } from './types';
 
 export type { TreeData } from './treeData';
 
@@ -43,6 +43,27 @@ export async function fetchOrgDetail(id: string): Promise<OrgDetailRow | null> {
   const { data, error } = await supabase.from('org_detail').select('*').eq('id', id).maybeSingle();
   if (error) throw new ApiError(`读取 org_detail 失败: ${error.message}`);
   return (data as OrgDetailRow | null) ?? null;
+}
+
+export interface RelationTypeMetaRow {
+  code: string;
+  label_zh: string | null;
+  label_en: string | null;
+  implied_parent: boolean;
+}
+
+/** Registry metadata for the network legend (T-012/CR-014); editor session only. */
+export async function fetchRelationTypes(): Promise<RelationTypeMetaRow[]> {
+  const { data, error } = await supabase.from('relation_types').select('code,label_zh,label_en,implied_parent');
+  if (error) return [];
+  return (data ?? []) as RelationTypeMetaRow[];
+}
+
+/** Every published, public org→org relation for the S-04 network (T-012/CR-014). */
+export async function fetchRelationEdges(): Promise<RelationEdgeRow[]> {
+  const { data, error } = await supabase.from('relation_edges').select('*').order('predicate_code');
+  if (error) throw new ApiError(`读取 relation_edges 失败: ${error.message}`);
+  return (data ?? []) as RelationEdgeRow[];
 }
 
 /**

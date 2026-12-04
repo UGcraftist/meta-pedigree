@@ -26,6 +26,25 @@ export interface TreeEdgeRow {
   amount: number | null;
 }
 
+/** One row of `relation_edges` (0010, T-012/CR-014): raw org→org relation. */
+export interface RelationEdgeRow {
+  fact_id: string;
+  subject_kind: 'org' | 'person';
+  subject_id: string;
+  object_kind: 'org' | 'person';
+  object_id: string;
+  predicate_code: string;
+  label_zh: string | null;
+  label_en: string | null;
+  implied_parent: boolean;
+  relation_date: string | null;
+  start_precision: string;
+  end_date: string | null;
+  end_precision: string | null;
+  qualifier: string | null;
+  amount: number | null;
+}
+
 /** One source attached to a fact (org_detail.facts[].sources[]). */
 export interface OrgSourceRow {
   title: string;
