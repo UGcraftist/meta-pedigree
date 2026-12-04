@@ -470,6 +470,18 @@ export function TreeScreen({
         </p>
       )}
 
+      {filtered.nodes.length === 0 && data.nodes.length > 0 && (
+        <div className="empty-state" role="status">
+          <p>当前筛选没有匹配的组织{url.state.filters ? `（${url.state.filters}）` : ''}。</p>
+          <div className="drawer-actions">
+            <button className="ghost" onClick={() => setFilters(null)}>
+              清除筛选
+            </button>
+            <span className="muted">也可以调整上方的时间、地区、类型或事实属性。</span>
+          </div>
+        </div>
+      )}
+
       <div className={`screen-body${focusId ? ' with-drawer' : ''}`}>
         {view === 'network' ? (
           <NetworkScreen
