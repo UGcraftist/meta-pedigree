@@ -1,11 +1,9 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- Stage and skill step: stage 5, T-022 CI (M1), branch `feat/T-022-ci` off master. Advisor verdict **change** was docs-only: T-022 had no AC, its row cited NFR-07 (not a requirement id; home is NFR-011/NFR-006), and "passes in CI" is only true once the check is required — that is an owner/repo-admin step.
-- Applied: plan T-022 AC (job `check` = setup+check+build; no probes/secrets/deploy; `web/.env.test`; failure-provable; required check named `check`; README), row requirement fixed, workflow `.github/workflows/ci.yml` (node from `.nvmrc`, npm/pip caches with correct lock paths, pinned majors, timeout, PR-only concurrency cancel, `permissions: contents: read`), `make typecheck` `--force` (T-008 follow-up), README CI section, `changes.md` owner step.
-- T-010 (PR #9) is stalled on the 0008 paste (user offline from Supabase); its round-2 review is running. This CI branch is independent (two-way door) and touches no DB.
-- Evidence to collect: clean-checkout `git clone . /tmp/mp-ci && make setup && make check` (no `.env`/`.env.local`), and the failure proof (scratch broken import → `check` red) — the latter only meaningful in CI once pushed.
-- Owner steps: enable required check `check` on `master`; paste 0008 for PR #9.
-- Open questions: none for CI; T-023 (migration CI) stays blocked on DR-0008/T-022.
+- Stage and skill step: stage 5. T-010 is implemented on `feat/T-010-detail` (PR #9) and blocked on the owner pasting `0008_detail_contract` plus `make seed`/`views-probe`; round-1 review is running. The owner cannot reach Supabase today, so I am proposing the next piece of offline-capable work: **T-022 CI pipeline** (plan row: 0.25 d, M1, `NFR-07`, depends only on T-001, explicitly unblocked now that the remote exists).
+- Plan under review: one `.github/workflows/check.yml` triggered on `pull_request` and pushes to `master`, running the credential-free `make check` (structure + pytest + eslint + tsc -b + vitest) on the project's Node/Python versions with npm/pip caching and a concurrency cancel; no Supabase secrets, `permissions: contents: read`, no deploy step (Cloudflare Pages comes later, T-019). Branch `chore/T-022-ci` off master `9e5688a`, one PR.
+- Alternatives considered: repo-wide Prettier + `format:check` gate (the T-008 follow-up), T-024 person fixture prep (`make seed-dry` needs no DB), pulling T-016 forward out of T-013's dependency. Chosen T-022 first because it is the only unblocked planned task, small, and it removes the "CI missing" risk recorded since CR-002.
+- Open questions: is a workflow that runs only `make check` the right T-022 scope (the plan row also mentions build), and should `tsc -b --force` replace plain `tsc -b` in the gate so a stale incremental cache cannot hide a broken import (seen during T-009)?
 
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-11-15 stage 5 step 8: proposed proceeding to T-007 while T-006 was self-reviewed only → advisor: not asked
@@ -20,4 +18,4 @@
 - 2026-11-25 T-009 review round 2 → reviewer: **agree** (no blocking; nits: stale notices after write, port test cannot catch a leaking stop(), network notice T-011, docs citations) → nit-fix branch opened
 - 2026-11-25 T-009 merged via PR #7 (merge commit a84e41b); STATE updated on master (1776c54)
 - 2026-11-25 T-010 plan → advisor: **change** (0008 not 0007; conflict_key from raw triple; no revision_of; privileges re-issued; as_of ≠ coalesce; S-02→S-07 + DR fix; fixture; FR-004 authoring; probe assertions) → CR-010 raised with a person-path choice; migration blocked on the owner
-
+- 2026-11-25 T-010 CR-010 route ii accepted; implementation branch opened with 0008 + fixture + drawer; probe awaits the paste
