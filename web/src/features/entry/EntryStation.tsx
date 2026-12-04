@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { submitFact, upsertFact, upsertOrg, upsertPerson, upsertRelationType, upsertSource } from '../../lib/api';
 import {
   buildOrgPayload,
@@ -70,6 +70,14 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
   const [errors, setErrors] = useState<string[]>([]);
   const [saved, setSaved] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const submit = async (
     build: () => { ok: boolean; payload: Record<string, unknown> | null; errors: string[] },
