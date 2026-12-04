@@ -75,9 +75,9 @@ describe('buildTimeline', () => {
     );
     const [alpha, range] = t.episodes[0].orgs;
     // Alpha is an end of the 1992–2004 relation too, so its anchor extends to 2004.
-    expect(alpha).toMatchObject({ startYear: 1986, endYear: 2004, ranged: true });
+    expect(alpha).toMatchObject({ startYear: 1986, endYear: 2004 });
     // founding 1992 + relation 1992–2004 → anchor band 1992–2004
-    expect(range).toMatchObject({ startYear: 1992, endYear: 2004, ranged: true });
+    expect(range).toMatchObject({ startYear: 1992, endYear: 2004 });
     expect(orgBandYears(range)).toEqual({ from: 1992, to: 2004 });
     expect(t.episodes[0].events[0]).toMatchObject({ from: 1992, to: 2004 });
     expect(t.yearMax).toBeGreaterThanOrEqual(2004);
@@ -155,6 +155,29 @@ describe('buildTimeline', () => {
       ['Alpha', 1986],
       ['RelationOnly', 2016],
     ]);
+  });
+
+  it('keeps the full anchor span of a relation that only partly overlaps the window', () => {
+    // relation 1990–2005 with t=2000-2010: the event overlaps the window, so the
+    // whole span stays on screen (full span, not clipped to the window).
+    const x = node({ id: 'x', name: 'X', founded_date: '1980-01-01', founded_precision: 'year' });
+    const t = buildTimeline(
+      {
+        nodes: [x],
+        edges: [
+          edge({
+            parent_org_id: 'x',
+            child_org_id: 'a',
+            relation_date: '1990-01-01',
+            end_date: '2005-01-01',
+            end_precision: 'year',
+          }),
+        ],
+      },
+      { from: 2000, to: 2010 },
+    );
+    expect(t.isolated[0]).toMatchObject({ startYear: 1990, endYear: 2005 });
+    expect(t.yearMin).toBe(1990);
   });
 
   it('sorts episodes by their earliest anchor year', () => {

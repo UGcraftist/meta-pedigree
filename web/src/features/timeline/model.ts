@@ -30,8 +30,6 @@ export interface TimelineOrg {
   /** anchor years: first/last dated event inside the window, inclusive */
   startYear: number | null;
   endYear: number | null;
-  /** more than one year between the anchor years (a band, not a point) */
-  ranged: boolean;
 }
 
 export interface TimelineEvent {
@@ -151,7 +149,6 @@ function toOrg(
     precision: org.founded_precision,
     startYear: anchor?.start ?? null,
     endYear: anchor?.end ?? null,
-    ranged: anchor !== null && anchor.end > anchor.start,
   };
 }
 

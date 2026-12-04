@@ -103,7 +103,8 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
   // The focused org's disputed groups: same `org_detail` facts the drawer uses.
   // Reset first so the previous org's conflicts never render under a new focus.
   useEffect(() => {
-    if (!focusId) {
+    const isOrg = focusId !== null && data.nodes.some((node) => node.id === focusId);
+    if (!isOrg) {
       setDetail(null);
       setDetailError(false);
       return;
@@ -121,7 +122,7 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
     return () => {
       alive = false;
     };
-  }, [focusId, detailAttempt]);
+  }, [focusId, detailAttempt, data.nodes]);
 
   // FR-025: arriving from the tree lands on the same org in this view.
   useEffect(() => {
@@ -130,9 +131,14 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
   }, [focusId, model]);
 
   const groups = detail ? disputedGroups(detail.facts) : [];
+  // The timeline is org-only; a person focus is rendered by PersonDrawer, so the
+  // conflict aside must never sit there waiting on an org_detail null.
+  const focusedOrg = focusId ? (data.nodes.find((node) => node.id === focusId) ?? null) : null;
   const width = (model.yearMax - model.yearMin + 1) * PX_PER_YEAR;
   const ticks: number[] = [];
-  for (let year = Math.ceil(model.yearMin / 5) * 5; year <= model.yearMax; year += 5) ticks.push(year);
+  const span = model.yearMax - model.yearMin;
+  const step = span <= 10 ? 2 : span <= 30 ? 5 : 10;
+  for (let year = Math.ceil(model.yearMin / step) * step; year <= model.yearMax; year += step) ticks.push(year);
 
   const applyWindow = () => {
     const from = fromInput.trim();
@@ -206,7 +212,7 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
           </p>
         )}
         <p className="muted">
-          时间轴对每个组织只显示一个成立年（`tree_nodes` 的单值）；聚焦后在下方面板展开该组织的争议，全量状态留
+          时间轴对每个组织只显示一个锚点区间（成立年与关系日期取首末）；聚焦后在下方面板展开该组织的争议，全量状态留
           T-017（CR-013）。
         </p>
       </div>
@@ -282,8 +288,7 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
                     >
                       <span className="tl-band-name">{org.name}</span>
                       <span className="tl-band-year">
-                        {org.startYear}
-                        {yearTag(org.precision)}
+                        {org.startYear}({yearTag(org.precision)})
                       </span>
                     </button>
                   ))}
@@ -322,9 +327,9 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
         </div>
       )}
 
-      {focusId && (
+      {focusedOrg && (
         <aside className="tl-conflicts" aria-label="聚焦组织的争议">
-          {detail ? <h4>{detail.name} 的争议</h4> : <h4>{focusId} 的争议</h4>}
+          <h4>{detail?.name ?? focusedOrg.name} 的争议</h4>
           {detailError ? (
             <p className="muted">
               读取该组织的争议失败。
@@ -352,7 +357,7 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
               ))}
             </ul>
           )}
-          <p className="muted">其余组织按下表单一成立年显示；全量争议态留 T-017（CR-013）。</p>
+          <p className="muted">非聚焦组织只显示锚点区间，不展开争议；全量争议态留 T-017（CR-013）。</p>
         </aside>
       )}
     </div>
