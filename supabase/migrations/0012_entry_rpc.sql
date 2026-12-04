@@ -313,7 +313,10 @@ begin
          or v_fact_date is distinct from v_founded
          or not exists (select 1 from public.fact_sources where fact_id = v_fact) then
         if coalesce(jsonb_typeof(payload -> 'sources') = 'array'
-                    and jsonb_array_length(payload -> 'sources') > 0, false) is not true then
+                    and exists (
+                      select 1 from jsonb_array_elements(payload -> 'sources') e
+                      where nullif(e ->> 'url', '') is not null
+                    ), false) is not true then
           raise exception 'a founded date needs a source (or no_source=true)' using errcode = '23514';
         end if;
       end if;
@@ -329,6 +332,9 @@ begin
         coalesce(v_visibility, 'public'), v_no_source, 'published', auth.uid())
       returning id into v_fact;
       perform public.entry_sources(v_fact, payload -> 'sources', v_no_source);
+      insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+      values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'fact', v_fact, 'publish',
+              jsonb_build_object('start_date', v_founded, 'no_source', v_no_source));
     else
       update public.facts set
         start_date = v_founded, start_precision = v_founded_prec,
@@ -437,6 +443,7 @@ as $$
 declare
   v_code text := btrim(coalesce(payload ->> 'code', ''));
   v_old public.relation_types;
+  v_new public.relation_types;
   v_summary jsonb := '{}'::jsonb;
 begin
   if not public.is_editor() then
@@ -462,12 +469,30 @@ begin
       attrs_schema = coalesce(payload -> 'attrs_schema', attrs_schema),
       is_active = coalesce((payload ->> 'is_active')::boolean, is_active)
     where code = v_code;
-    if v_old.label_zh is distinct from coalesce(nullif(payload ->> 'label_zh', ''), v_old.label_zh) then
-      v_summary := v_summary || jsonb_build_object('label_zh',
-        jsonb_build_object('from', v_old.label_zh, 'to', coalesce(nullif(payload ->> 'label_zh', ''), v_old.label_zh)));
+    select * into v_new from public.relation_types where code = v_code;
+    if v_old.label_zh is distinct from v_new.label_zh then
+      v_summary := v_summary || jsonb_build_object('label_zh', jsonb_build_object('from', v_old.label_zh, 'to', v_new.label_zh));
     end if;
-    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
-    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'relation_type', null, 'update', v_summary);
+    if v_old.implied_parent is distinct from v_new.implied_parent then
+      v_summary := v_summary || jsonb_build_object('implied_parent', jsonb_build_object('from', v_old.implied_parent, 'to', v_new.implied_parent));
+    end if;
+    if v_old.parent_end is distinct from v_new.parent_end then
+      v_summary := v_summary || jsonb_build_object('parent_end', jsonb_build_object('from', v_old.parent_end, 'to', v_new.parent_end));
+    end if;
+    if v_old.is_active is distinct from v_new.is_active then
+      v_summary := v_summary || jsonb_build_object('is_active', jsonb_build_object('from', v_old.is_active, 'to', v_new.is_active));
+    end if;
+    if v_old.subject_kinds is distinct from v_new.subject_kinds then
+      v_summary := v_summary || jsonb_build_object('subject_kinds', jsonb_build_object('from', v_old.subject_kinds, 'to', v_new.subject_kinds));
+    end if;
+    if v_old.object_kinds is distinct from v_new.object_kinds then
+      v_summary := v_summary || jsonb_build_object('object_kinds', jsonb_build_object('from', v_old.object_kinds, 'to', v_new.object_kinds));
+    end if;
+    if v_summary <> '{}'::jsonb then
+      insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+      values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'relation_type', null, 'update',
+              v_summary || jsonb_build_object('code', v_code));
+    end if;
   else
     insert into public.relation_types (code, label_zh, label_en, implied_parent, parent_end,
       subject_kinds, object_kinds, attrs_schema, is_active)

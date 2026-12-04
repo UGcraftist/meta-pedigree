@@ -80,7 +80,7 @@ function dump(values: Record<string, string>): Record<string, string> {
   return out;
 }
 
-export function buildOrgPayload(form: OrgForm): Built<Record<string, unknown>> {
+export function buildOrgPayload(form: OrgForm, touched?: string[]): Built<Record<string, unknown>> {
   const errors: string[] = [];
   if (form.name.trim() === '') errors.push('名称必填。');
   if (form.country.trim() !== '' && !COUNTRY.test(form.country.trim())) errors.push('国家代码需两个字母，例如 US。');
@@ -94,22 +94,23 @@ export function buildOrgPayload(form: OrgForm): Built<Record<string, unknown>> {
     errors.push('来源 URL 需以 http(s):// 开头。');
   }
   if (errors.length > 0) return { ok: false, payload: null, errors };
-  return {
-    ok: true,
-    errors: [],
-    payload: {
-      ...(form.id ? { id: form.id } : {}),
-      name: form.name.trim(),
-      kind: form.kind,
-      country_code: form.country.trim().toUpperCase() || null,
-      founded_date: foundedDate,
-      founded_precision: foundedDate ? 'year' : 'unknown',
-      visibility: form.visibility,
-      no_source: form.noSource,
-      sources:
-        form.sourceUrl.trim() !== '' ? [dump({ url: form.sourceUrl.trim(), title: form.sourceTitle.trim() })] : [],
-    },
-  };
+  // On a prefilled edit (T-014b) only the touched keys are sent: the SQL update
+  // is presence-based, so an untouched blank year must not supersede the fact.
+  const editing = form.id !== undefined;
+  const include = (key: string) => !editing || touched === undefined || touched.includes(key);
+  const payload: Record<string, unknown> = { ...(form.id ? { id: form.id } : {}), name: form.name.trim() };
+  if (include('kind')) payload.kind = form.kind;
+  if (include('country_code')) payload.country_code = form.country.trim().toUpperCase() || null;
+  if (include('founded_date')) {
+    payload.founded_date = foundedDate;
+    payload.founded_precision = foundedDate ? 'year' : 'unknown';
+  }
+  if (include('visibility')) payload.visibility = form.visibility;
+  if (include('no_source')) payload.no_source = form.noSource;
+  if (include('sources') && form.sourceUrl.trim() !== '') {
+    payload.sources = [dump({ url: form.sourceUrl.trim(), title: form.sourceTitle.trim() })];
+  }
+  return { ok: true, errors: [], payload };
 }
 
 export function buildPersonPayload(form: PersonForm): Built<Record<string, unknown>> {

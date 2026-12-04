@@ -498,6 +498,101 @@ async function insertSource(u) {
   await svc(`sources?id=in.(${a.id},${b.id})`, { method: "DELETE" });
 }
 
+// ── 0012 entry_rpc: the new functions, trigger and parent_end ─────────────
+{
+  const rpcBodies = {
+    "rpc/upsert_org": { payload: { name: "" } },
+    "rpc/upsert_person": { payload: { name: "" } },
+    "rpc/upsert_relation_type": { payload: { code: "" } },
+    "rpc/upsert_source": { payload: { url: "" } },
+    "rpc/set_fact_status": { p_fact: randomUUID(), p_status: "published", p_reason: null },
+  };
+  let denied = 0;
+  for (const [path, body] of Object.entries(rpcBodies)) {
+    const res = await call(anon, path, { method: "POST", body });
+    if (res.status === 401 || res.status === 403 || res.json?.code === "42501") denied += 1;
+    else fail(`anon ${path} returned HTTP ${res.status}, expected 401/403`);
+    const ro = await call(anon, path, { method: "POST", token: readonly.token, body });
+    if (ro.status === 403 || ro.json?.code === "42501") denied += 1;
+    else fail(`readonly ${path} returned HTTP ${ro.status}, expected 403/42501`);
+  }
+  if (denied === 10) ok("0012: anon and readonly denied on all five entry RPCs");
+
+  const beforeOrgs = parseInt((await svc("orgs?select=id")).json?.length ?? "0", 10);
+  const blank = await call(anon, "rpc/upsert_org", { method: "POST", token: editor.token, body: { payload: { name: "" } } });
+  if (blank.json?.code === "23514") ok("0012: blank org name refused (23514)");
+  else fail(`0012: blank org name returned ${blank.status}/${blank.json?.code}`);
+
+  const danglingId = randomUUID();
+  const dangling = await call(anon, "rpc/upsert_org", {
+    method: "POST",
+    token: editor.token,
+    body: { payload: { id: danglingId, name: "T-014a dangling" } },
+  });
+  const danglingText = JSON.stringify(dangling.json ?? {});
+  if (dangling.json?.code === "23503" && danglingText.includes(danglingId)) ok("0012: dangling org id named (23503)");
+  else fail(`0012: dangling org returned ${dangling.status}/${dangling.json?.code}: ${danglingText}`);
+
+  const noSource = await call(anon, "rpc/upsert_org", {
+    method: "POST",
+    token: editor.token,
+    body: { payload: { name: "T-014a no source", founded_date: "1999-01-01", founded_precision: "year" } },
+  });
+  if (noSource.json?.code === "23514") ok("0012: founded year without a source refused (23514)");
+  else fail(`0012: founded without source returned ${noSource.status}/${noSource.json?.code}`);
+  const afterOrgs = parseInt((await svc("orgs?select=id")).json?.length ?? "0", 10);
+  if (afterOrgs === beforeOrgs) ok(`0012: org count unchanged after refusals (${beforeOrgs})`);
+  else fail(`0012: org count changed after refusals (${beforeOrgs} → ${afterOrgs})`);
+
+  // set_fact_status round trip + invalid status + audit shape
+  const fact = await call(anon, "rpc/upsert_fact", {
+    method: "POST",
+    token: editor.token,
+    body: { payload: { subject_kind: "org", subject_id: (await svc("orgs?select=id&limit=1")).json[0].id, predicate_code: "founded", start_date: "1902-01-01", start_precision: "year", no_source: true } },
+  });
+  if (fact.json) {
+    await call(anon, "rpc/submit_fact", { method: "POST", token: editor.token, body: { p_fact: fact.json } });
+    const bad = await call(anon, "rpc/set_fact_status", { method: "POST", token: editor.token, body: { p_fact: fact.json, p_status: "draft", p_reason: null } });
+    if (bad.json?.code === "23514") ok("0012: set_fact_status refuses draft (23514)");
+    else fail(`0012: set_fact_status draft returned ${bad.status}/${bad.json?.code}`);
+    const dis = await call(anon, "rpc/set_fact_status", { method: "POST", token: editor.token, body: { p_fact: fact.json, p_status: "disputed", p_reason: "probe" } });
+    const pub = await call(anon, "rpc/set_fact_status", { method: "POST", token: editor.token, body: { p_fact: fact.json, p_status: "published", p_reason: null } });
+    const row = await svc(`facts?select=status&id=eq.${fact.json}`);
+    if (dis.status < 300 && pub.status < 300 && row.json?.[0]?.status === "published") ok("0012: disputed → published round trip");
+    else fail("0012: disputed round trip failed");
+    const history = await svc(`audit_log?select=summary&entity=eq.fact&entity_id=eq.${fact.json}&summary=not.is.null`);
+    const sawStatus = (history.json ?? []).some((r) => r.summary?.status?.from === "published" && r.summary?.status?.to === "disputed");
+    if (sawStatus) ok("0012: status history has {from,to}");
+    else fail("0012: status history missing {from,to}");
+    await svc(`facts?id=eq.${fact.json}`, { method: "DELETE" });
+  } else fail("0012: could not create a fact for set_fact_status");
+
+  // parent_end='object' flips tree_edges orientation
+  const orgs = (await svc("orgs?select=id&limit=2")).json ?? [];
+  if (orgs.length === 2) {
+    const type = "t_probe_object_parent";
+    await call(anon, "rpc/upsert_relation_type", {
+      method: "POST",
+      token: editor.token,
+      body: { payload: { code: type, label_zh: "探针", implied_parent: true, parent_end: "object", subject_kinds: ["org"], object_kinds: ["org"] } },
+    });
+    const rel = await call(anon, "rpc/upsert_fact", {
+      method: "POST",
+      token: editor.token,
+      body: { payload: { subject_kind: "org", subject_id: orgs[0].id, predicate_code: type, object_kind: "org", object_id: orgs[1].id, no_source: true } },
+    });
+    if (rel.json) {
+      await call(anon, "rpc/submit_fact", { method: "POST", token: editor.token, body: { p_fact: rel.json } });
+      const edge = await svc(`tree_edges?select=parent_org_id,child_org_id&fact_id=eq.${rel.json}`);
+      if (edge.json?.[0]?.parent_org_id === orgs[1].id && edge.json?.[0]?.child_org_id === orgs[0].id) {
+        ok("0012: parent_end='object' flips the pedigree orientation");
+      } else fail(`0012: orientation wrong: ${JSON.stringify(edge.json)}`);
+      await svc(`facts?id=eq.${rel.json}`, { method: "DELETE" });
+    }
+    await svc(`relation_types?code=eq.${type}`, { method: "DELETE" });
+  }
+}
+
 // ── cleanup: facts + sources (audit rows stay by design) ──────────────────
 await svc(`facts?id=eq.${newFact}`, { method: "DELETE" });
 await svc(`sources?url=eq.${encodeURIComponent("https://example.com/write-probe")}`, { method: "DELETE" });

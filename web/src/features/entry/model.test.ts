@@ -46,6 +46,17 @@ describe('org payload', () => {
   });
 });
 
+describe('prefilled edit payload', () => {
+  it('omits keys the editor did not touch when an id is present', () => {
+    const built = buildOrgPayload({ ...org, id: '11111111-1111-4111-8111-111111111111' }, ['name']);
+    expect(built.ok).toBe(true);
+    expect(built.payload).toEqual({ id: '11111111-1111-4111-8111-111111111111', name: 'Acme Robotics' });
+    // without the touched list the create-style payload keeps every key (used by create)
+    const full = buildOrgPayload(org);
+    expect(full.payload).toHaveProperty('founded_date');
+  });
+});
+
 describe('person / registry / source payloads', () => {
   it('builds person years with year precision and unknown when empty', () => {
     const built = buildPersonPayload({

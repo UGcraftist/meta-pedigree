@@ -42,8 +42,7 @@ R1 角色是 Supabase Auth 用户元数据：`app_metadata.role = 'editor'`。An
 | Role | Capabilities | Holder |
 |---|---|---|
 | anon | 无（R1） | — |
-| editor | 读种子/事实/审计；经 RPC 建、改、提交、发布 | UGcraftist |
-| editor 或 admin | 0012 起 `is_editor()` 接受 `admin`（与 UI 门一致）；admin 仍是 Supabase 单一持有人 | UGcraftist |
+| editor（0012 起 `is_editor()` 同时接受 admin） | 读种子/事实/审计；经 RPC 建、改、提交、发布；该函数也是 0001 RLS 策略的谓词，所以 admin 同样获得 RLS 读写 | UGcraftist |
 | authenticated（非 editor） | 只读被 RLS 拦成 0 行；写 RPC 一律 42501 | 测试账号（Supabase Auth，R1 由 UGcraftist 建） |
 | admin (Supabase owner) | 邀请用户、设 `app_metadata.role`、跑迁移 | UGcraftist（单一持有人 —— 见风险 R-001） |
 

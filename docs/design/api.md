@@ -44,6 +44,7 @@ operators and error shapes.
 | `POST /rest/v1/rpc/set_fact_status` `{p_fact,p_status,p_reason}` | published ↔ disputed with an audit row (FR-005) | US-012 |
 | `GET audit_log?entity=eq.fact&entity_id=in.(…)&order=at.desc` | per-object edit history; an **update** row's `summary` is `{field:{from,to}}`, a **create** row is flat `{name,kind,…}` (FR-007; editors only) | US-015 |
 | `GET audit_log?entity=eq.org&entity_id=eq.<id>` | the org row's own field-edit history, shown next to its facts | US-015 |
+| `GET audit_log?entity=eq.relation_type&summary->>code=eq.<code>` | registry history (the PK is text, so `entity_id` is null; each summary carries `code`) | US-016 |
 | `POST /rest/v1/rpc/search_entities` `{p_q}` | S-05 search over public orgs/persons by name and sourced alias facts; returns `entity_kind, entity_id, name, matched_alias, rank` (≤20, ILIKE primary + trigram fallback; 0011, CR-015). anon 401, authenticated 200 | US-005, US-013, US-024 |
 | `GET facts?id=eq.<id>` | fact detail: sources are embedded by the RPC/view layer in T-007; R1 detail uses `org_detail` | US-001, US-002, US-006, US-009 |
 | `GET sources?select=*&id=in.(...)` / `fact_sources` | source list per fact, source CRUD backing | US-001 |

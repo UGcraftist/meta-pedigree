@@ -124,7 +124,8 @@ Filter vocabulary (`f=axis:value,...`, CR-015): `time` (founding-year range `198
 column keeps reading the full graph (the header says so) rather than turning a hidden parent into “根节点”.
 
 S-10 entry station is an overlay (not a fourth URL view, CR-009): an editor-only modal with tabs 组织/人物/关系/来源/词语表,
-a per-object history in the drawer (FR-007), and the five designed states; the registry tab's parent ends make the
+a per-object history in the drawer (FR-007), and the create/validation/loading/error/permission states; the **prefilled
+edit form is T-014b** (T-014a is create + RPC-level revise only, CR-016 item 11). The registry tab's parent ends make the
 pedigree direction registry-driven (CR-016).
 
 Alias facts (`also_known_as`) are ordinary published facts: they appear in the S-02/S-07 fact lists with their

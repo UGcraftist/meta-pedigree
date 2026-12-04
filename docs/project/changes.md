@@ -429,6 +429,13 @@ work to T-014 by name.
 12. **Accepted R1 limitation:** the "changed founded year needs a source" RPC checks that the `sources` array is
     non-empty, not that an element carries a URL (`sources:[{}]`). The web builder cannot emit that shape and the
     S-10 form validates URLs; hardening (`exists … url <> ''`) is recorded for T-014b rather than a fourth paste.
+13. **In-place revise limitation (T-014b):** `upsert_org` updates an existing published `founded` fact in place,
+    while 0006 deliberately refuses in-place edits after draft/in_review and `security.md` answers Repudiation with
+    the revision chain. Not UI-reachable in T-014a; T-014b's edit form must supersede-and-insert (`revision_of`) and
+    must clear `fact_sources` when `no_source=true`.
+14. **Registry history:** `upsert_relation_type` audits from/to for `parent_end`, `implied_parent`, `is_active` and
+    the kind arrays, plus `code` in every summary; no-op saves write nothing. The PK is text, so history is read with
+    `entity=eq.relation_type` + `summary.code` (api.md).
 
 ### T-014a implementation log (2026-12-04)
 
