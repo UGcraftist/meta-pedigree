@@ -172,10 +172,8 @@ declare
   v_url text;
   v_sid uuid;
 begin
-  if p_sources is null or jsonb_typeof(p_sources) <> 'array' then
-    return;
-  end if;
-  for v_src in select * from jsonb_array_elements(p_sources) loop
+  if p_sources is not null and jsonb_typeof(p_sources) = 'array' then
+    for v_src in select * from jsonb_array_elements(p_sources) loop
     v_url := public.normalize_url(nullif(v_src ->> 'url', ''));
     v_sid := null;
     if v_url is not null then
@@ -192,10 +190,11 @@ begin
         nullif(v_src ->> 'accessed_at', '')::timestamptz
       ) returning id into v_sid;
     end if;
-    insert into public.fact_sources (fact_id, source_id, locator)
-    values (p_fact, v_sid, nullif(v_src ->> 'locator', ''))
-    on conflict (fact_id, source_id) do nothing;
-  end loop;
+      insert into public.fact_sources (fact_id, source_id, locator)
+      values (p_fact, v_sid, nullif(v_src ->> 'locator', ''))
+      on conflict (fact_id, source_id) do nothing;
+    end loop;
+  end if;
   if not p_no_source
      and not exists (select 1 from public.fact_sources where fact_id = p_fact) then
     raise exception 'fact % needs a source or no_source=true', p_fact using errcode = '23514';
@@ -296,7 +295,8 @@ begin
       if v_fact is null
          or v_fact_date is distinct from v_founded
          or not exists (select 1 from public.fact_sources where fact_id = v_fact) then
-        if not (jsonb_typeof(payload -> 'sources') = 'array' and jsonb_array_length(payload -> 'sources') > 0) then
+        if coalesce(jsonb_typeof(payload -> 'sources') = 'array'
+                    and jsonb_array_length(payload -> 'sources') > 0, false) is not true then
           raise exception 'a founded date needs a source (or no_source=true)' using errcode = '23514';
         end if;
       end if;
