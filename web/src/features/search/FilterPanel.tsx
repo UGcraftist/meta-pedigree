@@ -40,7 +40,14 @@ export function FilterPanel({ state, raw, regions, onApply }: FilterPanelProps) 
     onApply(composeFilters(raw, { time, region: region || null, kind: kind || null }));
   };
 
-  const reset = () => onApply(null);
+  const reset = () => {
+    setError(null);
+    setFrom('');
+    setTo('');
+    setRegion('');
+    setKind('');
+    onApply(null);
+  };
 
   return (
     <form
@@ -94,7 +101,7 @@ export function FilterPanel({ state, raw, regions, onApply }: FilterPanelProps) 
           ))}
         </select>
       </label>
-      <button className="ghost" type="submit">
+      <button className="ghost" type="submit" aria-label="应用筛选">
         应用
       </button>
       {error && (

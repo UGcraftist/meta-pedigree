@@ -383,3 +383,6 @@ are applied), which would trip T-023's CLI history adoption.
    real-data multi-result/alias demo is stated where it is on-screen vs unit-test-only; T-016 keeps the
    no-results/zero-result screens. Estimate T-013a 1.0 + T-013b 1.5 (was 0.5).
 9. **Door:** T-013a two-way (no schema); T-013b one-way (extension + function + indexes + owner paste + PR approval).
+10. **Filtered set is a view, not an existence test:** a focused object hidden by a filter keeps its drawer
+    (org/person decided from the full data), and the table's parent column reads the full graph (header says
+    “全部”) instead of reporting a hidden parent as “根节点”. Written into the T-013a AC and ux.md.

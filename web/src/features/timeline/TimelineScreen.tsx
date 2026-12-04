@@ -193,7 +193,7 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
               placeholder="YYYY"
             />
           </label>
-          <button className="ghost" type="submit">
+          <button className="ghost" type="submit" aria-label="应用时间窗">
             应用
           </button>
           <button className="ghost" type="button" onClick={() => onTime(null)} disabled={window === null}>

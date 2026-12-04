@@ -115,23 +115,29 @@ export function TreeScreen({
   // a shared link is preserved, but an unparseable value cannot stay applied).
   useEffect(() => {
     if (url.state.filters === null) return;
-    const target = composeFilters(url.state.filters, {
-      time: filterState.time
-        ? `${filterState.time.from}${filterState.time.to !== filterState.time.from ? `-${filterState.time.to}` : ''}`
-        : null,
-      region: filterState.region,
-      kind: filterState.kind,
-    });
+    const target = regionKnown
+      ? filterParse.normalized
+      : composeFilters(url.state.filters, {
+          time: filterState.time
+            ? `${filterState.time.from}${filterState.time.to !== filterState.time.from ? `-${filterState.time.to}` : ''}`
+            : null,
+          region: null,
+          kind: filterState.kind,
+        });
     if (target !== url.state.filters) {
-      const reason = !regionKnown
-        ? `地区 ${filterParse.state.region} 不在当前数据中，已忽略。`
-        : `筛选条件已按支持范围收紧：原值 ${url.state.filters}。`;
-      setFilterNotice(reason);
+      const reasons = [
+        ...filterParse.notices,
+        ...(regionKnown ? [] : [`地区 ${filterParse.state.region} 不在当前数据中，已忽略。`]),
+      ];
+      setFilterNotice(reasons.length > 0 ? reasons.join(' ') : `筛选已规范化：${url.state.filters}。`);
       urlController.set({ ...urlController.get().state, filters: target });
     }
-  }, [url.state.filters, filterState, regionKnown, filterParse.state.region, urlController]);
+  }, [url.state.filters, filterState, regionKnown, filterParse, urlController]);
 
   const forest = useMemo(() => buildForest(filtered.nodes, filtered.edges), [filtered]);
+  // Parent/child facts come from the full graph: a filtered view must not claim
+  // an org has no parent just because the parent is hidden (CR-015).
+  const fullForest = useMemo(() => buildForest(data.nodes, data.edges), [data]);
 
   const nameById = useMemo(() => {
     const map = new Map<string, string>();
@@ -444,7 +450,7 @@ export function TreeScreen({
               </thead>
               <tbody>
                 {filtered.nodes.map((n) => {
-                  const f = forest.all.get(n.id)!;
+                  const f = fullForest.all.get(n.id)!;
                   return (
                     <tr key={n.id}>
                       <td>{n.name}</td>
@@ -572,6 +578,8 @@ export function TreeScreen({
             </p>
           </div>
         )}
+        {/* Org vs person comes from the full dataset: the filtered set is a view,
+            not an existence test (CR-015). */}
         {focusId &&
           (nameById.has(focusId) ? (
             <DetailDrawer

@@ -24,7 +24,6 @@ export interface FilterParse {
   notices: string[];
 }
 
-export const REGIONS = ['US', 'CN', 'DE', 'JP', 'EU'] as const;
 export const KINDS = ['company', 'lab', 'program', 'team', 'government', 'other'] as const;
 
 const YEAR_RE = /^\d{4}$/;
@@ -193,7 +192,10 @@ export function applyToTree<T extends { child_org_id: string; parent_org_id: str
 export function timeFilterValue(from: string, to: string): string | null {
   const a = from.trim();
   const b = to.trim();
-  if (!YEAR_RE.test(a) && !YEAR_RE.test(b)) return null;
+  if (a === '' && b === '') return null;
+  // A single bad bound invalidates the pair; the panel shows an inline error
+  // instead of silently applying half of what the reader typed.
+  if ((a !== '' && !YEAR_RE.test(a)) || (b !== '' && !YEAR_RE.test(b))) return null;
   if (YEAR_RE.test(a) && YEAR_RE.test(b)) {
     const lo = Math.min(Number(a), Number(b));
     const hi = Math.max(Number(a), Number(b));

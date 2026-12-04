@@ -104,7 +104,7 @@ The address bar carries the whole picture, so a link can be pasted into an artic
 reopen the same view:
 
 ```
-/?focus=<对象-uuid>&t=2015-2024&f=region:eu,kind:startup&compare=<对象-uuid>
+/?focus=<对象-uuid>&t=2015-2024&f=region:us,kind:company&compare=<对象-uuid>
 ```
 
 `view=tree` is the default and is omitted from canonical links (`view` appears only for
@@ -119,7 +119,9 @@ and sees a different picture — which breaks US-019.
 
 Filter vocabulary (`f=axis:value,...`, CR-015): `time` (founding-year range `1980-2000`), `region`
 (`country_code`), `kind` (org kind), and — from T-013b — `confidence` (`certainty`) and `source`
-(`no_source`). Values are validated by the feature, not the URL parser; author order is preserved.
+(`no_source`). Values are validated by the feature, not the URL parser; author order is preserved. A filtered view is a
+*view*, not an existence test: a focused object hidden by a filter keeps its drawer, and the table's parent
+column keeps reading the full graph (the header says so) rather than turning a hidden parent into “根节点”.
 
 **Decided 2026-11-14 (UGcraftist): carry state in the URL**, minimal set only (view, focus, time, filters, comparison) — every screen stays on one route, no per-screen routing. S-09 "复制链接" copies this exact string; unknown IDs in an old link are dropped with a one-line notice. **Corrected 2026-11-25 (CR-009):** the query string is the address-bar form (the earlier `#/org/ORG-eu-012?...` sketch is retired), values are object UUIDs, and writes use `replaceState` without adding history entries — the back-button view history is M2 (FR-024/T-013b). `view` allows only `tree|timeline|network`; the table is the NFR-009 alternative rendering of the same view, not a fourth URL view.
 

@@ -115,13 +115,14 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - `?focus=` 为人物时关系网按“非组织”处理（链/变暗忽略，PersonDrawer 保留）；`t` 保留但不应用，提示“只在时间轴视图生效”（FR-025 保留状态）。
 - 状态：S-04 的 1,500 关系加载与 paused layout、hover-neighbourhood；40 关系与 1,500 关系用 dev 合成夹具；真实多类型演示留 T-017（种子无 merged_into/renamed_from/allied_with 实例）；FR-026 的验收仍由 T-020 判定，本任务只报告证据。
 - 键盘路径：Tab 到画布、Enter/Space 聚焦节点、Esc 退出（与树一致；方向键导航尚未实现，见 T-020 的无障碍检查）；1024px 无横向溢出。
-- 注：`ux.md:124` 的返回键历史改为 FR-024/T-013（CR-014）；本任务不实现 pushState 历史。
+- 注：`ux.md:124` 的返回键历史改为 FR-024/T-013b（CR-014）；本任务不实现 pushState 历史。
 
 ### T-013a acceptance criteria
 - S-06 filters combine over `tree_nodes`: time (founding-year overlap), region (`country_code`), kind; the `f` value is written through the URL controller and survives reload; author order is preserved, never sorted; duplicates are deduped in place; unknown axes/values are dropped with a notice naming the raw text (vocabulary validation lives in the feature, `FILTER_RE` stays syntactic).
 - The filtered dataset sits upstream of every rendering: the tree canvas, the NFR-009 table (same filters), the timeline and the network all show the same subset; focusing from the filtered set keeps the zoom transform unchanged ("without losing scroll position" = no reset).
 - Missing values are reported as "缺失：N" for time/region/kind, always including 0 — missing is never conflated with zero and never hidden when zero (FR-005's screen half; the export half is T-015).
 - Zero-result shows a plain-language message and a reset; reset clears `f`; 1024 px no horizontal overflow; the table remains the accessible alternative and respects the filters.
+- **筛选后的集合是视图，不是存在性判断（CR-015）**：聚焦对象被筛掉时仍保留其抽屉（组织/人物由全量数据判断），不得把“被筛选隐藏”误报为“不存在”并清掉焦点；表格的父组织列同样读全量数据（表头写明“全部”）而不是把隐藏的父组织显示成“根节点”。
 - Keyboard: `/` is reserved for the T-013b search box; Esc keeps its current meaning (exit focus) and must not swallow `/` typed inside an input.
 
 ### T-013b acceptance criteria
