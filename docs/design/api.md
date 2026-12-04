@@ -141,9 +141,12 @@ A **role** is a fact whose predicate accepts `person → org` and whose registry
 `role` key (the client reads `relation_types`, never hard-codes `worked_at`). Roles are grouped by
 `conflict_key` (one slot per disputed stint, no winner), ordered by the recorded start, and the latest
 role's "最近确认" date is the newest `accessed_at` among its sources — never the fact's own date.
-An open-ended role has no `end_date`; a gap band is drawn only when the widest reading of the previous
-role's end precedes the next role's start (FR-003/NFR-014), and never after an open end, an overlap or
-an unreadable precision. The band reads `本库无记录` — it means "no fact in this database", not
+An open-ended role has no `end_date`. Bands follow running coverage: after ordering roles by start, keep
+the widest end covered so far and draw `[covered+1, next.start.from)` only when the next role starts
+strictly after it — a long stint containing a later short one draws no band (FR-003/NFR-014). No band
+before the first role, while any role has no readable start, after an open end, or when precision makes
+the order undecidable. Each band is anchored to the slot whose end set the coverage, so two roles sharing
+an end never duplicate it. The band reads `本库无记录` — it means "no fact in this database", not
 "employment gap".
 
 ## Coverage
