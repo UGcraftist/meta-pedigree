@@ -386,3 +386,37 @@ are applied), which would trip T-023's CLI history adoption.
 10. **Filtered set is a view, not an existence test:** a focused object hidden by a filter keeps its drawer
     (org/person decided from the full data), and the table's parent column reads the full graph (header says
     “全部”) instead of reporting a hidden parent as “根节点”. Written into the T-013a AC and ux.md.
+
+## CR-016 — S-10 entry station: registry polarity, disputed path, audit, split T-014
+
+**Context.** The T-014 plan (advisor read) treated `upsert_relation_type` as enough for FR-009, but the pedigree
+polarity was a hardcoded list in `0003_tree_direction.sql` (and the client repeated it), `disputed` had no write
+path, `upsert_fact` wrote no audit row (FR-007), `0006` explicitly deferred `attrs` validation to T-014, sources
+had no write RPC, and an org's founding year had two writers (column vs fact). `0006:177-179` assigns the attrs
+work to T-014 by name.
+
+**Decision (advisor + executor, 2026-12-04; owner approves the one-way paste/merge).**
+1. **Registry polarity:** add `relation_types.parent_end` (`subject|object`) and redefine `tree_edges`/`tree_nodes`
+   from it; the three client sites fall back to `label_zh` + a neutral class for unknown codes. Demo: register
+   FR-009's own new type in the station and see it render/filter with no deploy. This is a table change → the
+   first since `0001`; ledger row `entry_rpc` (number 0012 only in `data-model.md`), owner pastes, one-way.
+2. **Disputed:** `set_fact_status(p_fact, p_status, p_reason)` — published ↔ disputed only, one audit row.
+3. **Audit (FR-007):** a `facts` audit trigger records editor changes as `{field:{from,to}}`; seeding (no JWT) is
+   not audited. The drawer renders the per-object history from the existing `audit_log` read contract
+   (`GET audit_log?entity=eq.fact&entity_id=in.(…)`); the summary shape is documented in `api.md`.
+4. **Attrs/roles/events/relations:** the station's forms map FR-006's nouns: orgs/persons via `upsert_org` /
+   `upsert_person`; roles/events/relations as facts over registry predicates; sources via `upsert_source`.
+   `attrs` validation stays in the pure payload builder (R1: no pg_jsonschema).
+5. **One founding writer:** the org form takes year + precision + source, writes the sourced `founded` fact and
+   `upsert_org` sets the column from it in the same transaction; no alias field (CR-015: aliases are facts).
+6. **Merge decision only (owner Q1):** same-name orgs stay separate; the decision is recorded as an `audit_log`
+   row with the existing `merge` action and `summary = {decision, candidates[], source_id}` pointing at a real
+   source — no destructive merge in R1 (FR-014's "suggestions rather than auto-merging"). Limitation in the AC.
+7. **Split (owner Q2):** **T-014a** = `entry_rpc` + org/person/relation/source/registry forms + dangling-id and
+   error mapping + per-object history + `set_fact_status`; **T-014b** = registry-editor no-deploy demo
+   (the three de-hardcodings) + same-name candidates/decision + stance axes + audit tab. Stance axes are not
+   dropped by omission; they are T-014b's.
+8. **Overlay, no URL view (owner Q3):** CR-009 pins `view`; the station is a modal overlay, documented in the S-10
+   notes, with loading/empty/error/permission states.
+9. **Grants/probe:** revoke public/anon before granting authenticated (the `0011` lesson); `write-probe` negatives
+   cannot run in CI before T-023 (DR-0006), stated in the AC.

@@ -30,10 +30,11 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 | T-012 | S-04 focus view: chain highlight + dim rest, restore previous view on Esc, relation legend | M2 | none | FR-009,012,013,021,025 | S-04 | DR-0001 | 2.0 | T-011 | done (merged via PR #16) |
 | T-013a | S-06 filters over `tree_nodes`: time/region/kind combined, `f` in the URL (author order preserved), missing counts, zero-result + reset, filters flow to every rendering (tree/table/timeline/network) | M2 | none | FR-005 (screen half),023 | S-06 | DR-0001 | 1.0 | T-010 | done (merged via PR #18) |
 | T-013b | S-05 search + fact-derived filters: `0011_search` (`search_entities` over orgs/persons/aliases-as-sourced-facts), confidence/source axes, `pushState` history (FR-024), alias-hit and person-vs-org groups | M2 | none | FR-005,023,024 | S-05 | DR-0001 | 1.5 | T-013a | done (merged via PR #20) |
-| T-014 | S-10 entry & verify station UI: create/edit org/person/fact/relation/source, registry-typed relation, stance axes, validation naming dangling ids, audit trail, merge decision; calls T-007 RPCs | M2 | none | FR-006,007,008,009,014 | S-10 | DR-0003, DR-0005 | 2.0 | T-007 | todo |
+| T-014a | S-10 entry station (overlay): `entry_rpc` (registry `parent_end`, `upsert_org/person/relation_type/source`, `set_fact_status`, facts audit trigger), org/person/relation/source/registry forms, dangling-id + human error mapping, per-object history; calls T-007 RPCs | M2 | one-way (`entry_rpc`) | FR-006,007,008,009 | S-10 | DR-0003, DR-0005, CR-016 | 1.00 | T-007 | todo |
+| T-014b | S-10 follow-up: registry-editor no-deploy demo (de-hardcode polarity/labels/classes), same-name candidates + merge decision, stance axes, global audit tab | M2 | none | FR-009,014,013 | S-10 | DR-0003, CR-016 | 1.00 | T-014a | todo |
 | T-015 | Share/export: URL snapshot + PNG/SVG export with source appendix, CSV/JSON subset export (Should — build only after Must is green) | M2 | none | FR-027,028 (Should) | S-06 | DR-0001 | 1.0 | T-012 | todo |
 | T-016 | S-08 error/empty states (empty tree, no results, failed save) | M2 | none | — | S-08 | DR-0001 | 0.5 | T-013b | todo |
-| T-017 | Expand seeds to 100 orgs + persons + relations; party fixture (FR-011 fields, China/US axes); data quality run（FR-017 的人物屏在 T-024；as-of per fact 见 CR-010） | M2 | none | FR-010,011,024 | — | DR-0003 | 2.0 | T-014 | todo |
+| T-017 | Expand seeds to 100 orgs + persons + relations; party fixture (FR-011 fields, China/US axes); data quality run（FR-017 的人物屏在 T-024；as-of per fact 见 CR-010） | M2 | none | FR-010,011,024 | — | DR-0003 | 2.0 | T-014b | todo |
 | T-018 | Security: Supabase Auth invite (single editor), RLS editor policies + negative tests (anon denied), audit actor from JWT, headers per TH-01…TH-05, log hygiene | M2 | none | NFR-08 | TH-01…TH-08 | DR-0005 | 0.5 | T-007 | todo |
 | T-019 | Deploy: Cloudflare Pages (`wrangler pages deploy`, env vars) + Supabase project (dev/prod separation, backup/restore runbook) | M2 | none | NFR-07 | — | DR-0005 | 0.5 | T-018 | todo |
 | T-020 | NFR validation: perf at 100 orgs (pan/zoom ≥30 fps), WCAG AA contrast, target browsers | M2 | none | NFR-02…06, FR-026 | — | — | 0.5 | T-017 | todo |
@@ -132,8 +133,19 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - Empty/zero/person-group states: the person group and alias hit are now demonstrable on the seed (Marc Raibert; MIT alias “M.I.T.”) and the probe asserts the alias hit; the broader real-data demo stays T-017. T-016 keeps its no-results screen; T-013b ships no-result and zero-result for its own surfaces.
 - 1024 px browser evidence: two filters combined, reload round-trip, zero-result + reset, search → focus with the zoom transform unchanged, Back returning to the pre-focus view.
 
-### T-014 acceptance criteria
-- Save a relation to a non-existent org → rejected, bad id named; edit a relation → object history lists editor, time, old → new; edits appear after refresh with no rebuild; add a new relation type via registry → it renders and filters without a deploy; same-name orgs stay separate until a merge decision is recorded; **mark one of two conflicting facts `disputed` through the station** (FR-004's authoring path; R1 has no such path until this task).
+### T-014a acceptance criteria
+- The overlay opens from the tree for editors only; the five forms (org/person/relation/source/registry) build payloads in a pure model with tests; every RPC is editor-only SECURITY DEFINER with a pinned path and `revoke` from public/anon before granting authenticated.
+- Save a relation to a non-existent org → rejected and the dangling id named in a human message; a non-editor JWT → 403/editor message; errors never leak raw SQL only.
+- An org save with a founding year and source writes **both** the `founded` fact and `orgs.founded_date` in one transaction (one writer, FR-008); a founding year without a source (and without `no_source`) is refused.
+- **Mark one of two conflicting facts `disputed` through the drawer** (published ↔ disputed, `set_fact_status`) and it survives reload; the per-object history lists editor, time and `{field:{from,to}}` (FR-007).
+- Register a new predicate through the station (FR-009): `parent_end` decides the pedigree direction; the tree renders/filters it after refresh with no rebuild or deploy. The demo type is `electoral_alliance` (implied_parent=false) and the polarity change is exercised by a `parent_end='object'` predicate.
+- Write-probe negatives: anon and non-editor calls are denied; the probe can only run locally until T-023 (DR-0006:38) — stated, not hidden.
+- 1024 px: overlay usable without horizontal scroll; loading/empty/error/permission states present.
+
+### T-014b acceptance criteria
+- Registry editor de-hardcodes the three remaining client sites (polarity, labels, classes) so an unknown code still renders safely; the no-deploy demo is repeated end-to-end.
+- Same-name orgs show candidate suggestions and record a decision (`audit_log` action `merge`, `summary={decision, candidates[], source_id}`) **without** merging rows; the limitation is written in the AC (CR-016).
+- Stance axes can be created/attached through the station (`upsert_stance` path); the global audit tab lists recent entries.
 
 ### T-015 acceptance criteria
 - Exported PNG contains the attribution appendix; CSV round-trips (export → import gives the same records).

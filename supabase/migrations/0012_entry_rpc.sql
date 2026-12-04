@@ -1,0 +1,536 @@
+-- 0012_entry_rpc.sql — S-10 editor entry station (T-014a, CR-016)
+--
+-- One migration for the write surface T-013b's plan assigned here:
+--   * relation_types.parent_end makes the pedigree polarity registry-driven
+--     (0003 hardcoded split_from/controlled_by/merged_into); tree_edges and
+--     tree_nodes are redefined from it and their grants re-issued.
+--   * upsert_org / upsert_person / upsert_relation_type / upsert_source create
+--     or revise the nouns the write RPCs of 0006 never covered.
+--   * set_fact_status is the disputed path (FR-005/007): published ↔ disputed
+--     only, with an audit row.
+--   * a facts audit trigger records editor changes as {field:{from,to}} so the
+--     drawer can render history on the object (FR-007); seeding (no JWT) is not
+--     audited.
+-- Editor-only SECURITY DEFINER functions with a pinned search_path; grants
+-- follow 0011 (revoke public/anon first). Owner pastes in the SQL editor.
+-- Renumbered in the data-model ledger only (CR-016: the plan names it entry_rpc).
+
+begin;
+
+-- ── Registry polarity ───────────────────────────────────────────────────────
+
+alter table public.relation_types
+  add column if not exists parent_end text not null default 'subject'
+  check (parent_end in ('subject', 'object'));
+
+update public.relation_types set parent_end = 'object'
+where code in ('split_from', 'controlled_by', 'merged_into');
+update public.relation_types set parent_end = 'subject'
+where code not in ('split_from', 'controlled_by', 'merged_into');
+
+comment on column public.relation_types.parent_end is
+  'Which fact end is the parent in the pedigree (T-014a/CR-016); replaces the 0003 code list.';
+
+drop view if exists public.tree_nodes;
+drop view if exists public.tree_edges;
+
+create view public.tree_edges
+  with (security_invoker = true) as
+select
+  f.id              as fact_id,
+  case when rt.parent_end = 'object' then f.object_id else f.subject_id end as parent_org_id,
+  case when rt.parent_end = 'object' then f.subject_id else f.object_id end as child_org_id,
+  f.predicate_code,
+  f.start_date      as relation_date,
+  f.start_precision,
+  f.end_date,
+  f.end_precision,
+  f.qualifier,
+  f.amount
+from public.facts f
+join public.relation_types rt on rt.code = f.predicate_code
+where f.subject_kind = 'org'
+  and f.object_kind = 'org'
+  and f.status = 'published'
+  and f.visibility = 'public'
+  and rt.implied_parent
+  and rt.is_active;
+
+create view public.tree_nodes
+  with (security_invoker = true) as
+with recursive walk (id, depth) as (
+  select o.id, 0
+  from public.orgs o
+  where not exists (select 1 from public.tree_edges e where e.child_org_id = o.id)
+  union all
+  select e.child_org_id, walk.depth + 1
+  from walk
+  join public.tree_edges e on e.parent_org_id = walk.id
+  where walk.depth < 20
+)
+select
+  o.id, o.name, o.kind, o.country_code, o.founded_date, o.founded_precision,
+  walk.depth,
+  (walk.depth = 0) as is_root,
+  (select count(*) from public.tree_edges e where e.parent_org_id = o.id) as child_count,
+  (select count(*) from public.tree_edges e where e.child_org_id = o.id) as parent_count
+from public.orgs o
+left join walk on walk.id = o.id
+where o.visibility = 'public';
+
+-- Re-issue the grants the drop destroyed (0003 relied on platform defaults).
+revoke all on public.tree_edges from public, anon;
+revoke all on public.tree_nodes from public, anon;
+grant select on public.tree_edges to authenticated;
+grant select on public.tree_nodes to authenticated;
+
+-- ── Fact history (FR-007) ───────────────────────────────────────────────────
+
+create or replace function public.facts_audit() returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_summary jsonb := '{}'::jsonb;
+begin
+  -- Seeding/service writes have no JWT actor; they are not editor history.
+  if auth.uid() is null then
+    return case when TG_OP = 'DELETE' then old else new end;
+  end if;
+  if TG_OP = 'INSERT' then
+    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'fact', new.id, 'create',
+            jsonb_build_object('status', new.status, 'predicate_code', new.predicate_code));
+    return new;
+  end if;
+  if old.status is distinct from new.status then
+    v_summary := v_summary || jsonb_build_object('status', jsonb_build_object('from', old.status, 'to', new.status));
+  end if;
+  if old.predicate_code is distinct from new.predicate_code then
+    v_summary := v_summary || jsonb_build_object('predicate_code', jsonb_build_object('from', old.predicate_code, 'to', new.predicate_code));
+  end if;
+  if old.subject_id is distinct from new.subject_id then
+    v_summary := v_summary || jsonb_build_object('subject_id', jsonb_build_object('from', old.subject_id, 'to', new.subject_id));
+  end if;
+  if old.object_id is distinct from new.object_id then
+    v_summary := v_summary || jsonb_build_object('object_id', jsonb_build_object('from', old.object_id, 'to', new.object_id));
+  end if;
+  if old.start_date is distinct from new.start_date then
+    v_summary := v_summary || jsonb_build_object('start_date', jsonb_build_object('from', old.start_date, 'to', new.start_date));
+  end if;
+  if old.end_date is distinct from new.end_date then
+    v_summary := v_summary || jsonb_build_object('end_date', jsonb_build_object('from', old.end_date, 'to', new.end_date));
+  end if;
+  if old.certainty is distinct from new.certainty then
+    v_summary := v_summary || jsonb_build_object('certainty', jsonb_build_object('from', old.certainty, 'to', new.certainty));
+  end if;
+  if old.no_source is distinct from new.no_source then
+    v_summary := v_summary || jsonb_build_object('no_source', jsonb_build_object('from', old.no_source, 'to', new.no_source));
+  end if;
+  if v_summary <> '{}'::jsonb then
+    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'fact', new.id, 'update', v_summary);
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists facts_audit on public.facts;
+create trigger facts_audit
+  after insert or update on public.facts
+  for each row execute function public.facts_audit();
+
+-- ── Shared source / audit helpers ───────────────────────────────────────────
+
+create or replace function public.entry_sources(p_fact uuid, p_sources jsonb, p_no_source boolean)
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_src jsonb;
+  v_url text;
+  v_sid uuid;
+begin
+  if p_sources is null or jsonb_typeof(p_sources) <> 'array' then
+    return;
+  end if;
+  for v_src in select * from jsonb_array_elements(p_sources) loop
+    v_url := public.normalize_url(nullif(v_src ->> 'url', ''));
+    v_sid := null;
+    if v_url is not null then
+      select id into v_sid from public.sources where url = v_url order by created_at, id limit 1;
+    end if;
+    if v_sid is null then
+      insert into public.sources (kind, title, author, url, page, quote, published_at, accessed_at)
+      values (
+        coalesce(nullif(v_src ->> 'kind', '')::public.source_kind, 'article'),
+        coalesce(nullif(v_src ->> 'title', ''), v_url, 'untitled'),
+        nullif(v_src ->> 'author', ''), v_url,
+        nullif(v_src ->> 'page', ''), nullif(v_src ->> 'quote', ''),
+        nullif(v_src ->> 'published_at', '')::date,
+        nullif(v_src ->> 'accessed_at', '')::timestamptz
+      ) returning id into v_sid;
+    end if;
+    insert into public.fact_sources (fact_id, source_id, locator)
+    values (p_fact, v_sid, nullif(v_src ->> 'locator', ''))
+    on conflict (fact_id, source_id) do nothing;
+  end loop;
+  if not p_no_source
+     and not exists (select 1 from public.fact_sources where fact_id = p_fact) then
+    raise exception 'fact % needs a source or no_source=true', p_fact using errcode = '23514';
+  end if;
+end;
+$$;
+
+-- ── upsert_org ──────────────────────────────────────────────────────────────
+
+create or replace function public.upsert_org(payload jsonb) returns uuid
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_id uuid := nullif(payload ->> 'id', '')::uuid;
+  v_old public.orgs;
+  v_name text := btrim(coalesce(payload ->> 'name', ''));
+  v_kind public.org_kind := coalesce(nullif(payload ->> 'kind', '')::public.org_kind, 'company');
+  v_country text := nullif(payload ->> 'country_code', '');
+  v_founded date := nullif(payload ->> 'founded_date', '')::date;
+  v_founded_prec public.date_precision := coalesce(nullif(payload ->> 'founded_precision', '')::public.date_precision,
+    case when v_founded is null then 'unknown' else 'year' end);
+  v_dissolved date := nullif(payload ->> 'dissolved_date', '')::date;
+  v_dissolved_prec public.date_precision := coalesce(nullif(payload ->> 'dissolved_precision', '')::public.date_precision,
+    case when v_dissolved is null then 'unknown' else 'year' end);
+  v_visibility public.visibility := coalesce(nullif(payload ->> 'visibility', '')::public.visibility, 'public');
+  v_notes text := nullif(payload ->> 'notes', '');
+  v_no_source boolean := coalesce((payload ->> 'no_source')::boolean, false);
+  v_fact uuid;
+  v_summary jsonb := '{}'::jsonb;
+begin
+  if not public.is_editor() then
+    raise exception 'editor role required' using errcode = '42501';
+  end if;
+  perform public.ensure_app_user();
+  if v_name = '' then
+    raise exception 'org name is required' using errcode = '23514';
+  end if;
+  if v_country is not null and v_country !~ '^[A-Z]{2}$' then
+    raise exception 'country_code must be two uppercase letters' using errcode = '23514';
+  end if;
+
+  if v_id is not null then
+    select * into v_old from public.orgs where id = v_id;
+    if not found then
+      raise exception 'dangling org %', v_id using errcode = '23503';
+    end if;
+    update public.orgs set
+      name = v_name, kind = v_kind, country_code = v_country,
+      founded_date = v_founded, founded_precision = v_founded_prec,
+      dissolved_date = v_dissolved, dissolved_precision = v_dissolved_prec,
+      visibility = v_visibility, notes = v_notes, updated_at = now()
+    where id = v_id;
+    if v_old.name is distinct from v_name then
+      v_summary := v_summary || jsonb_build_object('name', jsonb_build_object('from', v_old.name, 'to', v_name));
+    end if;
+    if v_old.kind is distinct from v_kind then
+      v_summary := v_summary || jsonb_build_object('kind', jsonb_build_object('from', v_old.kind, 'to', v_kind));
+    end if;
+    if v_old.country_code is distinct from v_country then
+      v_summary := v_summary || jsonb_build_object('country_code', jsonb_build_object('from', v_old.country_code, 'to', v_country));
+    end if;
+    if v_old.founded_date is distinct from v_founded then
+      v_summary := v_summary || jsonb_build_object('founded_date', jsonb_build_object('from', v_old.founded_date, 'to', v_founded));
+    end if;
+    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'org', v_id,
+            case when v_summary = '{}'::jsonb then 'update' else 'update' end, v_summary);
+  else
+    insert into public.orgs (name, kind, country_code, founded_date, founded_precision,
+      dissolved_date, dissolved_precision, visibility, notes)
+    values (v_name, v_kind, v_country, v_founded, v_founded_prec,
+      v_dissolved, v_dissolved_prec, v_visibility, v_notes)
+    returning id into v_id;
+    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'org', v_id, 'create',
+            jsonb_build_object('name', v_name, 'kind', v_kind));
+  end if;
+
+  -- FR-008: one sourced founded fact keeps the time position authoritative.
+  if v_founded is not null then
+    if not v_no_source and not exists (
+      select 1 from public.facts
+      where subject_kind = 'org' and subject_id = v_id and predicate_code = 'founded'
+        and status = 'published'
+    ) then
+      if not (payload ? 'sources' and jsonb_typeof(payload -> 'sources') = 'array'
+              and jsonb_array_length(payload -> 'sources') > 0) then
+        raise exception 'a founded date needs a source (or no_source=true)' using errcode = '23514';
+      end if;
+    end if;
+    select id into v_fact from public.facts
+    where subject_kind = 'org' and subject_id = v_id and predicate_code = 'founded'
+      and status = 'published'
+    order by created_at, id limit 1;
+    if v_fact is null then
+      insert into public.facts (subject_kind, subject_id, predicate_code,
+        start_date, start_precision, certainty, qualifier, visibility, no_source, created_by)
+      values ('org', v_id, 'founded', v_founded, v_founded_prec, 'exact', 'exact',
+        v_visibility, v_no_source, auth.uid())
+      returning id into v_fact;
+      perform public.entry_sources(v_fact, payload -> 'sources', v_no_source);
+    else
+      update public.facts set
+        start_date = v_founded, start_precision = v_founded_prec,
+        visibility = v_visibility, no_source = v_no_source
+      where id = v_fact;
+      perform public.entry_sources(v_fact, payload -> 'sources', v_no_source);
+    end if;
+  end if;
+
+  return v_id;
+end;
+$$;
+
+-- ── upsert_person ───────────────────────────────────────────────────────────
+
+create or replace function public.upsert_person(payload jsonb) returns uuid
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_id uuid := nullif(payload ->> 'id', '')::uuid;
+  v_old public.persons;
+  v_name text := btrim(coalesce(payload ->> 'name', ''));
+  v_country text := nullif(payload ->> 'country_code', '');
+  v_birth date := nullif(payload ->> 'birth_date', '')::date;
+  v_birth_prec public.date_precision := coalesce(nullif(payload ->> 'birth_precision', '')::public.date_precision,
+    case when v_birth is null then 'unknown' else 'year' end);
+  v_death date := nullif(payload ->> 'death_date', '')::date;
+  v_death_prec public.date_precision := coalesce(nullif(payload ->> 'death_precision', '')::public.date_precision,
+    case when v_death is null then 'unknown' else 'year' end);
+  v_visibility public.visibility := coalesce(nullif(payload ->> 'visibility', '')::public.visibility, 'public');
+  v_notes text := nullif(payload ->> 'notes', '');
+  v_summary jsonb := '{}'::jsonb;
+begin
+  if not public.is_editor() then
+    raise exception 'editor role required' using errcode = '42501';
+  end if;
+  perform public.ensure_app_user();
+  if v_name = '' then
+    raise exception 'person name is required' using errcode = '23514';
+  end if;
+  if v_country is not null and v_country !~ '^[A-Z]{2}$' then
+    raise exception 'country_code must be two uppercase letters' using errcode = '23514';
+  end if;
+  if v_id is not null then
+    select * into v_old from public.persons where id = v_id;
+    if not found then
+      raise exception 'dangling person %', v_id using errcode = '23503';
+    end if;
+    update public.persons set
+      name = v_name, country_code = v_country,
+      birth_date = v_birth, birth_precision = v_birth_prec,
+      death_date = v_death, death_precision = v_death_prec,
+      visibility = v_visibility, notes = v_notes, updated_at = now()
+    where id = v_id;
+    if v_old.name is distinct from v_name then
+      v_summary := v_summary || jsonb_build_object('name', jsonb_build_object('from', v_old.name, 'to', v_name));
+    end if;
+    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'person', v_id, 'update', v_summary);
+  else
+    insert into public.persons (name, country_code, birth_date, birth_precision,
+      death_date, death_precision, visibility, notes)
+    values (v_name, v_country, v_birth, v_birth_prec, v_death, v_death_prec, v_visibility, v_notes)
+    returning id into v_id;
+    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'person', v_id, 'create',
+            jsonb_build_object('name', v_name));
+  end if;
+  -- Aliases are also_known_as facts (CR-015); this function never writes persons.aliases.
+  return v_id;
+end;
+$$;
+
+-- ── upsert_relation_type ────────────────────────────────────────────────────
+
+create or replace function public.upsert_relation_type(payload jsonb) returns text
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_code text := btrim(coalesce(payload ->> 'code', ''));
+  v_old public.relation_types;
+  v_summary jsonb := '{}'::jsonb;
+begin
+  if not public.is_editor() then
+    raise exception 'editor role required' using errcode = '42501';
+  end if;
+  perform public.ensure_app_user();
+  if v_code = '' then
+    raise exception 'relation code is required' using errcode = '23514';
+  end if;
+  select * into v_old from public.relation_types where code = v_code;
+  if found then
+    update public.relation_types set
+      label_zh = coalesce(nullif(payload ->> 'label_zh', ''), label_zh),
+      label_en = coalesce(nullif(payload ->> 'label_en', ''), label_en),
+      implied_parent = coalesce((payload ->> 'implied_parent')::boolean, implied_parent),
+      parent_end = coalesce(nullif(payload ->> 'parent_end', ''), parent_end),
+      subject_kinds = coalesce(
+        case when payload ? 'subject_kinds' then array(select jsonb_array_elements_text(payload -> 'subject_kinds')) end,
+        subject_kinds),
+      object_kinds = coalesce(
+        case when payload ? 'object_kinds' then array(select jsonb_array_elements_text(payload -> 'object_kinds')) end,
+        object_kinds),
+      attrs_schema = coalesce(payload -> 'attrs_schema', attrs_schema),
+      is_active = coalesce((payload ->> 'is_active')::boolean, is_active)
+    where code = v_code;
+    if v_old.label_zh is distinct from coalesce(nullif(payload ->> 'label_zh', ''), v_old.label_zh) then
+      v_summary := v_summary || jsonb_build_object('label_zh',
+        jsonb_build_object('from', v_old.label_zh, 'to', coalesce(nullif(payload ->> 'label_zh', ''), v_old.label_zh)));
+    end if;
+    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'relation_type', null, 'update', v_summary);
+  else
+    insert into public.relation_types (code, label_zh, label_en, implied_parent, parent_end,
+      subject_kinds, object_kinds, attrs_schema, is_active)
+    values (v_code,
+      nullif(payload ->> 'label_zh', ''), nullif(payload ->> 'label_en', ''),
+      coalesce((payload ->> 'implied_parent')::boolean, false),
+      coalesce(nullif(payload ->> 'parent_end', ''), 'subject'),
+      case when payload ? 'subject_kinds' then array(select jsonb_array_elements_text(payload -> 'subject_kinds')) end,
+      case when payload ? 'object_kinds' then array(select jsonb_array_elements_text(payload -> 'object_kinds')) end,
+      coalesce(payload -> 'attrs_schema', '{}'::jsonb),
+      coalesce((payload ->> 'is_active')::boolean, true));
+    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'relation_type', null, 'create',
+            jsonb_build_object('code', v_code));
+  end if;
+  return v_code;
+end;
+$$;
+
+-- ── upsert_source ───────────────────────────────────────────────────────────
+
+create or replace function public.upsert_source(payload jsonb) returns uuid
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_url text := public.normalize_url(nullif(payload ->> 'url', ''));
+  v_id uuid;
+  v_old public.sources;
+begin
+  if not public.is_editor() then
+    raise exception 'editor role required' using errcode = '42501';
+  end if;
+  perform public.ensure_app_user();
+  if v_url is null then
+    raise exception 'source url is required' using errcode = '23514';
+  end if;
+  select * into v_old from public.sources where url = v_url order by created_at, id limit 1;
+  if found then
+    update public.sources set
+      kind = coalesce(nullif(payload ->> 'kind', '')::public.source_kind, kind),
+      title = coalesce(nullif(payload ->> 'title', ''), title),
+      author = coalesce(nullif(payload ->> 'author', ''), author),
+      page = coalesce(nullif(payload ->> 'page', ''), page),
+      quote = coalesce(nullif(payload ->> 'quote', ''), quote),
+      published_at = coalesce(nullif(payload ->> 'published_at', '')::date, published_at),
+      accessed_at = coalesce(nullif(payload ->> 'accessed_at', '')::timestamptz, accessed_at)
+    where id = v_old.id;
+    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'source', v_old.id, 'update',
+            jsonb_build_object('url', v_url));
+    return v_old.id;
+  end if;
+  insert into public.sources (kind, title, author, url, page, quote, published_at, accessed_at)
+  values (
+    coalesce(nullif(payload ->> 'kind', '')::public.source_kind, 'article'),
+    coalesce(nullif(payload ->> 'title', ''), v_url, 'untitled'),
+    nullif(payload ->> 'author', ''), v_url,
+    nullif(payload ->> 'page', ''), nullif(payload ->> 'quote', ''),
+    nullif(payload ->> 'published_at', '')::date,
+    nullif(payload ->> 'accessed_at', '')::timestamptz
+  ) returning id into v_id;
+  insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+  values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'source', v_id, 'create',
+          jsonb_build_object('url', v_url));
+  return v_id;
+end;
+$$;
+
+-- ── set_fact_status ─────────────────────────────────────────────────────────
+
+create or replace function public.set_fact_status(p_fact uuid, p_status text, p_reason text default null)
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_old public.facts;
+  v_new public.fact_status;
+begin
+  if not public.is_editor() then
+    raise exception 'editor role required' using errcode = '42501';
+  end if;
+  perform public.ensure_app_user();
+  v_new := nullif(p_status, '')::public.fact_status;
+  if v_new not in ('published', 'disputed') then
+    raise exception 'only published ↔ disputed is allowed (got %)', p_status using errcode = '23514';
+  end if;
+  select * into v_old from public.facts where id = p_fact;
+  if not found then
+    raise exception 'unknown fact %', p_fact using errcode = '23503';
+  end if;
+  if v_old.status not in ('published', 'disputed') then
+    raise exception 'fact % is % and cannot be % by this RPC', p_fact, v_old.status, v_new
+      using errcode = '23514';
+  end if;
+  if v_old.status = v_new then
+    return;
+  end if;
+  update public.facts set status = v_new, updated_at = now() where id = p_fact;
+  insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+  values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'fact', p_fact, 'update',
+          jsonb_build_object('status', jsonb_build_object('from', v_old.status, 'to', v_new),
+                             'reason', nullif(p_reason, '')));
+end;
+$$;
+
+-- ── Grants ──────────────────────────────────────────────────────────────────
+
+revoke all on function public.facts_audit() from public, anon, authenticated;
+revoke all on function public.entry_sources(uuid, jsonb, boolean) from public, anon, authenticated;
+revoke all on function public.upsert_org(jsonb) from public, anon;
+revoke all on function public.upsert_person(jsonb) from public, anon;
+revoke all on function public.upsert_relation_type(jsonb) from public, anon;
+revoke all on function public.upsert_source(jsonb) from public, anon;
+revoke all on function public.set_fact_status(uuid, text, text) from public, anon;
+
+grant execute on function public.upsert_org(jsonb) to authenticated;
+grant execute on function public.upsert_person(jsonb) to authenticated;
+grant execute on function public.upsert_relation_type(jsonb) to authenticated;
+grant execute on function public.upsert_source(jsonb) to authenticated;
+grant execute on function public.set_fact_status(uuid, text, text) to authenticated;
+
+comment on function public.upsert_org(jsonb) is
+  'T-014a: create/revise an org and its sourced founded fact; editor only';
+comment on function public.upsert_person(jsonb) is
+  'T-014a: create/revise a person (aliases are also_known_as facts); editor only';
+comment on function public.upsert_relation_type(jsonb) is
+  'T-014a/FR-009: register or revise a predicate, including parent_end, without a deploy';
+comment on function public.upsert_source(jsonb) is
+  'T-014a/FR-006: create or revise a source by normalized URL; editor only';
+comment on function public.set_fact_status(uuid, text, text) is
+  'T-014a/FR-005: published ↔ disputed with an audit row; editor only';
+
+commit;

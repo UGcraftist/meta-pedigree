@@ -123,6 +123,10 @@ Filter vocabulary (`f=axis:value,...`, CR-015): `time` (founding-year range `198
 *view*, not an existence test: a focused object hidden by a filter keeps its drawer, and the table's parent
 column keeps reading the full graph (the header says so) rather than turning a hidden parent into “根节点”.
 
+S-10 entry station is an overlay (not a fourth URL view, CR-009): an editor-only modal with tabs 组织/人物/关系/来源/词语表,
+a per-object history in the drawer (FR-007), and the five designed states; the registry tab's parent ends make the
+pedigree direction registry-driven (CR-016).
+
 Alias facts (`also_known_as`) are ordinary published facts: they appear in the S-02/S-07 fact lists with their
 sources, and S-05 matches them (the alias-hit badge). A drawer showing “别名 / 时间未知” for them is expected.
 

@@ -18,6 +18,7 @@ function TreeLoader() {
   const fixture = import.meta.env.DEV ? window.localStorage.getItem('mp-fixture') : null;
   const syntheticData = fixture === SYNTHETIC_FIXTURE ? syntheticTree() : null;
   const [data, setData] = useState<TreeData | null>(syntheticData);
+  const [version, setVersion] = useState(0);
   const [relations, setRelations] = useState<RelationEdgeRow[]>(() =>
     syntheticData ? syntheticRelations(syntheticData.nodes) : [],
   );
@@ -28,7 +29,7 @@ function TreeLoader() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (data) return;
+    if (syntheticData) return;
     let alive = true;
     fetchTree()
       .then((tree) => {
@@ -40,7 +41,7 @@ function TreeLoader() {
     return () => {
       alive = false;
     };
-  }, [data]);
+  }, [syntheticData, version]);
 
   // The network read model loads after the tree: a missing/failed
   // `relation_edges` must not blank the tree or the timeline (CR-014).
@@ -88,7 +89,15 @@ function TreeLoader() {
       </main>
     );
   }
-  return <TreeScreen data={data} relations={relations} relationTypes={relationTypes} relationsError={relationsError} />;
+  return (
+    <TreeScreen
+      data={data}
+      relations={relations}
+      relationTypes={relationTypes}
+      relationsError={relationsError}
+      onSaved={() => setVersion((value) => value + 1)}
+    />
+  );
 }
 
 function Gate() {
