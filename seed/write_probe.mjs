@@ -608,10 +608,10 @@ async function insertSource(u) {
     } else fail(`0013: ${path} denial wrong (anon ${a.status}, readonly ${ro.status})`);
   }
   // The read gate: relation_edges keeps its 0010 grants after 0013 redefines it.
-  const anonEdges = await call(anon, "relation_edges?select=id&limit=1");
+  const anonEdges = await call(anon, "relation_edges?select=fact_id&limit=1");
   if (anonEdges.status === 401 || anonEdges.status === 403) ok("0013: anon denied relation_edges");
   else fail(`0013: anon relation_edges returned ${anonEdges.status}`);
-  const authEdges = await call(anon, "relation_edges?select=id&limit=1", { token: editor.token });
+  const authEdges = await call(anon, "relation_edges?select=fact_id&limit=1", { token: editor.token });
   if (authEdges.status === 200) ok("0013: authenticated can read relation_edges");
   else fail(`0013: authenticated relation_edges returned ${authEdges.status}`);
   const created = await call(anon, "rpc/upsert_org", {
