@@ -159,3 +159,38 @@ th { background: var(--paper-2); font-weight: 600; }
 .tl-conflicts li { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
 .tl-conflict-row { font-size: 12px; }
 @media (max-width: 1100px) { .tl-inner { padding-left: 4px; } .tl-band-name { max-width: 150px; } }
+
+/* T-012: S-04 network (CR-014) — registry-driven relation encodings */
+.network { display: flex; flex-direction: column; gap: 10px; }
+.network-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; }
+.network-canvas { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); overflow: hidden; }
+.network-svg { display: block; }
+.net-edge { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.net-edge.acquired { stroke: var(--oxblood); stroke-width: 2; }
+.net-edge.merged { stroke: var(--oxblood); stroke-width: 2; stroke-dasharray: 10 4; }
+.net-edge.split { stroke: var(--sage); stroke-width: 2; stroke-dasharray: 5 3; }
+.net-edge.renamed { stroke: var(--sage); stroke-width: 2; stroke-dasharray: 8 3 2 3; }
+.net-edge.controlled { stroke: var(--rust); stroke-width: 2; stroke-dasharray: 12 3 2 3; }
+.net-edge.allied { stroke: var(--sage); stroke-width: 1.6; stroke-dasharray: 2 4; }
+.net-edge.related { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.net-edge.unknown { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 2 2 2; }
+.net-edge.dim { opacity: 0.12; }
+.net-arrow-head { fill: var(--muted); }
+.net-node circle { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; cursor: pointer; }
+.net-node text { fill: var(--ink); font-size: 11px; pointer-events: none; }
+.net-node.chain circle { stroke: var(--oxblood); stroke-width: 2.5; }
+.net-node.focused circle { fill: var(--rust); stroke: var(--rust); }
+.net-node.dim { opacity: 0.18; }
+.net-node:focus-visible circle { outline: 2px solid var(--rust); outline-offset: 2px; }
+.network-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; }
+.network-legend li { display: inline-flex; gap: 6px; align-items: center; }
+.legend-line { display: inline-block; width: 34px; height: 0; border-top: 2px solid var(--muted); }
+.legend-line.acquired { border-top: 2px solid var(--oxblood); }
+.legend-line.merged { border-top: 2px dashed var(--oxblood); }
+.legend-line.split { border-top: 2px dashed var(--sage); }
+.legend-line.renamed { border-top: 2px dotted var(--sage); }
+.legend-swatch { overflow: visible; }
+.legend-line.controlled { border-top: 2px double var(--rust); }
+.legend-line.allied { border-top: 2px dotted var(--sage); }
+.legend-line.related { border-top: 2px dotted var(--muted); }
+.legend-line.unknown { border-top: 2px dashed var(--muted); }

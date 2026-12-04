@@ -2,21 +2,37 @@ import { useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
 import { LoginScreen } from './features/auth/LoginScreen';
 import { TreeScreen } from './features/tree/TreeScreen';
-import { ApiError, fetchTree, type TreeData } from './lib/api';
-import { SYNTHETIC_FIXTURE, syntheticTree } from './lib/synthetic';
+import {
+  ApiError,
+  fetchRelationEdges,
+  fetchRelationTypes,
+  fetchTree,
+  type RelationTypeMetaRow,
+  type TreeData,
+} from './lib/api';
+import { SYNTHETIC_FIXTURE, syntheticRelationTypes, syntheticRelations, syntheticTree } from './lib/synthetic';
+import type { RelationEdgeRow } from './lib/types';
 
 function TreeLoader() {
   // Dev-only 100-org fixture for the T-011 browser check; never in a prod build.
   const fixture = import.meta.env.DEV ? window.localStorage.getItem('mp-fixture') : null;
-  const [data, setData] = useState<TreeData | null>(() => (fixture === SYNTHETIC_FIXTURE ? syntheticTree() : null));
+  const syntheticData = fixture === SYNTHETIC_FIXTURE ? syntheticTree() : null;
+  const [data, setData] = useState<TreeData | null>(syntheticData);
+  const [relations, setRelations] = useState<RelationEdgeRow[]>(() =>
+    syntheticData ? syntheticRelations(syntheticData.nodes) : [],
+  );
+  const [relationTypes, setRelationTypes] = useState<RelationTypeMetaRow[]>(() =>
+    syntheticData ? syntheticRelationTypes() : [],
+  );
+  const [relationsError, setRelationsError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (data) return;
     let alive = true;
     fetchTree()
-      .then((d) => {
-        if (alive) setData(d);
+      .then((tree) => {
+        if (alive) setData(tree);
       })
       .catch((e: unknown) => {
         if (alive) setError(e instanceof ApiError ? e.message : String(e));
@@ -25,6 +41,28 @@ function TreeLoader() {
       alive = false;
     };
   }, [data]);
+
+  // The network read model loads after the tree: a missing/failed
+  // `relation_edges` must not blank the tree or the timeline (CR-014).
+  useEffect(() => {
+    if (!data || syntheticData) return;
+    let alive = true;
+    Promise.all([fetchRelationEdges(), fetchRelationTypes()])
+      .then(([edges, types]) => {
+        if (!alive) return;
+        setRelations(edges);
+        setRelationTypes(types);
+        setRelationsError(null);
+      })
+      .catch((e: unknown) => {
+        if (!alive) return;
+        setRelations([]);
+        setRelationsError(e instanceof ApiError ? e.message : String(e));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [data, syntheticData]);
 
   if (error) {
     return (
@@ -50,7 +88,7 @@ function TreeLoader() {
       </main>
     );
   }
-  return <TreeScreen data={data} />;
+  return <TreeScreen data={data} relations={relations} relationTypes={relationTypes} relationsError={relationsError} />;
 }
 
 function Gate() {

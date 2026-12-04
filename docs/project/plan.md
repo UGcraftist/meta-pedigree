@@ -27,7 +27,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 | T-010 | S-07 object detail (orgs): migration `detail_contract`（按台账编号）给 `org_detail` 增加 `status`/`conflict_key`/事实源的四字段 `author`/`page`/`published_at`/`accessed_at`，并把 fact JSON 抽到 `facts_for(uuid)` 供 T-024 复用；抽屉按 `conflict_key` 分组、disputed 并列（无主列、按 `start_date nulls last, id`）、一行式引文（author · title · page · locator · url 的降级顺序）、`无来源` 无引文按钮、年份用纯函数 `precisionSpan` 显示区间；夹具（disputed 对、无源、作者/页码/访问日期）同 PR | M2 | none | FR-001,002,003,004,005 | S-07 | DR-0003, DR-0007 | 1.5 | T-006 | done |
 | T-024 | S-07 person detail + role timeline: 人物详情屏读 `person_detail`（`facts_for` 同一成型表达式，`facts_for` 增出 `attrs`），角色按 `conflict_key` 分组后按时间排列、职位取自 `attrs.role`、最新角色附最近确认日期与过期标（FR-017/FR-019）；person fixture（1 人 2 段角色，Marc Raibert: MIT 1986–1992 → Boston Dynamics 1992–2022）同 PR；屏幕上的真实缺口演示移交 T-017（CR-012） | M2 | none | FR-017, FR-019 | S-07 | DR-0003, DR-0007 | 2.0 | T-010 | done (merged via PR #12) |
 | T-011 | S-03 timeline screen: episodes grouped, anchor years, year-band rendering, stable enter from S-01/S-04 | M2 | none | FR-003,025 | S-03 | DR-0001 | 1.5 | T-005 | done (merged via PR #14) |
-| T-012 | S-04 focus view: chain highlight + dim rest, restore previous view on Esc, relation legend | M2 | none | FR-012,013,021 | S-04 | DR-0001 | 1.0 | T-011 | todo |
+| T-012 | S-04 focus view: chain highlight + dim rest, restore previous view on Esc, relation legend | M2 | none | FR-009,012,013,021,025 | S-04 | DR-0001 | 2.0 | T-011 | todo |
 | T-013 | S-05 search + combined filters (PostgREST `search_orgs`, pg_trgm), persisted in URL, missing counts separate; migration `search`（编号见 data-model.md 台账） | M2 | none | FR-005,023,024 | S-05 | DR-0001 | 0.5 | T-010 | todo |
 | T-014 | S-10 entry & verify station UI: create/edit org/person/fact/relation/source, registry-typed relation, stance axes, validation naming dangling ids, audit trail, merge decision; calls T-007 RPCs | M2 | none | FR-006,007,008,009,014 | S-10 | DR-0003, DR-0005 | 2.0 | T-007 | todo |
 | T-015 | Share/export: URL snapshot + PNG/SVG export with source appendix, CSV/JSON subset export (Should — build only after Must is green) | M2 | none | FR-027,028 (Should) | S-06 | DR-0001 | 1.0 | T-012 | todo |
@@ -107,7 +107,14 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - `?focus=` 与 `view=timeline` 可组合；`view=timeline` 不再提示“属 T-011”（CR-013）；`view=network` 仍提示属 T-012。
 
 ### T-012 acceptance criteria
-- Click an org → its lineage chain highlighted, rest dimmed; Esc restores the exact previous view (pan/zoom/filters); each of the five relation types has its own encoding in the legend.
+- 关系网视图（S-04，第三个 tab，`view=network`）读 `relation_edges`（`0010_relation_edges`，CR-014）：每条边是已发布 public org→org 关系，聚合按 `(pair, predicate)` 且保留 `fact_id` 列表；图例由注册表驱动（`code`/`label_zh`/`implied_parent`），未知 code 用通用样式 + 原码（FR-009/FR-013）；`tree/layout.ts` 的硬编码映射退役（`parent_of`/`subsidiary_of`/`spin_out_of` 不是注册表 code）。
+- 点击组织 → 血缘链（祖先 ∪ 后代 ∪ 自身，仅沿 `implied_parent` 边、按 0003 的极性）高亮，其余变暗；非谱系边（allied_with/related_to 等）渲染但不传递链（FR-012）。hover 邻域变暗，布局不重跑。
+- 布局是纯函数：d3-force 以固定 seed + 同步 tick 预算后冻结，同一 (数据, seed) 位置一致（vitest）；"paused layout" 是默认态，`重排` 用下一个临时 seed，不进 URL。
+- Esc 恢复聚焦前的完整视图：快照 `{UrlState, transform}`（树与关系网都适用）；无焦点时 Esc 不动作、不得重置缩放；深链焦点清除但不伪造“上一视图”；聚焦期间 pan/zoom 后 Esc 按“exact previous view”回退。filters 尚无（T-013），快照已包含，届时无需改 T-012。
+- `?focus=` 为人物时关系网按“非组织”处理（链/变暗忽略，PersonDrawer 保留）；`t` 保留但不应用，提示“只在时间轴视图生效”（FR-025 保留状态）。
+- 状态：S-04 的 1,500 关系加载与 paused layout、hover-neighbourhood；40 关系与 1,500 关系用 dev 合成夹具；真实多类型演示留 T-017（种子无 merged_into/renamed_from/allied_with 实例）；FR-026 的验收仍由 T-020 判定，本任务只报告证据。
+- 键盘路径：Tab 到画布、Enter/Space 聚焦节点、Esc 退出（与树一致；方向键导航尚未实现，见 T-020 的无障碍检查）；1024px 无横向溢出。
+- 注：`ux.md:120` 的返回键历史改为 FR-024/T-013（CR-014）；本任务不实现 pushState 历史。
 
 ### T-013 acceptance criteria
 - Two filters combine; reload reproduces the filtered view; missing values reported as "missing: N", never 0; search by alias jumps to focus without losing scroll position.

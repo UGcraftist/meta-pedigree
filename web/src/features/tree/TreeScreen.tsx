@@ -8,6 +8,9 @@ import { DetailDrawer } from './DetailDrawer';
 import { PersonDrawer } from './PersonDrawer';
 import { useTheme } from '../../lib/theme';
 import { TimelineScreen } from '../timeline/TimelineScreen';
+import { NetworkScreen } from '../network/NetworkScreen';
+import type { RelationEdgeRow } from '../../lib/types';
+import type { RelationTypeMetaRow } from '../../lib/api';
 
 interface LaidNode {
   id: string;
@@ -30,7 +33,17 @@ function treeChildren(n: ForestNode, collapsed: Set<string>): ForestNode[] {
   return collapsed.has(n.id) ? [] : n.children;
 }
 
-export function TreeScreen({ data }: { data: TreeData }) {
+export function TreeScreen({
+  data,
+  relations,
+  relationTypes,
+  relationsError,
+}: {
+  data: TreeData;
+  relations: RelationEdgeRow[];
+  relationTypes: RelationTypeMetaRow[];
+  relationsError: string | null;
+}) {
   const { signOut } = useAuth();
   const [theme, toggleTheme] = useTheme();
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -39,7 +52,7 @@ export function TreeScreen({ data }: { data: TreeData }) {
   const [url, urlController] = useUrlState();
   const focusId = url.state.focus;
   const view = url.state.view;
-  const setView = (next: 'tree' | 'timeline') => {
+  const setView = (next: 'tree' | 'timeline' | 'network') => {
     urlController.set({ ...urlController.get().state, view: next });
   };
   const setTime = (raw: string | null) => {
@@ -55,6 +68,9 @@ export function TreeScreen({ data }: { data: TreeData }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
+  const prevTransformRef = useRef<d3.ZoomTransform | null>(null);
+  const lastFocusRef = useRef<string | null>(null);
+  const mountedRef = useRef(false);
   const [box, setBox] = useState({ width: 900, height: 600 });
 
   const forest = useMemo(() => buildForest(data.nodes, data.edges), [data]);
@@ -197,6 +213,21 @@ export function TreeScreen({ data }: { data: TreeData }) {
     d3.select(svg).transition().duration(220).call(z.transform, d3.zoomIdentity.scale(k));
   }, []);
 
+  // CR-014 #6: Esc restores the exact previous view. Snapshot the zoom transform
+  // when a focus is set by the user; a deep-linked focus has no previous view.
+  useEffect(() => {
+    if (focusId && lastFocusRef.current === null) {
+      const svg = svgRef.current as (SVGSVGElement & { __zoom?: d3.ZoomTransform }) | null;
+      prevTransformRef.current = mountedRef.current ? (svg?.__zoom ?? null) : null;
+    }
+    if (!focusId && lastFocusRef.current !== null && prevTransformRef.current && zoomRef.current && svgRef.current) {
+      d3.select(svgRef.current).transition().duration(180).call(zoomRef.current.transform, prevTransformRef.current);
+      prevTransformRef.current = null;
+    }
+    lastFocusRef.current = focusId;
+    mountedRef.current = true;
+  }, [focusId]);
+
   useEffect(() => {
     if (view !== 'tree' || table) return; // canvas unmounted: nothing to arm
     const svg = svgRef.current;
@@ -251,8 +282,8 @@ export function TreeScreen({ data }: { data: TreeData }) {
           <div className="switcher" role="tablist" aria-label="视图切换">
             <button
               role="tab"
-              aria-selected={view !== 'timeline'}
-              className={view !== 'timeline' ? 'on' : ''}
+              aria-selected={view === 'tree'}
+              className={view === 'tree' ? 'on' : ''}
               onClick={() => setView('tree')}
             >
               谱系树
@@ -265,7 +296,12 @@ export function TreeScreen({ data }: { data: TreeData }) {
             >
               时间轴
             </button>
-            <button role="tab" aria-selected="false" disabled title="T-012 启用">
+            <button
+              role="tab"
+              aria-selected={view === 'network'}
+              className={view === 'network' ? 'on' : ''}
+              onClick={() => setView('network')}
+            >
               关系网
             </button>
           </div>
@@ -311,7 +347,16 @@ export function TreeScreen({ data }: { data: TreeData }) {
       )}
 
       <div className={`screen-body${focusId ? ' with-drawer' : ''}`}>
-        {view === 'timeline' ? (
+        {view === 'network' ? (
+          <NetworkScreen
+            nodes={data.nodes}
+            relations={relations}
+            relationTypes={relationTypes}
+            relationsError={relationsError}
+            focusId={focusId}
+            onFocus={focusNode}
+          />
+        ) : view === 'timeline' ? (
           <TimelineScreen data={data} focusId={focusId} onFocus={focusNode} time={url.state.time} onTime={setTime} />
         ) : table ? (
           <div className="table-wrap">

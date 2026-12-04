@@ -87,16 +87,13 @@ describe('parseUrlState', () => {
     expect(parsed.drops).toEqual([]);
   });
 
-  it('accepts view=timeline silently and keeps the T-012 notice for view=network', () => {
-    const timeline = parseUrlState('?view=timeline');
-    expect(timeline.state.view).toBe('timeline');
-    expect(timeline.drops).toEqual([]);
-    expect(timeline.notices).toEqual([]);
-
-    const network = parseUrlState('?view=network');
-    expect(network.state.view).toBe('network');
-    expect(network.drops).toEqual([]);
-    expect(network.notices.map((n) => n.text).join(' ')).toContain('T-012');
+  it('accepts view=timeline and view=network silently (both render)', () => {
+    for (const view of ['timeline', 'network'] as const) {
+      const parsed = parseUrlState(`?view=${view}`);
+      expect(parsed.state.view).toBe(view);
+      expect(parsed.drops).toEqual([]);
+      expect(parsed.notices).toEqual([]);
+    }
   });
 
   it('drops an unparseable value naming key and raw text', () => {

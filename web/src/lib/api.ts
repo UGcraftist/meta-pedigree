@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import { toTreeData, type TreeData } from './treeData';
-import type { AppUserRow, OrgDetailRow, PersonDetailRow, TreeEdgeRow, TreeNodeRow } from './types';
+import type { AppUserRow, OrgDetailRow, PersonDetailRow, RelationEdgeRow, TreeEdgeRow, TreeNodeRow } from './types';
 
 export type { TreeData } from './treeData';
 
@@ -43,6 +43,45 @@ export async function fetchOrgDetail(id: string): Promise<OrgDetailRow | null> {
   const { data, error } = await supabase.from('org_detail').select('*').eq('id', id).maybeSingle();
   if (error) throw new ApiError(`读取 org_detail 失败: ${error.message}`);
   return (data as OrgDetailRow | null) ?? null;
+}
+
+export interface RelationTypeMetaRow {
+  code: string;
+  label_zh: string | null;
+  label_en: string | null;
+  implied_parent: boolean;
+  subject_kinds: string[] | null;
+  object_kinds: string[] | null;
+  is_active: boolean;
+}
+
+/** Registry metadata for the network legend (T-012/CR-014); editor session only. */
+export async function fetchRelationTypes(): Promise<RelationTypeMetaRow[]> {
+  const { data, error } = await supabase
+    .from('relation_types')
+    .select('code,label_zh,label_en,implied_parent,subject_kinds,object_kinds,is_active');
+  if (error) return [];
+  return (data ?? []) as RelationTypeMetaRow[];
+}
+
+/** Every published, public org→org relation for the S-04 network (T-012/CR-014). */
+export async function fetchRelationEdges(): Promise<RelationEdgeRow[]> {
+  // PostgREST caps a response (Supabase default 1000 rows); page so the
+  // 1,500-relation scale state is not silently truncated (FR-026/T-020).
+  const rows: RelationEdgeRow[] = [];
+  const page = 1000;
+  for (let offset = 0; ; offset += page) {
+    const { data, error } = await supabase
+      .from('relation_edges')
+      .select('*')
+      .order('fact_id')
+      .range(offset, offset + page - 1);
+    if (error) throw new ApiError(`读取 relation_edges 失败: ${error.message}`);
+    const batch = (data ?? []) as RelationEdgeRow[];
+    rows.push(...batch);
+    if (batch.length < page) break;
+  }
+  return rows;
 }
 
 /**
