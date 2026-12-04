@@ -459,7 +459,6 @@ export function TreeScreen({
         缺失：时间 {missing.time} · 地区 {missing.region} · 类型 {missing.kind} · 置信{' '}
         {facets === null ? (facetsError ? '读取失败' : '载入中') : missing.confidence} · 来源{' '}
         {facets === null ? (facetsError ? '读取失败' : '载入中') : missing.source}
-        {filtered.nodes.length === 0 ? ' · 没有符合条件的组织' : ''}
       </p>
       {facetsError && (
         <p className="error" role="alert">
@@ -492,7 +491,7 @@ export function TreeScreen({
             focusId={focusId}
             onFocus={focusNode}
           />
-        ) : view === 'timeline' ? (
+        ) : view === 'timeline' && filtered.nodes.length === 0 ? null : view === 'timeline' ? (
           <TimelineScreen
             data={filtered}
             focusId={focusId}

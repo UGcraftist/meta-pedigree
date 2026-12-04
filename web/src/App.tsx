@@ -86,14 +86,12 @@ function TreeLoader() {
     return (
       <main className="panel">
         <h2>还没有可显示的组织</h2>
-        <p className="muted">
-          数据可能尚未导入，或当前账号看不到任何公开组织。先重试；仍然为空的话，检查 seed 是否导入、迁移是否应用。
-        </p>
+        <p className="muted">数据库还没有可公开的组织：可能尚未导入，或全部未公开。请联系管理员导入后重试。</p>
         <div className="drawer-actions">
-          <button className="ghost" onClick={() => window.location.reload()}>
+          <button className="ghost" onClick={() => setVersion((value) => value + 1)}>
             重试
           </button>
-          <span className="muted">必要时运行 `make seed` 或联系管理员。</span>
+          <span className="muted">导入完成后点重试即可，不需要刷新页面。</span>
         </div>
       </main>
     );
