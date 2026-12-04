@@ -32,9 +32,9 @@ alter table public.relation_types
   check (parent_end in ('subject', 'object'));
 
 update public.relation_types set parent_end = 'object'
-where code in ('split_from', 'controlled_by', 'merged_into');
-update public.relation_types set parent_end = 'subject'
-where code not in ('split_from', 'controlled_by', 'merged_into');
+where code in ('split_from', 'controlled_by', 'merged_into') and parent_end = 'subject';
+-- Never rewrite a code a curator registered later (T-014b adds types at runtime);
+-- the column default 'subject' covers everything else.
 
 comment on column public.relation_types.parent_end is
   'Which fact end is the parent in the pedigree (T-014a/CR-016); replaces the 0003 code list.';
@@ -227,6 +227,7 @@ declare
   v_has_notes boolean := payload ? 'notes';
   v_no_source boolean := coalesce((payload ->> 'no_source')::boolean, false);
   v_fact uuid;
+  v_fact_date date;
   v_summary jsonb := '{}'::jsonb;
 begin
   if not public.is_editor() then
@@ -265,9 +266,10 @@ begin
     if v_old.founded_date is distinct from v_founded then
       v_summary := v_summary || jsonb_build_object('founded_date', jsonb_build_object('from', v_old.founded_date, 'to', v_founded));
     end if;
-    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
-    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'org', v_id,
-            'update'::public.audit_action, v_summary);
+    if v_summary <> '{}'::jsonb then
+      insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+      values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'org', v_id, 'update'::public.audit_action, v_summary);
+    end if;
   else
     insert into public.orgs (name, kind, country_code, founded_date, founded_precision,
       dissolved_date, dissolved_precision, visibility, notes)
@@ -286,14 +288,17 @@ begin
       and status in ('published', 'disputed');
   end if;
   if v_founded is not null then
-    if not v_no_source and not exists (
-      select 1 from public.facts
+    if not v_no_source then
+      select id, start_date into v_fact, v_fact_date from public.facts
       where subject_kind = 'org' and subject_id = v_id and predicate_code = 'founded'
         and status = 'published'
-    ) then
-      if not (payload ? 'sources' and jsonb_typeof(payload -> 'sources') = 'array'
-              and jsonb_array_length(payload -> 'sources') > 0) then
-        raise exception 'a founded date needs a source (or no_source=true)' using errcode = '23514';
+      order by created_at, id limit 1;
+      if v_fact is null
+         or v_fact_date is distinct from v_founded
+         or not exists (select 1 from public.fact_sources where fact_id = v_fact) then
+        if not (jsonb_typeof(payload -> 'sources') = 'array' and jsonb_array_length(payload -> 'sources') > 0) then
+          raise exception 'a founded date needs a source (or no_source=true)' using errcode = '23514';
+        end if;
       end if;
     end if;
     select id into v_fact from public.facts
@@ -338,8 +343,9 @@ declare
   v_death date := nullif(payload ->> 'death_date', '')::date;
   v_death_prec public.date_precision := coalesce(nullif(payload ->> 'death_precision', '')::public.date_precision,
     case when v_death is null then 'unknown'::public.date_precision else 'year'::public.date_precision end);
-  v_visibility public.visibility := coalesce(nullif(payload ->> 'visibility', '')::public.visibility, 'public');
+  v_visibility public.visibility := nullif(payload ->> 'visibility', '')::public.visibility;
   v_notes text := nullif(payload ->> 'notes', '');
+  v_has_notes boolean := payload ? 'notes';
   v_summary jsonb := '{}'::jsonb;
 begin
   if not public.is_editor() then
@@ -361,17 +367,22 @@ begin
       name = v_name, country_code = v_country,
       birth_date = v_birth, birth_precision = v_birth_prec,
       death_date = v_death, death_precision = v_death_prec,
-      visibility = v_visibility, notes = v_notes, updated_at = now()
+      visibility = coalesce(v_visibility, visibility),
+      notes = case when v_has_notes then v_notes else notes end,
+      updated_at = now()
     where id = v_id;
     if v_old.name is distinct from v_name then
       v_summary := v_summary || jsonb_build_object('name', jsonb_build_object('from', v_old.name, 'to', v_name));
     end if;
-    insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
-    values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'person', v_id, 'update', v_summary);
+    if v_summary <> '{}'::jsonb then
+      insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
+      values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'person', v_id, 'update', v_summary);
+    end if;
   else
     insert into public.persons (name, country_code, birth_date, birth_precision,
       death_date, death_precision, visibility, notes)
-    values (v_name, v_country, v_birth, v_birth_prec, v_death, v_death_prec, v_visibility, v_notes)
+    values (v_name, v_country, v_birth, v_birth_prec, v_death, v_death_prec,
+      coalesce(v_visibility, 'public'), v_notes)
     returning id into v_id;
     insert into public.audit_log (actor_id, actor_email, entity, entity_id, action, summary)
     values (auth.uid(), nullif(auth.jwt() ->> 'email', ''), 'person', v_id, 'create',
@@ -409,10 +420,10 @@ begin
       implied_parent = coalesce((payload ->> 'implied_parent')::boolean, implied_parent),
       parent_end = coalesce(nullif(payload ->> 'parent_end', ''), parent_end),
       subject_kinds = coalesce(
-        case when payload ? 'subject_kinds' then array(select jsonb_array_elements_text(payload -> 'subject_kinds')) end,
+        case when jsonb_typeof(payload -> 'subject_kinds') = 'array' then array(select jsonb_array_elements_text(payload -> 'subject_kinds')) end,
         subject_kinds),
       object_kinds = coalesce(
-        case when payload ? 'object_kinds' then array(select jsonb_array_elements_text(payload -> 'object_kinds')) end,
+        case when jsonb_typeof(payload -> 'object_kinds') = 'array' then array(select jsonb_array_elements_text(payload -> 'object_kinds')) end,
         object_kinds),
       attrs_schema = coalesce(payload -> 'attrs_schema', attrs_schema),
       is_active = coalesce((payload ->> 'is_active')::boolean, is_active)
@@ -430,9 +441,9 @@ begin
       nullif(payload ->> 'label_zh', ''), coalesce(payload ->> 'label_en', ''),
       coalesce((payload ->> 'implied_parent')::boolean, false),
       coalesce(nullif(payload ->> 'parent_end', ''), 'subject'),
-      coalesce(case when payload ? 'subject_kinds' then array(select jsonb_array_elements_text(payload -> 'subject_kinds')) end,
+      coalesce(case when jsonb_typeof(payload -> 'subject_kinds') = 'array' then array(select jsonb_array_elements_text(payload -> 'subject_kinds')) end,
         '{}'::text[]),
-      coalesce(case when payload ? 'object_kinds' then array(select jsonb_array_elements_text(payload -> 'object_kinds')) end,
+      coalesce(case when jsonb_typeof(payload -> 'object_kinds') = 'array' then array(select jsonb_array_elements_text(payload -> 'object_kinds')) end,
         '{}'::text[]),
       coalesce(payload -> 'attrs_schema', '{}'::jsonb),
       coalesce((payload ->> 'is_active')::boolean, true));

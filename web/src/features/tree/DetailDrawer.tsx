@@ -204,7 +204,7 @@ export function DetailDrawer({ orgId, nameById, copyUrl, onClose, onFocus, canEd
     return () => {
       alive = false;
     };
-  }, [detail]);
+  }, [detail, orgId]);
 
   const changeStatus = async (fact: OrgFactRow) => {
     setStatusError(null);

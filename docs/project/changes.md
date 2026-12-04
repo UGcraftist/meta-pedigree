@@ -420,3 +420,17 @@ work to T-014 by name.
    notes, with loading/empty/error/permission states.
 9. **Grants/probe:** revoke public/anon before granting authenticated (the `0011` lesson); `write-probe` negatives
    cannot run in CI before T-023 (DR-0006), stated in the AC.
+10. **Roles/audit details:** `is_editor()` accepts `editor` and `admin` (the UI gate already did; recorded in
+    `security.md`). The facts audit trigger records **updates only** (`{field:{from,to}}`); creation is represented
+    by the existing publish/merge rows. This keeps one publish = one audit row (`write_probe.mjs` contract).
+
+### T-014a implementation log (2026-12-04)
+
+Applied `0012_entry_rpc` to dev after two re-pastes (the SQL editor served a cached copy once; a probe inserted a
+draft fact and found no audit row to confirm the new trigger). `make write-probe` → "write path ok";
+`make views-probe` → 24 tree_nodes, 5 edges, anon 401, search alias hit. Live checks: UI-created org (25/25) had a
+published `founded` fact and an org `create` audit; `electoral_alliance` registered/read/deleted with
+`parent_end`; disputed toggle published→disputed→published with `{status:{from,to}}` rows; relation form rejects a
+bad UUID/predicate/object/source with a list. 1024 px: station 760 px, `scrollWidth 1009`, Escape closes.
+`is_editor` admin widening is recorded in `security.md`. No-permission state is R2-only (`ux.md:137`); the station
+is editor-gated before it renders.

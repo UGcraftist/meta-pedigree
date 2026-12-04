@@ -131,18 +131,10 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
   );
 
   return (
-    <div
-      className="station-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-label="录入台"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') onClose();
-      }}
-    >
+    <div className="station-backdrop" role="dialog" aria-modal="true" aria-label="录入台">
       <div className="station">
         <header>
-          <h2>录入台</h2>
+          <h2>数据录入与核验台</h2>
           <button className="ghost" onClick={onClose} aria-label="关闭录入台">
             ×
           </button>

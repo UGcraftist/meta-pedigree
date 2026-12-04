@@ -237,6 +237,9 @@ export function mapEntryError(message: string): string {
   if (text.includes('unknown predicate')) return '谓词未注册或已停用，请先在词语表登记。';
   if (text.includes('inactive')) return '该谓词已停用。';
   if (text.includes('duplicate key')) return '编码已存在，请换一个。';
+  if (text.includes('does not accept')) return '谓词不接受这种主体/客体类型，请检查登记的主客体种类。';
+  if (text.includes('requires an object')) return '该谓词需要一个客体，请填写客体类型与 ID。';
+  if (text.includes('cannot extract elements')) return '数组字段格式不对（应传数组）。';
   if (text.includes('country_code')) return '国家代码格式不正确。';
   if (text.includes('not-null') || text.includes('null value in column')) return '有必填字段为空，请补全后再提交。';
   if (text.includes('violates check constraint')) return '字段组合不符合约束（例如日期与精度需同时填写）。';

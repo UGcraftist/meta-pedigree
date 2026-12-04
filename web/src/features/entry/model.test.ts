@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildOrgPayload,
   buildPersonPayload,
+  buildRelationPayload,
   buildRelationTypePayload,
   buildSourcePayload,
   mapEntryError,
@@ -97,6 +98,59 @@ describe('person / registry / source payloads', () => {
     expect(
       buildSourcePayload({ url: 'https://x.test/a', kind: 'article', title: '', author: '', page: '', quote: '' }).ok,
     ).toBe(true);
+  });
+});
+
+describe('relation payload', () => {
+  const base = {
+    subjectKind: 'org' as const,
+    subjectId: '11111111-1111-4111-8111-111111111111',
+    predicate: 'acquired',
+    objectKind: 'org' as const,
+    objectId: '22222222-2222-4222-8222-222222222222',
+    startYear: '2021',
+    endYear: '',
+    sourceUrl: 'https://example.com/deal',
+    sourceTitle: 'Deal',
+    noSource: false,
+    visibility: 'public' as const,
+  };
+
+  it('builds a fact payload with years, source and the three-end kinds', () => {
+    const built = buildRelationPayload(base);
+    expect(built.ok).toBe(true);
+    expect(built.payload).toMatchObject({
+      subject_kind: 'org',
+      subject_id: base.subjectId,
+      predicate_code: 'acquired',
+      object_kind: 'org',
+      object_id: base.objectId,
+      start_date: '2021-01-01',
+      start_precision: 'year',
+      end_precision: 'unknown',
+      sources: [{ url: 'https://example.com/deal', title: 'Deal' }],
+    });
+  });
+
+  it('rejects a bad UUID, a missing predicate, an empty object and a missing source', () => {
+    const built = buildRelationPayload({
+      ...base,
+      subjectId: 'not-a-uuid',
+      predicate: '',
+      objectKind: '',
+      objectId: '',
+      sourceUrl: '',
+    });
+    const joined = built.errors.join(' ');
+    expect(joined).toContain('UUID');
+    expect(joined).toContain('谓词');
+    expect(joined).toContain('来源');
+  });
+
+  it('accepts a single-ended fact with no object', () => {
+    const built = buildRelationPayload({ ...base, objectKind: '', objectId: '' });
+    expect(built.ok).toBe(true);
+    expect(built.payload).toMatchObject({ object_kind: null, object_id: null });
   });
 });
 
