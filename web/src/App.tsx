@@ -24,17 +24,15 @@ function TreeLoader() {
   const [relationTypes, setRelationTypes] = useState<RelationTypeMetaRow[]>(() =>
     syntheticData ? syntheticRelationTypes() : [],
   );
+  const [relationsError, setRelationsError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (data) return;
     let alive = true;
-    Promise.all([fetchTree(), fetchRelationEdges(), fetchRelationTypes()])
-      .then(([tree, edges, types]) => {
-        if (!alive) return;
-        setData(tree);
-        setRelations(edges);
-        setRelationTypes(types);
+    fetchTree()
+      .then((tree) => {
+        if (alive) setData(tree);
       })
       .catch((e: unknown) => {
         if (alive) setError(e instanceof ApiError ? e.message : String(e));
@@ -43,6 +41,28 @@ function TreeLoader() {
       alive = false;
     };
   }, [data]);
+
+  // The network read model loads after the tree: a missing/failed
+  // `relation_edges` must not blank the tree or the timeline (CR-014).
+  useEffect(() => {
+    if (!data || syntheticData) return;
+    let alive = true;
+    Promise.all([fetchRelationEdges(), fetchRelationTypes()])
+      .then(([edges, types]) => {
+        if (!alive) return;
+        setRelations(edges);
+        setRelationTypes(types);
+        setRelationsError(null);
+      })
+      .catch((e: unknown) => {
+        if (!alive) return;
+        setRelations([]);
+        setRelationsError(e instanceof ApiError ? e.message : String(e));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [data, syntheticData]);
 
   if (error) {
     return (
@@ -68,7 +88,7 @@ function TreeLoader() {
       </main>
     );
   }
-  return <TreeScreen data={data} relations={relations} relationTypes={relationTypes} />;
+  return <TreeScreen data={data} relations={relations} relationTypes={relationTypes} relationsError={relationsError} />;
 }
 
 function Gate() {

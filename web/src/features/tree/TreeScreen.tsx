@@ -37,10 +37,12 @@ export function TreeScreen({
   data,
   relations,
   relationTypes,
+  relationsError,
 }: {
   data: TreeData;
   relations: RelationEdgeRow[];
   relationTypes: RelationTypeMetaRow[];
+  relationsError: string | null;
 }) {
   const { signOut } = useAuth();
   const [theme, toggleTheme] = useTheme();
@@ -66,6 +68,9 @@ export function TreeScreen({
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
+  const prevTransformRef = useRef<d3.ZoomTransform | null>(null);
+  const lastFocusRef = useRef<string | null>(null);
+  const mountedRef = useRef(false);
   const [box, setBox] = useState({ width: 900, height: 600 });
 
   const forest = useMemo(() => buildForest(data.nodes, data.edges), [data]);
@@ -208,6 +213,21 @@ export function TreeScreen({
     d3.select(svg).transition().duration(220).call(z.transform, d3.zoomIdentity.scale(k));
   }, []);
 
+  // CR-014 #6: Esc restores the exact previous view. Snapshot the zoom transform
+  // when a focus is set by the user; a deep-linked focus has no previous view.
+  useEffect(() => {
+    if (focusId && lastFocusRef.current === null) {
+      const svg = svgRef.current as (SVGSVGElement & { __zoom?: d3.ZoomTransform }) | null;
+      prevTransformRef.current = mountedRef.current ? (svg?.__zoom ?? null) : null;
+    }
+    if (!focusId && lastFocusRef.current !== null && prevTransformRef.current && zoomRef.current && svgRef.current) {
+      d3.select(svgRef.current).transition().duration(180).call(zoomRef.current.transform, prevTransformRef.current);
+      prevTransformRef.current = null;
+    }
+    lastFocusRef.current = focusId;
+    mountedRef.current = true;
+  }, [focusId]);
+
   useEffect(() => {
     if (view !== 'tree' || table) return; // canvas unmounted: nothing to arm
     const svg = svgRef.current;
@@ -262,8 +282,8 @@ export function TreeScreen({
           <div className="switcher" role="tablist" aria-label="视图切换">
             <button
               role="tab"
-              aria-selected={view !== 'timeline'}
-              className={view !== 'timeline' ? 'on' : ''}
+              aria-selected={view === 'tree'}
+              className={view === 'tree' ? 'on' : ''}
               onClick={() => setView('tree')}
             >
               谱系树
@@ -332,6 +352,7 @@ export function TreeScreen({
             nodes={data.nodes}
             relations={relations}
             relationTypes={relationTypes}
+            relationsError={relationsError}
             focusId={focusId}
             onFocus={focusNode}
           />

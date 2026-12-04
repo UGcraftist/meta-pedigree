@@ -193,3 +193,5 @@ th { background: var(--paper-2); font-weight: 600; }
 .legend-line.allied { border-top: 2px dotted var(--sage); }
 .legend-line.related { border-top: 2px dotted var(--muted); }
 .legend-line.unknown { border-top: 2px dashed var(--muted); }
+.legend-line.allied { border-top: 2px dashed var(--sage); }
+.net-edge.allied { stroke-dasharray: 8 3 2 3; }

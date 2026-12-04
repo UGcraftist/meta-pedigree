@@ -33,6 +33,7 @@ operators and error shapes.
 |---|---|---|
 | `GET tree_nodes?order=depth.asc,name.asc` | whole pedigree skeleton: name, country, founded, depth, root flag, child/parent counts | US-004 |
 | `GET tree_edges?parent_org_id=eq.<id>` | children of one node for expand/collapse + relation type/date | US-004, US-012 |
+| `GET relation_edges?select=*&order=predicate_code` | S-04 network: every published public org→org relation with raw ends, registry label and `implied_parent` (0010, CR-014) | US-017 |
 | `GET org_detail?id=eq.<id>` | org row + **published and disputed** facts with sources as JSON (detail panel) | US-001, US-002, US-004, US-008 |
 | `GET person_detail?id=eq.<id>` | person row + **published and disputed** facts with sources as JSON (S-07 person screen, T-024); same fact shape as `org_detail` | US-009 |
 | `GET orgs?name=ilike.*q*&kind=eq.company` | name search and facet filter (until T-013 adds `search_orgs`) | US-005, US-008, US-014 |

@@ -81,6 +81,8 @@ export function syntheticRelationTypes(): RelationTypeMetaRow[] {
     label_zh: predicate.label,
     label_en: null,
     implied_parent: predicate.implied,
+    subject_kinds: ['org'],
+    object_kinds: ['org'],
   }));
 }
 

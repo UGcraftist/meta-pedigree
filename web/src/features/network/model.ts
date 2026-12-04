@@ -33,6 +33,8 @@ export interface NetworkEdge {
   factIds: string[];
   count: number;
   dates: string[];
+  /** bundle index within the same unordered pair (0 for the first edge) */
+  offset: number;
 }
 
 export interface NetworkModel {
@@ -89,7 +91,18 @@ export function buildNetwork(
       factIds: [relation.fact_id],
       count: 1,
       dates: relation.relation_date ? [relation.relation_date] : [],
+      offset: 0,
     });
+  }
+
+  // Parallel same-pair edges would be painted on top of each other; give each
+  // an index so the screen can offset it perpendicular to the line.
+  const pairCounts = new Map<string, number>();
+  for (const edge of aggregated.values()) {
+    const pair = pairKey(edge.a, edge.b);
+    const index = pairCounts.get(pair) ?? 0;
+    edge.offset = index;
+    pairCounts.set(pair, index + 1);
   }
 
   const neighbours = new Map<string, Set<string>>();
@@ -129,6 +142,8 @@ export function buildNetwork(
  */
 export function chainFor(model: NetworkModel, focus: string | null): Set<string> {
   if (!focus) return new Set();
+  // The network is org-only: a person/unknown UUID must dim nothing at all.
+  if (!model.nodes.some((node) => node.id === focus)) return new Set();
   const parents = new Map<string, Set<string>>();
   const children = new Map<string, Set<string>>();
   for (const edge of model.edges) {

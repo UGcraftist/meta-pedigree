@@ -13,6 +13,7 @@ interface NetworkScreenProps {
   nodes: TreeNodeRow[];
   relations: RelationEdgeRow[];
   relationTypes: RelationTypeMetaRow[];
+  relationsError: string | null;
   focusId: string | null;
   onFocus: (id: string | null) => void;
 }
@@ -20,8 +21,25 @@ interface NetworkScreenProps {
 const WIDTH = 1100;
 const HEIGHT = 760;
 
-export function NetworkScreen({ nodes, relations, relationTypes, focusId, onFocus }: NetworkScreenProps) {
-  const model = useMemo(() => buildNetwork(nodes, relations, relationTypes), [nodes, relations, relationTypes]);
+export function NetworkScreen({
+  nodes,
+  relations,
+  relationTypes,
+  relationsError,
+  focusId,
+  onFocus,
+}: NetworkScreenProps) {
+  // The legend must only list relations this view can actually show: org→org.
+  const registry = useMemo(
+    () =>
+      relationTypes.filter(
+        (type) =>
+          ((type.subject_kinds ?? []).length === 0 || type.subject_kinds?.includes('org')) &&
+          (type.object_kinds ?? []).includes('org'),
+      ),
+    [relationTypes],
+  );
+  const model = useMemo(() => buildNetwork(nodes, relations, registry), [nodes, relations, registry]);
   const [seed, setSeed] = useState(1);
   const layout = useMemo(() => layoutNetwork(model, seed), [model, seed]);
   const chain = useMemo(() => chainFor(model, focusId), [model, focusId]);
@@ -94,6 +112,11 @@ export function NetworkScreen({ nodes, relations, relationTypes, focusId, onFocu
 
   return (
     <div className="network">
+      {relationsError && (
+        <p className="error" role="alert">
+          {relationsError}
+        </p>
+      )}
       <div className="network-tools">
         <span className="muted">
           布局已冻结（paused layout） · {model.nodes.length} 个组织 · {model.edges.length} 条聚合关系
@@ -120,15 +143,21 @@ export function NetworkScreen({ nodes, relations, relationTypes, focusId, onFocu
               const to = layout.get(edge.to);
               if (!from || !to) return null;
               const inActive = active === null || (active.has(edge.from) && active.has(edge.to));
+              const dx = to.x - from.x;
+              const dy = to.y - from.y;
+              const length = Math.hypot(dx, dy) || 1;
+              const shift = edge.offset * 7;
+              const ox = (-dy / length) * shift;
+              const oy = (dx / length) * shift;
               return (
                 <line
                   key={edge.key}
-                  x1={from.x}
-                  y1={from.y}
-                  x2={to.x}
-                  y2={to.y}
+                  x1={from.x + ox}
+                  y1={from.y + oy}
+                  x2={to.x + ox}
+                  y2={to.y + oy}
                   className={`net-edge ${edgeStyle(edge.predicate)}${inActive ? '' : ' dim'}`}
-                  markerEnd="url(#net-arrow)"
+                  markerEnd={edge.impliedParent ? 'url(#net-arrow)' : undefined}
                 >
                   <title>
                     {edge.label} · {nameById.get(edge.from) ?? edge.from} → {nameById.get(edge.to) ?? edge.to} ·{' '}
@@ -149,7 +178,8 @@ export function NetworkScreen({ nodes, relations, relationTypes, focusId, onFocu
               const inActive = active === null || active.has(node.id);
               const isFocus = focusId === node.id;
               const isChain = chain.has(node.id);
-              const showLabel = scale > 0.85 || isFocus || isChain || hovered === node.id;
+              // Label thinning: at low zoom only the active/focused names show.
+              const showLabel = scale >= 1.15 || isFocus || isChain || hovered === node.id;
               return (
                 <g
                   key={node.id}

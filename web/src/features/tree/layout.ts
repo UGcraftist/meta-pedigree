@@ -12,12 +12,9 @@ export const PREDICATE_LABEL: Record<string, string> = {
   split_from: '拆分自',
   controlled_by: '受控于',
   merged_into: '并入',
-  parent_of: '母公司',
-  subsidiary_of: '子公司',
-  spin_out_of: '分拆自',
 };
 
-const PRIORITY = ['controlled_by', 'acquired', 'merged_into', 'parent_of', 'subsidiary_of', 'split_from', 'spin_out_of'];
+const PRIORITY = ['controlled_by', 'acquired', 'merged_into', 'split_from'];
 
 function rank(predicate: string): number {
   const i = PRIORITY.indexOf(predicate);

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { RelationEdgeRow, TreeNodeRow } from '../../lib/types';
 import { buildNetwork, chainFor, edgeStyle, layoutNetwork, orient } from './model';
 
+const NETWORK_PREDICATES_UNDER_TEST = ['acquired', 'split_from', 'controlled_by', 'related_to'];
+
 function node(id: string, name = id): TreeNodeRow {
   return {
     id,
@@ -78,6 +80,14 @@ describe('buildNetwork', () => {
     expect(model.edges.find((edge) => edge.predicate === 'related_to')!.count).toBe(1);
   });
 
+  it('assigns a bundle offset when several predicates share the same pair', () => {
+    const model = buildNetwork(NODES, [
+      relation({ subject_id: 'a', object_id: 'b', predicate_code: 'acquired' }),
+      relation({ subject_id: 'a', object_id: 'b', predicate_code: 'related_to', implied_parent: false }),
+    ]);
+    expect(model.edges.map((edge) => edge.offset).sort()).toEqual([0, 1]);
+  });
+
   it('captures the undirected hover neighbourhood and the predicates present', () => {
     const model = buildNetwork(NODES, [
       relation({ subject_id: 'a', object_id: 'b', predicate_code: 'acquired' }),
@@ -123,6 +133,11 @@ describe('chainFor (FR-012)', () => {
     expect([...chainFor(mixed, 'd')]).toEqual(['d']);
   });
 
+  it('returns an empty chain for a person/unknown id (the network is org-only)', () => {
+    const person = 'a6c200b4-3e09-538b-a19f-cd8ba5fd9d92';
+    expect(chainFor(lineage, person).size).toBe(0);
+  });
+
   it('terminates on a cycle and handles no focus', () => {
     const cycle = buildNetwork(NODES, [
       relation({ subject_id: 'a', object_id: 'b', predicate_code: 'acquired' }),
@@ -153,6 +168,25 @@ describe('layoutNetwork', () => {
       expect(point.y).toBeGreaterThanOrEqual(0);
       expect(point.y).toBeLessThanOrEqual(760);
     }
+  });
+
+  it('fits a dense 100-org/700-edge graph inside the viewport (guards normalisation)', () => {
+    const nodes = Array.from({ length: 100 }, (_, i) => node(`n-${i}`, `N${i}`));
+    const relations = Array.from({ length: 700 }, (_, i) =>
+      relation({
+        subject_id: `n-${i % 100}`,
+        object_id: `n-${(i * 37 + 11) % 100}`,
+        predicate_code: NETWORK_PREDICATES_UNDER_TEST[i % NETWORK_PREDICATES_UNDER_TEST.length],
+      }),
+    );
+    const dense = buildNetwork(nodes, relations);
+    const positions = layoutNetwork(dense, 3);
+    const xs = [...positions.values()].map((p) => p.x);
+    const ys = [...positions.values()].map((p) => p.y);
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(1100);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(760);
   });
 
   it('changes the picture for the next seed (重排)', () => {
