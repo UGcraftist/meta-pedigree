@@ -78,6 +78,7 @@ export async function fetchOrgFactFacets(): Promise<OrgFactFacetRow[]> {
       .from('facts')
       .select('subject_id,certainty,no_source')
       .eq('subject_kind', 'org')
+      .neq('predicate_code', 'also_known_as')
       .in('status', ['published', 'disputed'])
       .eq('visibility', 'public')
       .order('id')

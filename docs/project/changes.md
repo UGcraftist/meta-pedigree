@@ -367,12 +367,12 @@ are applied), which would trip T-023's CLI history adoption.
    the network/edge surfaces later.
 3. **Split T-013:** **T-013a** (two-way) = the `tree_nodes` axes (time/region/kind), `f` parsing, missing
    counts, zero-result, reset, and filters flowing to every rendering; **T-013b** (one-way) = search over
-   orgs/persons/aliases, the confidence/source axes (facts with embedding), `pushState` history, and migration
+   orgs/persons/aliases, the confidence/source axes (paged `facts` surface, no embed), `pushState` history, and migration
    **`0011_search`** (renumbered from the reserved `0007`). Both acceptances are written in `plan.md`.
 4. **FR-024 history is T-013b's:** the `HistoryPort` gains a push mode; search→focus pushes, Esc restores the
    snapshot without pushing. `urlState.ts`'s stale "FR-024/T-012" citation is corrected.
 5. **`org_facets` is dropped:** region/kind/time come from `tree_nodes`; confidence/source use the already
-   documented `facts`/`sources` read surface with embedding (editor session), not 24 per-org fetches.
+   documented `facts` read surface (`subject_id, certainty, no_source`; editor session), not 24 per-org fetches.
 6. **`f` is not sorted:** the parser keeps author order (T-009 contract); duplicates are deduped in place.
    Vocabulary validation lives in the feature model, not `urlState`; the sanitised value is written back.
 7. **`pg_trgm`:** before writing `0011_search`, confirm the extension's schema on the dev project and set the

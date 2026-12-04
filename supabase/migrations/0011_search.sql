@@ -17,6 +17,9 @@ begin;
 
 create schema if not exists extensions;
 create extension if not exists pg_trgm with schema extensions;
+-- `security invoker` + a pinned search_path means the caller needs USAGE on the
+-- schema that holds pg_trgm; do not rely on the platform's default grant.
+grant usage on schema extensions to authenticated;
 
 -- Resolve unqualified operator classes against whichever schema holds pg_trgm.
 set local search_path = public, extensions, pg_temp;

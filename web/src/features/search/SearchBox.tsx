@@ -137,6 +137,7 @@ export function SearchBox({ onPick }: SearchBoxProps) {
             <p className="muted">没有匹配的组织或人物。</p>
           ) : (
             <>
+              {pending && <p className="muted">搜索中…</p>}
               {group('组织', orgs)}
               {group('人物', persons)}
             </>
