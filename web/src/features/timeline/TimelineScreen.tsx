@@ -170,14 +170,14 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
             applyWindow();
           }}
         >
-          <span className="muted">时间窗</span>
+          <span className="muted">时间窗（含关系日期）</span>
           <label>
             起
             <input
               value={fromInput}
               inputMode="numeric"
               maxLength={4}
-              aria-label="起始年份"
+              aria-label="时间窗起始年份"
               onChange={(e) => setFromInput(e.target.value)}
               placeholder="YYYY"
             />
@@ -188,12 +188,12 @@ export function TimelineScreen({ data, focusId, onFocus, time, onTime }: Timelin
               value={toInput}
               inputMode="numeric"
               maxLength={4}
-              aria-label="结束年份"
+              aria-label="时间窗结束年份"
               onChange={(e) => setToInput(e.target.value)}
               placeholder="YYYY"
             />
           </label>
-          <button className="ghost" type="submit">
+          <button className="ghost" type="submit" aria-label="应用时间窗">
             应用
           </button>
           <button className="ghost" type="button" onClick={() => onTime(null)} disabled={window === null}>

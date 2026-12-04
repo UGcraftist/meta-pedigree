@@ -345,3 +345,44 @@ render without a code change). `ux.md:120` also promises the back-button history
 10. **FR-024 → T-013**: `ux.md:120` corrected (back-button history is T-013); T-012 does not own `pushState`.
 11. **Plan row**: Requirement column gains FR-025 (and FR-009 via the registry legend); estimate 1.0 → 2.0.
 12. **Door**: one-way (new view + migration + owner paste); owner approves the PR before merge.
+
+## CR-015 — S-05/S-06: alias as sourced facts, filter semantics, split T-013
+
+**Context.** The T-013 plan assumed (a) orgs have aliases, (b) `replaceState` is enough for FR-024, (c) the
+six filter axes have agreed meanings, and (d) `org_facets` is needed. The advisor read found: `orgs` has no
+`aliases` column (`0001_init.sql:95-117`; only persons do), the seed has one person with no aliases, an
+unsourced alias column would open a second unsourced-claim surface, `replaceState` contradicts FR-024's
+"back navigation intact", confidence/source/relation-type are undefined or edge-level, and the facet data is
+already reachable from `facts`/`sources`/`fact_sources` with 1–2 requests. `0007` is also out of order (0008–0010
+are applied), which would trip T-023's CLI history adoption.
+
+**Decision (UGcraftist, 2026-12-04).**
+1. **Aliases are sourced facts, not a column (route B).** A registry predicate `also_known_as` (subject
+   org/person, `object_kinds: []`, attrs schema `{alias}`) carries one alias per fact with its sources; the
+   seed gains real, sourced alias facts. Search joins those facts. No `alter table orgs`, so the one-way door
+   stays "function + extension + indexes".
+2. **Filter axes (S-06):** `time` = founding-year overlap; `region` = `country_code`; `kind` = org kind;
+   `confidence` = `facts.certainty` (exact/approximate); `source` = `facts.no_source` (has none / has some),
+   not a source-kind rollup; **relation type is not an org filter** (it would orphan children); it belongs to
+   the network/edge surfaces later.
+3. **Split T-013:** **T-013a** (two-way) = the `tree_nodes` axes (time/region/kind), `f` parsing, missing
+   counts, zero-result, reset, and filters flowing to every rendering; **T-013b** (one-way) = search over
+   orgs/persons/aliases, the confidence/source axes (facts with embedding), `pushState` history, and migration
+   **`0011_search`** (renumbered from the reserved `0007`). Both acceptances are written in `plan.md`.
+4. **FR-024 history is T-013b's:** the `HistoryPort` gains a push mode; search→focus pushes, Esc restores the
+   snapshot without pushing. `urlState.ts`'s stale "FR-024/T-012" citation is corrected.
+5. **`org_facets` is dropped:** region/kind/time come from `tree_nodes`; confidence/source use the already
+   documented `facts`/`sources` read surface with embedding (editor session), not 24 per-org fetches.
+6. **`f` is not sorted:** the parser keeps author order (T-009 contract); duplicates are deduped in place.
+   Vocabulary validation lives in the feature model, not `urlState`; the sanitised value is written back.
+7. **`pg_trgm`:** before writing `0011_search`, confirm the extension's schema on the dev project and set the
+   function's pinned `search_path` accordingly (Supabase often installs it in `extensions`); otherwise the
+   operator will not resolve at paste time. The function grants follow `0006`: revoke from public/anon, grant
+   authenticated; `search_entities` replaces the `search_orgs` name (a plan sketch, not a shipped contract).
+8. **AC honesty:** the person group has one seed person and aliases only arrive with the new facts; the
+   real-data multi-result/alias demo is stated where it is on-screen vs unit-test-only; T-016 keeps the
+   no-results/zero-result screens. Estimate T-013a 1.0 + T-013b 1.5 (was 0.5).
+9. **Door:** T-013a two-way (no schema); T-013b one-way (extension + function + indexes + owner paste + PR approval).
+10. **Filtered set is a view, not an existence test:** a focused object hidden by a filter keeps its drawer
+    (org/person decided from the full data), and the table's parent column reads the full graph (header says
+    “全部”) instead of reporting a hidden parent as “根节点”. Written into the T-013a AC and ux.md.

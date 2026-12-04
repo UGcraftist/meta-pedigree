@@ -194,3 +194,9 @@ th { background: var(--paper-2); font-weight: 600; }
 .legend-line.allied { border-top: 2px dotted var(--sage); }
 .legend-line.related { border-top: 2px dotted var(--muted); }
 .legend-line.unknown { border-top: 2px dashed var(--muted); }
+
+/* T-013a: S-06 filter panel (D1 tokens, matches the time-window control) */
+.filters { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 10px; font-size: 13px; }
+.filters label { display: inline-flex; gap: 4px; align-items: center; }
+.filters input, .filters select { padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); font: inherit; }
+.filters input[aria-label='筛选起始年份'], .filters input[aria-label='筛选结束年份'] { width: 64px; }

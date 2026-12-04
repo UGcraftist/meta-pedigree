@@ -3,8 +3,10 @@
  * active filters and the compare set — on one route, in the query string.
  * The hash is never touched. Parsing never throws and never guesses:
  *   - a value that cannot be parsed is dropped, naming its key and raw text;
- *   - a value for a filter/view that this build cannot apply is preserved
- *     byte-for-byte and reported as "not applied yet", never rewritten;
+ *   - a value for a view that this build cannot apply is preserved
+ *     byte-for-byte and reported as "not applied yet", never rewritten (the
+ *     filter vocabulary is validated by the feature, which writes the accepted
+ *     parts back through the controller);
  *   - a repeated key is dropped as a whole (never first-wins).
  * Writing uses `replaceState` (no history entry in M1; the back-button view
  * history is M2, FR-024/T-012) and only when the canonical string changes.
@@ -19,7 +21,7 @@ export interface UrlState {
   focus: string | null;
   /** Raw `t` value; applied on the timeline view (T-011/CR-013). */
   time: string | null;
-  /** Raw `f` value, preserved byte-for-byte until T-013 applies it. */
+  /** Raw `f` value; S-06 validates the vocabulary and sanitises it (T-013a). */
   filters: string | null;
   compare: string[];
 }
@@ -158,8 +160,9 @@ export function parseUrlState(search: string): ParsedUrlState {
       drops.push({ key: 'f', raw: filtersRaw, reason: 'unparseable' });
       notices.push({ key: 'f', text: `参数 f=${filtersRaw} 不是 axis:value 列表，已忽略。` });
     } else {
+      // Applied by S-06 (T-013a); the feature validates the vocabulary and
+      // writes the sanitised value back (CR-015).
       state.filters = filtersRaw;
-      notices.push({ key: 'f', text: `筛选 f=${filtersRaw} 由 T-013 应用，当前未按它过滤（参数已保留）。` });
     }
   }
 
