@@ -305,13 +305,13 @@ begin
       insert into public.facts (subject_kind, subject_id, predicate_code,
         start_date, start_precision, certainty, qualifier, visibility, no_source, status, created_by)
       values ('org', v_id, 'founded', v_founded, v_founded_prec, 'exact', 'exact',
-        v_visibility, v_no_source, 'published', auth.uid())
+        coalesce(v_visibility, 'public'), v_no_source, 'published', auth.uid())
       returning id into v_fact;
       perform public.entry_sources(v_fact, payload -> 'sources', v_no_source);
     else
       update public.facts set
         start_date = v_founded, start_precision = v_founded_prec,
-        visibility = v_visibility, no_source = v_no_source
+        visibility = coalesce(v_visibility, visibility), no_source = v_no_source
       where id = v_fact;
       perform public.entry_sources(v_fact, payload -> 'sources', v_no_source);
     end if;
