@@ -31,7 +31,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 | T-013a | S-06 filters over `tree_nodes`: time/region/kind combined, `f` in the URL (author order preserved), missing counts, zero-result + reset, filters flow to every rendering (tree/table/timeline/network) | M2 | none | FR-005 (screen half),023 | S-06 | DR-0001 | 1.0 | T-010 | done (merged via PR #18) |
 | T-013b | S-05 search + fact-derived filters: `0011_search` (`search_entities` over orgs/persons/aliases-as-sourced-facts), confidence/source axes, `pushState` history (FR-024), alias-hit and person-vs-org groups | M2 | none | FR-005,023,024 | S-05 | DR-0001 | 1.5 | T-013a | done (merged via PR #20) |
 | T-014a | S-10 entry station (overlay): `entry_rpc` (registry `parent_end`, `upsert_org/person/relation_type/source`, `set_fact_status`, facts audit trigger), org/person/relation/source/registry forms, dangling-id + human error mapping, per-object history; calls T-007 RPCs | M2 | one-way (`entry_rpc`) | FR-006,007,008,009 | S-10 | DR-0003, DR-0005, CR-016 | 1.00 | T-007 | todo |
-| T-014b | S-10 follow-up: registry-editor no-deploy demo (de-hardcode polarity/labels/classes), same-name candidates + merge decision, stance axes, global audit tab | M2 | none | FR-009,014,013 | S-10 | DR-0003, CR-016 | 1.00 | T-014a | todo |
+| T-014b | S-10 follow-up: **prefilled edit forms for org/person** (T-014a ships create + RPC revise only), registry-editor no-deploy demo (de-hardcode polarity/labels/classes), same-name candidates + merge decision, stance axes, global audit tab | M2 | none | FR-009,014,013,006 | S-10 | DR-0003, CR-016 | 1.25 | T-014a | todo |
 | T-015 | Share/export: URL snapshot + PNG/SVG export with source appendix, CSV/JSON subset export (Should — build only after Must is green) | M2 | none | FR-027,028 (Should) | S-06 | DR-0001 | 1.0 | T-012 | todo |
 | T-016 | S-08 error/empty states (empty tree, no results, failed save) | M2 | none | — | S-08 | DR-0001 | 0.5 | T-013b | todo |
 | T-017 | Expand seeds to 100 orgs + persons + relations; party fixture (FR-011 fields, China/US axes); data quality run（FR-017 的人物屏在 T-024；as-of per fact 见 CR-010） | M2 | none | FR-010,011,024 | — | DR-0003 | 2.0 | T-014b | todo |
@@ -143,6 +143,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - 1024 px: overlay usable without horizontal scroll; loading/empty/error/permission states present.
 
 ### T-014b acceptance criteria
+- **S-10's edit half:** org and person get prefilled edit forms (loading an existing row, presence-based save, no blind overwrite); T-014a deliberately ships create + RPC-level revise only.
 - Registry editor de-hardcodes the three remaining client sites (polarity, labels, classes) so an unknown code still renders safely; the no-deploy demo is repeated end-to-end.
 - Same-name orgs show candidate suggestions and record a decision (`audit_log` action `merge`, `summary={decision, candidates[], source_id}`) **without** merging rows; the limitation is written in the AC (CR-016).
 - Stance axes can be created/attached through the station (`upsert_stance` path); the global audit tab lists recent entries.

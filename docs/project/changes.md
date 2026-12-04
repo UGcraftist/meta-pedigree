@@ -423,11 +423,18 @@ work to T-014 by name.
 10. **Roles/audit details:** `is_editor()` accepts `editor` and `admin` (the UI gate already did; recorded in
     `security.md`). The facts audit trigger records **updates only** (`{field:{from,to}}`); creation is represented
     by the existing publish/merge rows. This keeps one publish = one audit row (`write_probe.mjs` contract).
+11. **Edit forms are T-014b:** T-014a ships create + RPC-level revise only. The station's ID field was removed
+    after review found a blind-overwrite hazard; T-014b adds prefilled edit forms (loading the row, presence-based
+    save). The SQL revise is presence-based today, so the API cannot blind-overwrite either.
+12. **Accepted R1 limitation:** the "changed founded year needs a source" RPC checks that the `sources` array is
+    non-empty, not that an element carries a URL (`sources:[{}]`). The web builder cannot emit that shape and the
+    S-10 form validates URLs; hardening (`exists … url <> ''`) is recorded for T-014b rather than a fourth paste.
 
 ### T-014a implementation log (2026-12-04)
 
-Applied `0012_entry_rpc` to dev after two re-pastes (the SQL editor served a cached copy once; a probe inserted a
-draft fact and found no audit row to confirm the new trigger). `make write-probe` → "write path ok";
+Applied `0012_entry_rpc` to dev after several re-pastes (the SQL editor served a cached copy once; a probe inserted a
+draft fact and found no audit row to confirm the new trigger). The final applied version is the presence-based
+revise (blind-edit fix). `make write-probe` → "write path ok";
 `make views-probe` → 24 tree_nodes, 5 edges, anon 401, search alias hit. Live checks: UI-created org (25/25) had a
 published `founded` fact and an org `create` audit; `electoral_alliance` registered/read/deleted with
 `parent_end`; disputed toggle published→disputed→published with `{status:{from,to}}` rows; relation form rejects a
