@@ -217,7 +217,9 @@ row able to reach it.
 1. **Fixture is Marc Raibert**, two contiguous dated roles (MIT 1986–1992 → Boston Dynamics 1992–2022),
    both `worked_at` person → org, both sourced, `attrs.role` filled. No org is added, so `tree_nodes`
    stays 24 and `tree_edges` stays 5; the two worked_at facts do appear in MIT's and Boston Dynamics'
-   `org_detail` payloads (additive; the probe's counts move from 33 to 35 facts / 34 to 36 URL-sourced).
+   `org_detail` payloads (additive). Verified on dev 2026-12-04: 35 unique facts; org_detail payloads carry
+   42 fact rows, 39 of them with a URL source (the earlier "36" estimate ignored the fact that a
+   multi-org fact appears once per payload).
 2. **What the screen shows**: role timeline with org links, `attrs.role` titles, per-source provenance,
    "最近确认" for the latest role, and the gap-band machinery. The gap band is **not** rendered for this
    fixture (the two stints touch); it is exercised by `roleTimeline` unit tests for five cases: separated,
@@ -235,3 +237,18 @@ row able to reach it.
    both anon 401 and authenticated 200. Migration number comes from `data-model.md`'s ledger.
 6. **Door**: one-way (new view + data), so UGcraftist approves the PR before merge; the PR carries the
    `role_table_grants` receipt after `0009` is applied to dev.
+
+**Implementation (2026-12-04).** `0009_person_detail` applied to dev (first paste committed; a second paste
+failed harmlessly at `create view` and rolled back inside the `begin … commit`). `make seed` → 35 facts /
+1 person; `make views-probe` green: tree_nodes 24, tree_edges 5, org_detail 24, person_detail 1, two dated
+`worked_at` roles resolving MIT and Boston Dynamics, `attrs.role` non-empty, anon 401 on the four views and on
+`facts_for`, authenticated 200 on all four. Real-browser pass at 1024 px (drawer stacks under the tree, no
+horizontal overflow, precision letters, sources and 最近确认 shown); loading state captured during the request;
+network failure driven through CDP interception shows `读取 person_detail 失败 … 重试` and **not** the
+"已忽略该焦点" banner (postgrest-js retries network errors three times before surfacing, so the error appears
+after ~7 s — that is the client's retry policy, not a stuck spinner). Independent review (deepseek-flash,
+fresh context): agree-with-changes; the AC-evidence item stays open only for the `role_table_grants` receipt.
+Fixed in `ccb172e` + `6eba02c`: running-coverage gap bands (a long earlier role hides later holes), no band
+while an undated role exists, person→org orientation guard, day-granular FR-019 boundary, `onLoaded` clears a
+stale ignored-focus banner, precision letters, gap label no longer overstates a covered day, probe pins the
+1992–2004 org→org range, ledger row order, deferred-state wording in plan/CR.
