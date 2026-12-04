@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { searchEntities, type SearchHitRow } from '../../lib/api';
+import { groupHits } from './model';
 
 interface SearchBoxProps {
   onPick: (id: string) => void;
@@ -15,11 +16,14 @@ export function SearchBox({ onPick }: SearchBoxProps) {
   const [hits, setHits] = useState<SearchHitRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== '/') return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -33,8 +37,15 @@ export function SearchBox({ onPick }: SearchBoxProps) {
       event.preventDefault();
       inputRef.current?.focus();
     };
+    const onDown = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) setOpen(false);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('mousedown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('mousedown', onDown);
+    };
   }, []);
 
   useEffect(() => {
@@ -42,8 +53,10 @@ export function SearchBox({ onPick }: SearchBoxProps) {
     if (q === '') {
       setHits([]);
       setError(null);
+      setPending(false);
       return;
     }
+    setPending(true);
     let alive = true;
     const timer = window.setTimeout(() => {
       searchEntities(q)
@@ -51,10 +64,12 @@ export function SearchBox({ onPick }: SearchBoxProps) {
           if (!alive) return;
           setHits(rows);
           setError(null);
+          setPending(false);
         })
         .catch((e: unknown) => {
           if (!alive) return;
           setError(e instanceof Error ? e.message : String(e));
+          setPending(false);
         });
     }, 200);
     return () => {
@@ -63,8 +78,7 @@ export function SearchBox({ onPick }: SearchBoxProps) {
     };
   }, [query]);
 
-  const orgs = hits.filter((hit) => hit.entity_kind === 'org');
-  const persons = hits.filter((hit) => hit.entity_kind === 'person');
+  const { orgs, persons } = groupHits(hits);
 
   const pick = (hit: SearchHitRow) => {
     setOpen(false);
@@ -90,11 +104,12 @@ export function SearchBox({ onPick }: SearchBoxProps) {
     );
 
   return (
-    <div className="search">
+    <div className="search" ref={containerRef}>
       <input
         ref={inputRef}
         value={query}
         aria-label="搜索组织或人物"
+        aria-expanded={open}
         placeholder="搜索组织或人物（/ 聚焦）"
         onChange={(e) => {
           setQuery(e.target.value);
@@ -103,17 +118,21 @@ export function SearchBox({ onPick }: SearchBoxProps) {
         onFocus={() => setOpen(true)}
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
+            // Closing the results must not also clear the focused object.
+            e.stopPropagation();
             setOpen(false);
             inputRef.current?.blur();
           }
         }}
       />
       {open && query.trim() !== '' && (
-        <div className="search-results">
+        <div className="search-results" aria-live="polite">
           {error ? (
             <p className="error" role="alert">
               {error}
             </p>
+          ) : pending && hits.length === 0 ? (
+            <p className="muted">搜索中…</p>
           ) : hits.length === 0 ? (
             <p className="muted">没有匹配的组织或人物。</p>
           ) : (

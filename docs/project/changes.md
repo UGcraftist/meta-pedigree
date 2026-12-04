@@ -362,7 +362,7 @@ are applied), which would trip T-023's CLI history adoption.
    seed gains real, sourced alias facts. Search joins those facts. No `alter table orgs`, so the one-way door
    stays "function + extension + indexes".
 2. **Filter axes (S-06):** `time` = founding-year overlap; `region` = `country_code`; `kind` = org kind;
-   `confidence` = `facts.certainty` (exact/approximate); `source` = `facts.no_source` (has none / has some),
+   `confidence` = the schema enum `facts.certainty` (exact/circa/before/after/between/unknown — not a guessed exact/approximate pair); `source` = `facts.no_source` (has none / has some),
    not a source-kind rollup; **relation type is not an org filter** (it would orphan children); it belongs to
    the network/edge surfaces later.
 3. **Split T-013:** **T-013a** (two-way) = the `tree_nodes` axes (time/region/kind), `f` parsing, missing

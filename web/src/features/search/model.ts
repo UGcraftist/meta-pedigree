@@ -15,9 +15,9 @@ export interface FilterState {
   time: { from: number; to: number } | null;
   region: string | null;
   kind: string | null;
-  /** facts.certainty: exact | approximate (T-013b) */
+  /** facts.certainty, the actual enum (0001_init.sql:20) */
   confidence: string | null;
-  /** facts.no_source: 'none' (has facts without a source) | 'some' (has sourced facts) */
+  /** facts.no_source: 'none' (has a fact without a source) | 'some' (has a sourced fact) */
   source: 'none' | 'some' | null;
 }
 
@@ -36,7 +36,8 @@ export interface FilterParse {
 }
 
 export const KINDS = ['company', 'lab', 'program', 'team', 'government', 'other'] as const;
-export const CONFIDENCES = ['exact', 'approximate'] as const;
+// The schema's enum (0001_init.sql:20), not a guessed vocabulary.
+export const CONFIDENCES = ['exact', 'circa', 'before', 'after', 'between', 'unknown'] as const;
 export const SOURCES = ['none', 'some'] as const;
 
 const YEAR_RE = /^\d{4}$/;
@@ -165,7 +166,10 @@ export function applyFilters(nodes: TreeNodeRow[], state: FilterState, facets?: 
     if (state.kind !== null && node.kind !== state.kind) return false;
     if (state.time !== null && !inWindow(foundingYear(node), state.time)) return false;
     if (state.confidence !== null || state.source !== null) {
-      const facet = facets?.get(node.id);
+      // `undefined` means the fact data is still loading (or failed): the axis
+      // is not applied yet rather than silently excluding every org.
+      if (facets === undefined) return true;
+      const facet = facets.get(node.id);
       // No published org fact means the fact-derived axes cannot be satisfied;
       // it is reported as missing, not silently included.
       if (!facet) return false;
@@ -175,6 +179,33 @@ export function applyFilters(nodes: TreeNodeRow[], state: FilterState, facets?: 
     }
     return true;
   });
+}
+
+export interface FactFacetRow {
+  subject_id: string;
+  certainty: string | null;
+  no_source: boolean;
+}
+
+/** Build the confidence/source facet map from the paged facts rows (pure). */
+export function buildFacets(rows: FactFacetRow[]): Map<string, OrgFacet> {
+  const map = new Map<string, OrgFacet>();
+  for (const row of rows) {
+    const facet = map.get(row.subject_id) ?? { certainties: new Set<string>(), anyNoSource: false, anySourced: false };
+    if (row.certainty) facet.certainties.add(row.certainty);
+    if (row.no_source) facet.anyNoSource = true;
+    else facet.anySourced = true;
+    map.set(row.subject_id, facet);
+  }
+  return map;
+}
+
+/** Split search hits into the org/person groups the list renders. */
+export function groupHits<T extends { entity_kind: string }>(hits: T[]): { orgs: T[]; persons: T[] } {
+  return {
+    orgs: hits.filter((hit) => hit.entity_kind === 'org'),
+    persons: hits.filter((hit) => hit.entity_kind === 'person'),
+  };
 }
 
 export interface MissingCounts {

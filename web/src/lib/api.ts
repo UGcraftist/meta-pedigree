@@ -65,20 +65,20 @@ export async function searchEntities(query: string): Promise<SearchHitRow[]> {
 export interface OrgFactFacetRow {
   subject_id: string;
   certainty: string | null;
-  /** embedded fact_sources: empty means the fact has no source (facts_for's no_source) */
-  fact_sources: { source_id: string }[];
+  /** facts.no_source is the column facts_for uses; do not re-derive it. */
+  no_source: boolean;
 }
 
 /** Published org-subject facts for the confidence/source axes (T-013b). */
 export async function fetchOrgFactFacets(): Promise<OrgFactFacetRow[]> {
   const rows: OrgFactFacetRow[] = [];
-  const page = 1000;
+  const page = 500;
   for (let offset = 0; ; offset += page) {
     const { data, error } = await supabase
       .from('facts')
-      .select('subject_id,certainty,fact_sources(source_id)')
+      .select('subject_id,certainty,no_source')
       .eq('subject_kind', 'org')
-      .neq('status', 'superseded')
+      .in('status', ['published', 'disputed'])
       .eq('visibility', 'public')
       .order('id')
       .range(offset, offset + page - 1);
@@ -114,7 +114,7 @@ export async function fetchRelationEdges(): Promise<RelationEdgeRow[]> {
   // PostgREST caps a response (Supabase default 1000 rows); page so the
   // 1,500-relation scale state is not silently truncated (FR-026/T-020).
   const rows: RelationEdgeRow[] = [];
-  const page = 1000;
+  const page = 500;
   for (let offset = 0; ; offset += page) {
     const { data, error } = await supabase
       .from('relation_edges')

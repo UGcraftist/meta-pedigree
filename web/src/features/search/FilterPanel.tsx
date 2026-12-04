@@ -15,6 +15,15 @@ interface FilterPanelProps {
  * controller; the axes it shows are the ones `tree_nodes` can answer (time,
  * region, kind) — confidence/source arrive with the fact-derived half (T-013b).
  */
+const CONFIDENCE_LABEL: Record<string, string> = {
+  exact: '确切',
+  circa: '约',
+  before: '早于',
+  after: '晚于',
+  between: '区间',
+  unknown: '未知',
+};
+
 export function FilterPanel({ state, raw, regions, onApply }: FilterPanelProps) {
   const [region, setRegion] = useState(state.region ?? '');
   const [kind, setKind] = useState(state.kind ?? '');
@@ -121,7 +130,7 @@ export function FilterPanel({ state, raw, regions, onApply }: FilterPanelProps) 
           <option value="">全部</option>
           {CONFIDENCES.map((value) => (
             <option key={value} value={value}>
-              {value === 'exact' ? '确切' : '近似'}
+              {CONFIDENCE_LABEL[value] ?? value}
             </option>
           ))}
         </select>

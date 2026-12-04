@@ -11,9 +11,9 @@ import { TimelineScreen } from '../timeline/TimelineScreen';
 import { NetworkScreen } from '../network/NetworkScreen';
 import { FilterPanel } from '../search/FilterPanel';
 import { SearchBox } from '../search/SearchBox';
-import { applyToTree, composeFilters, missingCounts, parseFilters, type OrgFacet } from '../search/model';
+import { applyToTree, buildFacets, composeFilters, missingCounts, parseFilters, type OrgFacet } from '../search/model';
 import type { RelationEdgeRow } from '../../lib/types';
-import { fetchOrgFactFacets, type RelationTypeMetaRow } from '../../lib/api';
+import { ApiError, fetchOrgFactFacets, type RelationTypeMetaRow } from '../../lib/api';
 
 interface LaidNode {
   id: string;
@@ -73,7 +73,9 @@ export function TreeScreen({
   const lastFocusRef = useRef<string | null>(null);
   const mountedRef = useRef(false);
   const [box, setBox] = useState({ width: 900, height: 600 });
-  const [facets, setFacets] = useState<Map<string, OrgFacet>>(new Map());
+  const [facets, setFacets] = useState<Map<string, OrgFacet> | null>(null);
+  const [facetsError, setFacetsError] = useState<string | null>(null);
+  const [facetAttempt, setFacetAttempt] = useState(0);
 
   // S-06 (T-013a): the filter layer sits upstream of every rendering, so the
   // tree, table, timeline and network all show the same filtered dataset.
@@ -91,14 +93,14 @@ export function TreeScreen({
     [filterParse.state, regionKnown],
   );
   const filtered = useMemo(
-    () => applyToTree(data.nodes, data.edges, filterState, facets),
+    () => applyToTree(data.nodes, data.edges, filterState, facets ?? undefined),
     [data.nodes, data.edges, filterState, facets],
   );
   const filteredRelations = useMemo(() => {
     const ids = new Set(filtered.nodes.map((node) => node.id));
     return relations.filter((relation) => ids.has(relation.subject_id) && ids.has(relation.object_id));
   }, [relations, filtered.nodes]);
-  const missing = useMemo(() => missingCounts(data.nodes, facets), [data.nodes, facets]);
+  const missing = useMemo(() => missingCounts(data.nodes, facets ?? undefined), [data.nodes, facets]);
   const setFilters = (value: string | null) => {
     setFilterNotice(null);
     urlController.set({ ...urlController.get().state, filters: value });
@@ -143,31 +145,21 @@ export function TreeScreen({
   useEffect(() => {
     if (import.meta.env.DEV && window.localStorage.getItem('mp-fixture') !== null) return;
     let alive = true;
+    setFacets(null);
+    setFacetsError(null);
     fetchOrgFactFacets()
       .then((rows) => {
-        if (!alive) return;
-        const map = new Map<string, OrgFacet>();
-        for (const row of rows) {
-          const facet = map.get(row.subject_id) ?? {
-            certainties: new Set<string>(),
-            anyNoSource: false,
-            anySourced: false,
-          };
-          if (row.certainty) facet.certainties.add(row.certainty);
-          // facts_for derives no_source from an empty fact_sources embed.
-          if ((row.fact_sources ?? []).length === 0) facet.anyNoSource = true;
-          else facet.anySourced = true;
-          map.set(row.subject_id, facet);
-        }
-        setFacets(map);
+        if (alive) setFacets(buildFacets(rows));
       })
-      .catch(() => {
-        if (alive) setFacets(new Map());
+      .catch((e: unknown) => {
+        if (!alive) return;
+        setFacets(null);
+        setFacetsError(e instanceof ApiError ? e.message : String(e));
       });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [facetAttempt]);
 
   const forest = useMemo(() => buildForest(filtered.nodes, filtered.edges), [filtered]);
   // Parent/child facts come from the full graph: a filtered view must not claim
@@ -449,10 +441,19 @@ export function TreeScreen({
 
       <FilterPanel state={filterState} raw={url.state.filters} regions={regionOptions} onApply={setFilters} />
       <p className="muted" role="status">
-        缺失：时间 {missing.time} · 地区 {missing.region} · 类型 {missing.kind} · 置信 {missing.confidence} · 来源{' '}
-        {missing.source}
+        缺失：时间 {missing.time} · 地区 {missing.region} · 类型 {missing.kind} · 置信{' '}
+        {facets === null ? (facetsError ? '读取失败' : '载入中') : missing.confidence} · 来源{' '}
+        {facets === null ? (facetsError ? '读取失败' : '载入中') : missing.source}
         {filtered.nodes.length === 0 ? ' · 没有符合条件的组织' : ''}
       </p>
+      {facetsError && (
+        <p className="error" role="alert">
+          事实属性读取失败：{facetsError}
+          <button className="ghost" onClick={() => setFacetAttempt((value) => value + 1)}>
+            重试
+          </button>
+        </p>
+      )}
 
       <div className={`screen-body${focusId ? ' with-drawer' : ''}`}>
         {view === 'network' ? (

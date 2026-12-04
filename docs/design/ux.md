@@ -123,7 +123,10 @@ Filter vocabulary (`f=axis:value,...`, CR-015): `time` (founding-year range `198
 *view*, not an existence test: a focused object hidden by a filter keeps its drawer, and the table's parent
 column keeps reading the full graph (the header says so) rather than turning a hidden parent into “根节点”.
 
-**Decided 2026-11-14 (UGcraftist): carry state in the URL**, minimal set only (view, focus, time, filters, comparison) — every screen stays on one route, no per-screen routing. S-09 "复制链接" copies this exact string; unknown IDs in an old link are dropped with a one-line notice. **Corrected 2026-11-25 (CR-009):** the query string is the address-bar form (the earlier `#/org/ORG-eu-012?...` sketch is retired), values are object UUIDs, and writes use `replaceState` without adding history entries — the back-button view history is M2 (FR-024/T-013b). `view` allows only `tree|timeline|network`; the table is the NFR-009 alternative rendering of the same view, not a fourth URL view.
+Alias facts (`also_known_as`) are ordinary published facts: they appear in the S-02/S-07 fact lists with their
+sources, and S-05 matches them (the alias-hit badge). A drawer showing “别名 / 时间未知” for them is expected.
+
+**Decided 2026-11-14 (UGcraftist): carry state in the URL**, minimal set only (view, focus, time, filters, comparison) — every screen stays on one route, no per-screen routing. S-09 "复制链接" copies this exact string; unknown IDs in an old link are dropped with a one-line notice. **Corrected 2026-11-25 (CR-009):** the query string is the address-bar form (the earlier `#/org/ORG-eu-012?...` sketch is retired), values are object UUIDs; ordinary writes use `replaceState`, while selecting a search result pushes one history entry so the back button returns to the pre-focus view (FR-024, T-013b). `view` allows only `tree|timeline|network`; the table is the NFR-009 alternative rendering of the same view, not a fourth URL view.
 
 ## States checklist (Must screens)
 Every Must screen must cover: default · loading · empty · error · partial data · long content ·

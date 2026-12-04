@@ -329,6 +329,25 @@ if (!editorEmail || !editorPassword) {
     process.exit(1);
   }
   console.log(`  authenticated rpc/search_entities access: 200 (${searchHits.length} hit(s), Boston Dynamics found)`);
+
+  // 0011/CR-015: the alias half must be exercised too (a name-only search
+  // returning the org is not enough to prove also_known_as is wired).
+  const aliasRes = await fetch(`${url}/rest/v1/rpc/search_entities`, {
+    method: "POST",
+    headers: { apikey: anon, authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ p_q: "M.I.T." }),
+  });
+  if (!aliasRes.ok) {
+    console.error(`FAIL: alias rpc/search_entities returned ${aliasRes.status} (${await aliasRes.text()})`);
+    process.exit(1);
+  }
+  const aliasHits = await aliasRes.json();
+  if (!Array.isArray(aliasHits) || !aliasHits.some((hit) => hit.matched_alias !== null && hit.name === "MIT")) {
+    console.error("FAIL: rpc/search_entities did not return the MIT alias fact (also_known_as not wired?)");
+    process.exit(1);
+  }
+  const alias = aliasHits.find((hit) => hit.name === "MIT" && hit.matched_alias !== null);
+  console.log(`  alias hit: ${alias.name} → ${alias.matched_alias}`);
 }
 const ids = new Set(nodes.map((n) => n.id));
 const duped = ids.size !== nodes.length;

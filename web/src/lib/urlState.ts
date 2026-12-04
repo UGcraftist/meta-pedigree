@@ -8,8 +8,9 @@
  *     filter vocabulary is validated by the feature, which writes the accepted
  *     parts back through the controller);
  *   - a repeated key is dropped as a whole (never first-wins).
- * Writing uses `replaceState` (no history entry in M1; the back-button view
- * history is M2, FR-024/T-012) and only when the canonical string changes.
+ * Writing uses `replaceState` for ordinary changes (only when the canonical
+ * string changes); focusing from a search result pushes one history entry so
+ * Back returns to the pre-focus view (FR-024, T-013b).
  */
 
 export type View = 'tree' | 'timeline' | 'network';
