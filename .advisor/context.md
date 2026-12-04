@@ -1,9 +1,10 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- Stage and skill step: stage 5. T-010 is implemented on `feat/T-010-detail` (PR #9) and blocked on the owner pasting `0008_detail_contract` plus `make seed`/`views-probe`; round-1 review is running. The owner cannot reach Supabase today, so I am proposing the next piece of offline-capable work: **T-022 CI pipeline** (plan row: 0.25 d, M1, `NFR-07`, depends only on T-001, explicitly unblocked now that the remote exists).
-- Plan under review: one `.github/workflows/check.yml` triggered on `pull_request` and pushes to `master`, running the credential-free `make check` (structure + pytest + eslint + tsc -b + vitest) on the project's Node/Python versions with npm/pip caching and a concurrency cancel; no Supabase secrets, `permissions: contents: read`, no deploy step (Cloudflare Pages comes later, T-019). Branch `chore/T-022-ci` off master `9e5688a`, one PR.
-- Alternatives considered: repo-wide Prettier + `format:check` gate (the T-008 follow-up), T-024 person fixture prep (`make seed-dry` needs no DB), pulling T-016 forward out of T-013's dependency. Chosen T-022 first because it is the only unblocked planned task, small, and it removes the "CI missing" risk recorded since CR-002.
-- Open questions: is a workflow that runs only `make check` the right T-022 scope (the plan row also mentions build), and should `tsc -b --force` replace plain `tsc -b` in the gate so a stale incremental cache cannot hide a broken import (seen during T-009)?
+- Stage and skill step: stage 5 complete for T-010 (merged, PR #9) and T-022 (merged, PR #10); next planned task per CR-010 route ii is **T-024** (person detail + two-stint fixture, reusing `facts_for`), then T-017.
+- T-010 verified end-to-end on dev: 0008 applied, seed 33 facts, views-probe green (3-row conflict group with no_source, range, dual source, anon 401 incl. rpc/facts_for), role_table_grants receipt (anon none / authenticated SELECT-only), 1024 px browser pass.
+- T-022 live: workflow `check` green on master pushes; **owner step outstanding** — repo admin must add the `check` job as a required status check on `master`; T-022 stays todo until then.
+- Remaining open item for T-010: the 380 px drawer at 1440 px lays the 3-row group in cramped 2×159.5 px columns (cosmetic; recorded as follow-up, not blocking).
+- Next decision to bring to the advisor: T-024 implementation plan (person fixture, role fields, reuse of `facts_for`, S-07 person variant scope) before coding.
 
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-11-15 stage 5 step 8: proposed proceeding to T-007 while T-006 was self-reviewed only → advisor: not asked
