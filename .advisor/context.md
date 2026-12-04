@@ -3,7 +3,7 @@
 - Stage 5, **T-013b merged** (PR #20 → `f84fa3c`; docs PR #21 → `f9eae31`). **T-014a implemented** on `feat/T-014a-entry` (overlay entry station + `entry_rpc` migration, one-way); migration **not yet applied**.
 - CR-016 recorded: registry `parent_end` (table change), `set_fact_status`, facts audit trigger, `upsert_org/person/relation_type/source`, one founding writer, decision-only merge (no destructive merge), split T-014a/b, overlay, stance in T-014b.
 - Code: `0012_entry_rpc.sql` (parent_end + tree_edges/tree_nodes redefinition + grants; five RPCs + audit trigger); `features/entry/model.ts` (pure builders + error mapping, tests), `EntryStation.tsx` (five forms), drawer per-object history + disputed toggle, `App` refetch counter, styles.
-- `make check` green (127 vitest). Next: ask owner to paste `0012_entry_rpc` (one-way) → `write-probe` extension → browser evidence → PR + independent review → owner merge approval.
+- 0012 applied after two re-pastes; review round 1 found 6 blocking (enum/text casts, tree_nodes dedupe, missing relation form, draft founded fact, label_en NOT NULL, plus audit duplicates) → fixed `b2fde41`…`9b66b8a`; `make write-probe` + `make views-probe` green; live RPC + UI create verified; PGlite replay 0001→0012 green. Delta review running; PR #22 waits for the owner one-way merge approval.
 - Deferred/T-014b: registry de-hardcoding (client polarity/labels/classes), same-name candidates/decision, stance axes, global audit tab. T-012/T-013 carried nits unchanged.
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-11-15 stage 5 step 8: proposed proceeding to T-007 while T-006 was self-reviewed only → advisor: not asked
