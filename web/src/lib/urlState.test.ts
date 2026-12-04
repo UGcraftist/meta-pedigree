@@ -81,9 +81,9 @@ describe('parseUrlState', () => {
       compare: [OTHER],
     });
     // `t` is applied only on the timeline (CR-013); the tree preserves it and says so.
-    expect(parsed.notices).toHaveLength(2);
-    expect(parsed.notices.map((n) => n.text).join(' ')).toContain('只在时间轴视图生效');
-    expect(parsed.notices.map((n) => n.text).join(' ')).toContain('T-013');
+    // `f` is applied by S-06 (T-013a), so it no longer produces a notice.
+    expect(parsed.notices).toHaveLength(1);
+    expect(parsed.notices[0].text).toContain('只在时间轴视图生效');
     expect(parsed.drops).toEqual([]);
   });
 
@@ -196,19 +196,14 @@ describe('createUrlStateController', () => {
     controller.dispose();
   });
 
-  it('keeps the not-yet-applied notices when an unrelated value changes', () => {
+  it('keeps the not-yet-applied time notice when an unrelated value changes', () => {
     const { port } = fakePort('?t=2015-2024&f=region:eu');
     const controller = createUrlStateController(port);
-    // The tree view preserves `t` but cannot apply it, so both notices stay.
-    expect(controller.get().notices).toHaveLength(2);
+    // `f` is applied by T-013a; only the tree's `t` notice remains.
+    expect(controller.get().notices).toHaveLength(1);
 
     controller.set(state({ time: '2015-2024', filters: 'region:eu', focus: ID }));
-    expect(
-      controller
-        .get()
-        .notices.map((n) => n.key)
-        .sort(),
-    ).toEqual(['f', 't']);
+    expect(controller.get().notices.map((n) => n.key)).toEqual(['t']);
     controller.dispose();
   });
 

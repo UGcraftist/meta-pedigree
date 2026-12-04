@@ -9,6 +9,8 @@ import { PersonDrawer } from './PersonDrawer';
 import { useTheme } from '../../lib/theme';
 import { TimelineScreen } from '../timeline/TimelineScreen';
 import { NetworkScreen } from '../network/NetworkScreen';
+import { FilterPanel } from '../search/FilterPanel';
+import { applyFilters, missingCounts, parseFilters } from '../search/model';
 import type { RelationEdgeRow } from '../../lib/types';
 import type { RelationTypeMetaRow } from '../../lib/api';
 
@@ -59,12 +61,10 @@ export function TreeScreen({
     urlController.set({ ...urlController.get().state, time: raw });
   };
   const [focusNotice, setFocusNotice] = useState<string | null>(null);
+  const [filterNotice, setFilterNotice] = useState<string | null>(null);
   // Stable so PersonDrawer's fetch effect does not re-run when the parent renders.
   const clearFocusNotice = useCallback(() => setFocusNotice(null), []);
   const [noticesHidden, setNoticesHidden] = useState(false);
-  const urlNotices = [...url.notices.map((n) => n.text), ...(focusNotice ? [focusNotice] : [])];
-  const noticeKey = urlNotices.join(' | ');
-  useEffect(() => setNoticesHidden(false), [noticeKey]);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
@@ -73,7 +73,45 @@ export function TreeScreen({
   const mountedRef = useRef(false);
   const [box, setBox] = useState({ width: 900, height: 600 });
 
-  const forest = useMemo(() => buildForest(data.nodes, data.edges), [data]);
+  // S-06 (T-013a): the filter layer sits upstream of every rendering, so the
+  // tree, table, timeline and network all show the same filtered dataset.
+  const filterParse = useMemo(() => parseFilters(url.state.filters), [url.state.filters]);
+  const filtered = useMemo(() => {
+    const nodes = applyFilters(data.nodes, filterParse.state);
+    const keep = new Set(nodes.map((node) => node.id));
+    const edges = data.edges.filter((edge) => keep.has(edge.child_org_id) && keep.has(edge.parent_org_id));
+    return { nodes, edges };
+  }, [data, filterParse.state]);
+  const missing = useMemo(() => missingCounts(data.nodes), [data.nodes]);
+  const regionOptions = useMemo(
+    () =>
+      [...new Set(data.nodes.map((node) => node.country_code).filter((code): code is string => Boolean(code)))].sort(),
+    [data.nodes],
+  );
+  const setFilters = (value: string | null) => {
+    setFilterNotice(null);
+    urlController.set({ ...urlController.get().state, filters: value });
+  };
+
+  const urlNotices = [
+    ...url.notices.map((n) => n.text),
+    ...filterParse.notices,
+    ...(filterNotice ? [filterNotice] : []),
+    ...(focusNotice ? [focusNotice] : []),
+  ];
+  const noticeKey = urlNotices.join(' | ');
+  useEffect(() => setNoticesHidden(false), [noticeKey]);
+
+  // A partially invalid `f` is rewritten to the accepted parts (T-009 contract:
+  // a shared link is preserved, but an unparseable value cannot stay applied).
+  useEffect(() => {
+    if (url.state.filters !== null && filterParse.normalized !== url.state.filters) {
+      setFilterNotice(`筛选条件已按支持范围收紧：原值 ${url.state.filters}。`);
+      urlController.set({ ...urlController.get().state, filters: filterParse.normalized });
+    }
+  }, [url.state.filters, filterParse.normalized, urlController]);
+
+  const forest = useMemo(() => buildForest(filtered.nodes, filtered.edges), [filtered]);
 
   const nameById = useMemo(() => {
     const map = new Map<string, string>();
@@ -346,18 +384,33 @@ export function TreeScreen({
         </div>
       )}
 
+      <FilterPanel state={filterParse.state} regions={regionOptions} onApply={setFilters} />
+      <p className="muted" role="status">
+        缺失：时间 {missing.time} · 地区 {missing.region} · 类型 {missing.kind}
+        {filtered.nodes.length === 0 ? ' · 没有符合条件的组织' : ''}
+      </p>
+
       <div className={`screen-body${focusId ? ' with-drawer' : ''}`}>
         {view === 'network' ? (
           <NetworkScreen
-            nodes={data.nodes}
-            relations={relations}
+            nodes={filtered.nodes}
+            relations={relations.filter(
+              (r) =>
+                filtered.nodes.some((n) => n.id === r.subject_id) && filtered.nodes.some((n) => n.id === r.object_id),
+            )}
             relationTypes={relationTypes}
             relationsError={relationsError}
             focusId={focusId}
             onFocus={focusNode}
           />
         ) : view === 'timeline' ? (
-          <TimelineScreen data={data} focusId={focusId} onFocus={focusNode} time={url.state.time} onTime={setTime} />
+          <TimelineScreen
+            data={filtered}
+            focusId={focusId}
+            onFocus={focusNode}
+            time={url.state.time}
+            onTime={setTime}
+          />
         ) : table ? (
           <div className="table-wrap">
             <table>
@@ -372,7 +425,7 @@ export function TreeScreen({
                 </tr>
               </thead>
               <tbody>
-                {data.nodes.map((n) => {
+                {filtered.nodes.map((n) => {
                   const f = forest.all.get(n.id)!;
                   return (
                     <tr key={n.id}>

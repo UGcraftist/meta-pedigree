@@ -28,7 +28,8 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 | T-024 | S-07 person detail + role timeline: 人物详情屏读 `person_detail`（`facts_for` 同一成型表达式，`facts_for` 增出 `attrs`），角色按 `conflict_key` 分组后按时间排列、职位取自 `attrs.role`、最新角色附最近确认日期与过期标（FR-017/FR-019）；person fixture（1 人 2 段角色，Marc Raibert: MIT 1986–1992 → Boston Dynamics 1992–2022）同 PR；屏幕上的真实缺口演示移交 T-017（CR-012） | M2 | none | FR-017, FR-019 | S-07 | DR-0003, DR-0007 | 2.0 | T-010 | done (merged via PR #12) |
 | T-011 | S-03 timeline screen: episodes grouped, anchor years, year-band rendering, stable enter from S-01/S-04 | M2 | none | FR-003,025 | S-03 | DR-0001 | 1.5 | T-005 | done (merged via PR #14) |
 | T-012 | S-04 focus view: chain highlight + dim rest, restore previous view on Esc, relation legend | M2 | none | FR-009,012,013,021,025 | S-04 | DR-0001 | 2.0 | T-011 | done (merged via PR #16) |
-| T-013 | S-05 search + combined filters (PostgREST `search_orgs`, pg_trgm), persisted in URL, missing counts separate; migration `search`（编号见 data-model.md 台账） | M2 | none | FR-005,023,024 | S-05 | DR-0001 | 0.5 | T-010 | todo |
+| T-013a | S-06 filters over `tree_nodes`: time/region/kind combined, `f` in the URL (author order preserved), missing counts, zero-result + reset, filters flow to every rendering (tree/table/timeline/network) | M2 | none | FR-005 (screen half),023 | S-06 | DR-0001 | 1.0 | T-010 | todo |
+| T-013b | S-05 search + fact-derived filters: `0011_search` (`search_entities` over orgs/persons/aliases-as-sourced-facts), confidence/source axes, `pushState` history (FR-024), alias-hit and person-vs-org groups | M2 | none | FR-005,023,024 | S-05 | DR-0001 | 1.5 | T-013a | todo |
 | T-014 | S-10 entry & verify station UI: create/edit org/person/fact/relation/source, registry-typed relation, stance axes, validation naming dangling ids, audit trail, merge decision; calls T-007 RPCs | M2 | none | FR-006,007,008,009,014 | S-10 | DR-0003, DR-0005 | 2.0 | T-007 | todo |
 | T-015 | Share/export: URL snapshot + PNG/SVG export with source appendix, CSV/JSON subset export (Should — build only after Must is green) | M2 | none | FR-027,028 (Should) | S-06 | DR-0001 | 1.0 | T-012 | todo |
 | T-016 | S-08 error/empty states (empty tree, no results, failed save) | M2 | none | — | S-08 | DR-0001 | 0.5 | T-013 | todo |
@@ -116,8 +117,19 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - 键盘路径：Tab 到画布、Enter/Space 聚焦节点、Esc 退出（与树一致；方向键导航尚未实现，见 T-020 的无障碍检查）；1024px 无横向溢出。
 - 注：`ux.md:120` 的返回键历史改为 FR-024/T-013（CR-014）；本任务不实现 pushState 历史。
 
-### T-013 acceptance criteria
-- Two filters combine; reload reproduces the filtered view; missing values reported as "missing: N", never 0; search by alias jumps to focus without losing scroll position.
+### T-013a acceptance criteria
+- S-06 filters combine over `tree_nodes`: time (founding-year overlap), region (`country_code`), kind; the `f` value is written through the URL controller and survives reload; author order is preserved, never sorted; duplicates are deduped in place; unknown axes/values are dropped with a notice naming the raw text (vocabulary validation lives in the feature, `FILTER_RE` stays syntactic).
+- The filtered dataset sits upstream of every rendering: the tree canvas, the NFR-009 table (same filters), the timeline and the network all show the same subset; focusing from the filtered set keeps the zoom transform unchanged ("without losing scroll position" = no reset).
+- Missing values are reported as "缺失：N" for time/region/kind, always including 0 — missing is never conflated with zero and never hidden when zero (FR-005's screen half; the export half is T-015).
+- Zero-result shows a plain-language message and a reset; reset clears `f`; 1024 px no horizontal overflow; the table remains the accessible alternative and respects the filters.
+- Keyboard: `/` is reserved for the T-013b search box; Esc keeps its current meaning (exit focus) and must not swallow `/` typed inside an input.
+
+### T-013b acceptance criteria
+- S-05 search over `search_entities` (migration `0011_search`, pg_trgm confirmed schema + pinned `search_path`): orgs and persons by name/alias, alias-as-sourced-fact (`also_known_as`), ILIKE prefix primary with trigram fuzzy fallback, explicit LIMIT, CJK short-string behaviour stated; results grouped org/person with alias-hit labelling; anon denied, authenticated 200 (probe shape + a known seed hit, assertions that can fail).
+- Fact-derived filters: confidence = `facts.certainty` (exact/approximate); source = `facts.no_source` (none vs some); relation type is not an org filter (network/edge surface later, CR-015). The fact data is fetched with embedding from the documented `facts`/`sources` surface, not per-org requests; `org_facets` is not built.
+- FR-024: selecting a result focuses it with `pushState`; browser Back returns to the pre-focus view; Esc restores the T-012 snapshot and does not push; `urlState`'s stale history citation is fixed; `f` stays author-ordered.
+- Empty/zero/person-group states: the person group and alias hit are covered by unit tests + the dev fixture where the seed cannot show them; the real-data demo is recorded at T-017. T-016 keeps its no-results screen; T-013b ships no-result and zero-result for its own surfaces.
+- 1024 px browser evidence: two filters combined, reload round-trip, zero-result + reset, search → focus with the zoom transform unchanged, Back returning to the pre-focus view.
 
 ### T-014 acceptance criteria
 - Save a relation to a non-existent org → rejected, bad id named; edit a relation → object history lists editor, time, old → new; edits appear after refresh with no rebuild; add a new relation type via registry → it renders and filters without a deploy; same-name orgs stay separate until a merge decision is recorded; **mark one of two conflicting facts `disputed` through the station** (FR-004's authoring path; R1 has no such path until this task).

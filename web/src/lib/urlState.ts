@@ -158,8 +158,9 @@ export function parseUrlState(search: string): ParsedUrlState {
       drops.push({ key: 'f', raw: filtersRaw, reason: 'unparseable' });
       notices.push({ key: 'f', text: `参数 f=${filtersRaw} 不是 axis:value 列表，已忽略。` });
     } else {
+      // Applied by S-06 (T-013a); the feature validates the vocabulary and
+      // writes the sanitised value back (CR-015).
       state.filters = filtersRaw;
-      notices.push({ key: 'f', text: `筛选 f=${filtersRaw} 由 T-013 应用，当前未按它过滤（参数已保留）。` });
     }
   }
 
