@@ -5,7 +5,7 @@
    "name": "Marc Raibert",
    "aliases": [],
    "country_code": "US",
-   "notes": "T-024 fixture: two contiguous roles (MIT → Boston Dynamics), both dated and sourced. No gap is claimed or drawn for this person; the gap rule is covered by unit tests until T-017 brings data with a genuinely undocumented period (CR-012)."
+   "notes": "公开任职记录：MIT（1986–1992）→ Boston Dynamics（1992–2022）。"
   }
  ],
  "facts": [

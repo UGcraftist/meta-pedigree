@@ -55,11 +55,28 @@ export async function fetchPersonDetail(id: string): Promise<PersonDetailRow | n
   return (data as PersonDetailRow | null) ?? null;
 }
 
-interface RelationTypeRow {
+export interface RelationTypeRow {
   code: string;
   subject_kinds: string[] | null;
   object_kinds: string[] | null;
   attrs_schema: { properties?: Record<string, unknown> } | null;
+}
+
+/**
+ * A role predicate: accepts person → org and has an `attrs.role` key (FR-009).
+ * Kinds are asymmetric (data-model.md:35-36, 0006_write_rpc.sql:154-166):
+ * an empty `subject_kinds` means any subject kind, while an empty
+ * `object_kinds` means the relation has no object at all (e.g. `founded`) —
+ * it never means "any object".
+ */
+export function isRolePredicate(rt: RelationTypeRow): boolean {
+  const subjects = rt.subject_kinds ?? [];
+  const objects = rt.object_kinds ?? [];
+  return (
+    (subjects.length === 0 || subjects.includes('person')) &&
+    objects.includes('org') &&
+    Boolean(rt.attrs_schema?.properties?.role)
+  );
 }
 
 let rolePredicateCache: Set<string> | null = null;
@@ -72,20 +89,9 @@ let rolePredicateCache: Set<string> | null = null;
  */
 export async function fetchRolePredicates(): Promise<Set<string>> {
   if (rolePredicateCache !== null) return rolePredicateCache;
-  const { data, error } = await supabase
-    .from('relation_types')
-    .select('code,subject_kinds,object_kinds,attrs_schema');
+  const { data, error } = await supabase.from('relation_types').select('code,subject_kinds,object_kinds,attrs_schema');
   if (error) throw new ApiError(`读取 relation_types 失败: ${error.message}`);
-  const set = new Set(
-    ((data ?? []) as RelationTypeRow[])
-      .filter(
-        (rt) =>
-          (rt.subject_kinds ?? []).includes('person') &&
-          (rt.object_kinds ?? []).includes('org') &&
-          Boolean(rt.attrs_schema?.properties?.role),
-      )
-      .map((rt) => rt.code),
-  );
+  const set = new Set(((data ?? []) as RelationTypeRow[]).filter(isRolePredicate).map((rt) => rt.code));
   // An empty set is what a non-editor session gets from the RLS-gated table;
   // caching it would hide every role for the rest of the tab even after the
   // session gains the right. Only a resolved, non-empty answer is cached.

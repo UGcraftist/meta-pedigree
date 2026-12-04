@@ -55,6 +55,7 @@ export const DEFAULT_URL_STATE: UrlState = {
 const KNOWN_KEYS = ['view', 'focus', 't', 'f', 'compare'] as const;
 const TIME_RE = /^\d{4}(?:-\d{4})?$/;
 const FILTER_RE = /^[a-z0-9_]+:[^,:]+(,[a-z0-9_]+:[^,:]+)*$/;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_COMPARE = 3;
 
 function asView(raw: string): View | null {
@@ -137,7 +138,12 @@ export function parseUrlState(search: string): ParsedUrlState {
   if (focusRaw !== null) {
     const focus = focusRaw.trim();
     if (focus === '') notices.push({ key: 'focus', text: '参数 focus 为空，已忽略。' });
-    else state.focus = focus;
+    else if (!UUID_RE.test(focus)) {
+      // A non-UUID id cannot resolve: sending it to PostgREST would surface a
+      // 400 instead of the "unknown id" notice the screen owes the reader.
+      drops.push({ key: 'focus', raw: focus, reason: 'unparseable' });
+      notices.push({ key: 'focus', text: `参数 focus=${focus} 不是有效的 id，已忽略。` });
+    } else state.focus = focus;
   }
 
   const timeRaw = readOne('t');

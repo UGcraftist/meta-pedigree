@@ -25,15 +25,7 @@ function precisionTag(precision: string | null): string {
   return precision ? `(${PRECISION_LETTER[precision] ?? precision})` : '';
 }
 
-function RoleItem({
-  slot,
-  stale,
-  onFocus,
-}: {
-  slot: RoleSlot;
-  stale: boolean;
-  onFocus: (id: string) => void;
-}) {
+function RoleItem({ slot, stale, onFocus }: { slot: RoleSlot; stale: boolean; onFocus: (id: string) => void }) {
   // AC lists 精度: every displayed date carries its precision letter.
   const when = `${slot.startText ?? '时间未知'}${precisionTag(slot.startPrecision)} – ${
     slot.endText ?? '时间未知'
@@ -43,33 +35,40 @@ function RoleItem({
       <div className="role-head">
         <span className="role-when">{when}</span>
         {/* FR-019: only the latest role carries the staleness badge */}
-        {stale && <span className="badge stale" title="最新来源的访问日期已超过一年">过期</span>}
+        {stale && (
+          <span className="badge stale" title="最新来源的访问日期已超过一年">
+            过期
+          </span>
+        )}
         {slot.disputed && <span className="badge disputed">争议</span>}
       </div>
-      {slot.facts.map((fact) => (
-        <div className="role-fact" key={fact.id}>
-          <div className="role-line">
-            {slot.orgId ? (
-              <button className="linklike" onClick={() => onFocus(slot.orgId!)}>
-                {slot.orgName ?? '组织不可见'}
-              </button>
-            ) : (
-              <span className="muted">（组织未公开）</span>
-            )}
-            {slot.role && <span className="muted"> · {slot.role}</span>}
-            {slot.disputed && (
-              <span className="muted">
-                {' · '}
-                {formatFactWhen(fact.start_date, fact.start_precision, fact.end_date, fact.end_precision)}
-              </span>
-            )}
+      {slot.facts.map((fact) => {
+        const factRole = typeof fact.attrs?.role === 'string' ? fact.attrs.role : null;
+        return (
+          <div className="role-fact" key={fact.id}>
+            <div className="role-line">
+              {slot.orgId ? (
+                <button className="linklike" onClick={() => onFocus(slot.orgId!)}>
+                  {slot.orgName ?? '组织不可见'}
+                </button>
+              ) : (
+                <span className="muted">（组织未公开）</span>
+              )}
+              {factRole && <span className="muted"> · {factRole}</span>}
+              {slot.disputed && (
+                <span className="muted">
+                  {' · '}
+                  {formatFactWhen(fact.start_date, fact.start_precision, fact.end_date, fact.end_precision)}
+                  {precisionTag(fact.start_precision)}
+                  {fact.end_date ? precisionTag(fact.end_precision) : ''}
+                </span>
+              )}
+            </div>
+            <SourceList sources={fact.sources} unsourced={fact.no_source || fact.sources.length === 0} />
           </div>
-          <SourceList sources={fact.sources} unsourced={fact.no_source || fact.sources.length === 0} />
-        </div>
-      ))}
-      {slot.undecidable && (
-        <p className="muted">这条角色的日期精度无法确定，不绘制时间带，也不在其两侧画缺口。</p>
-      )}
+        );
+      })}
+      {slot.undecidable && <p className="muted">这条角色的日期精度无法确定，不绘制时间带，也不在其两侧画缺口。</p>}
     </li>
   );
 }
@@ -94,6 +93,8 @@ function OtherFact({ fact, personId, onFocus }: { fact: OrgFactRow; personId: st
           </span>
           <span className="fact-when">
             {formatFactWhen(fact.start_date, fact.start_precision, fact.end_date, fact.end_precision)}
+            {precisionTag(fact.start_precision)}
+            {fact.end_date ? precisionTag(fact.end_precision) : ''}
             {fact.status === 'disputed' && <span className="badge disputed">争议</span>}
           </span>
         </div>
@@ -114,9 +115,12 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing, o
   const copyTimer = useRef<number | null>(null);
   const missingRef = useRef(false);
 
-  useEffect(() => () => {
-    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     let alive = true;
@@ -180,14 +184,18 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing, o
     <aside className="drawer" aria-label="人物详情">
       <div className="drawer-head">
         <h2>{detail?.name ?? '人物详情'}</h2>
-        <button className="ghost" onClick={onClose} aria-label="关闭详情">×</button>
+        <button className="ghost" onClick={onClose} aria-label="关闭详情">
+          ×
+        </button>
       </div>
 
       {loading && <p className="muted">载入人物详情…</p>}
       {error && (
         <div role="alert">
           <p className="error">{error}</p>
-          <button className="ghost" onClick={() => setAttempt((n) => n + 1)}>重试</button>
+          <button className="ghost" onClick={() => setAttempt((n) => n + 1)}>
+            重试
+          </button>
         </div>
       )}
 
@@ -203,9 +211,7 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing, o
             <button className="ghost" onClick={() => void copy()}>
               {copyState === 'done' ? '已复制' : copyState === 'failed' ? '复制失败' : '复制链接'}
             </button>
-            <span className="muted">
-              {copyState === 'failed' ? '请手动复制地址栏' : '地址栏链接可直接分享'}
-            </span>
+            <span className="muted">{copyState === 'failed' ? '请手动复制地址栏' : '地址栏链接可直接分享'}</span>
           </div>
 
           <p className="muted freshness">
@@ -216,7 +222,9 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing, o
               : '最近确认：无来源访问日期'}
           </p>
 
-          <h3>角色与时间 <span className="muted">({timeline.roles.length})</span></h3>
+          <h3>
+            角色与时间 <span className="muted">({timeline.roles.length})</span>
+          </h3>
           {timeline.roles.length === 0 && timeline.undated.length === 0 ? (
             <p className="muted">本库还没有该人物的已发布角色。</p>
           ) : (
@@ -245,9 +253,7 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing, o
           )}
           {timeline.undated.length > 0 && (
             <>
-              <p className="muted">
-                时间未知的角色（不参与时间排序；它们可能落进任何一段，因此这里不绘制缺口带）：
-              </p>
+              <p className="muted">时间未知的角色（不参与时间排序；它们可能落进任何一段，因此这里不绘制缺口带）：</p>
               <ul className="roles">
                 {timeline.undated.map((slot) => (
                   <RoleItem key={slot.key} slot={slot} stale={false} onFocus={onFocus} />
@@ -258,7 +264,9 @@ export function PersonDrawer({ personId, copyUrl, onClose, onFocus, onMissing, o
 
           {otherFacts.length > 0 && (
             <>
-              <h3>其他事实 <span className="muted">({otherFacts.length})</span></h3>
+              <h3>
+                其他事实 <span className="muted">({otherFacts.length})</span>
+              </h3>
               <ul className="facts">
                 {otherFacts.map((fact) => (
                   <OtherFact key={fact.id} fact={fact} personId={detail.id} onFocus={onFocus} />

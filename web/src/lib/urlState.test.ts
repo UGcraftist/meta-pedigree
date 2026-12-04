@@ -146,8 +146,20 @@ describe('parseUrlState', () => {
   it('never throws on a bad percent escape (URLSearchParams decodes to U+FFFD)', () => {
     expect(() => parseUrlState('?focus=%E0%A4%A')).not.toThrow();
     // We never call decodeURIComponent ourselves, which would throw on this input.
-    expect(parseUrlState('?focus=%E0%A4%A').state.focus).toBe('\u{FFFD}%A');
+    const parsed = parseUrlState('?focus=%E0%A4%A');
+    expect(parsed.state.focus).toBeNull();
+    expect(parsed.drops).toContainEqual({ key: 'focus', raw: '\u{FFFD}%A', reason: 'unparseable' });
+    expect(parsed.notices.map((n) => n.text).join(' ')).toContain('不是有效的 id');
     expect(parseUrlState('?t=%').state.time).toBeNull();
+  });
+
+  it('drops a non-UUID focus and no longer de-dupes compare against it', () => {
+    // A non-UUID id cannot resolve; it is dropped like an unparseable view/t/f.
+    // The compare entry that matched it therefore stays (the focus is gone).
+    const parsed = parseUrlState('?focus=abc&compare=abc,def');
+    expect(parsed.state.focus).toBeNull();
+    expect(parsed.state.compare).toEqual(['abc', 'def']);
+    expect(parsed.drops).toContainEqual({ key: 'focus', raw: 'abc', reason: 'unparseable' });
   });
 });
 

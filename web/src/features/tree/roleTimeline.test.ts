@@ -32,8 +32,24 @@ function fact(over: Partial<OrgFactRow> = {}): OrgFactRow {
   };
 }
 
-const MIT = fact({ id: 'f-mit', conflict_key: 'k-mit', start_date: '1986-01-01', start_precision: 'year', end_date: '1992-01-01', end_precision: 'year' });
-const BD = fact({ id: 'f-bd', conflict_key: 'k-bd', object_id: 'o-bd', object_name: 'Boston Dynamics', start_date: '1992-01-01', start_precision: 'year', end_date: '2022-01-01', end_precision: 'year' });
+const MIT = fact({
+  id: 'f-mit',
+  conflict_key: 'k-mit',
+  start_date: '1986-01-01',
+  start_precision: 'year',
+  end_date: '1992-01-01',
+  end_precision: 'year',
+});
+const BD = fact({
+  id: 'f-bd',
+  conflict_key: 'k-bd',
+  object_id: 'o-bd',
+  object_name: 'Boston Dynamics',
+  start_date: '1992-01-01',
+  start_precision: 'year',
+  end_date: '2022-01-01',
+  end_precision: 'year',
+});
 
 describe('roleTimeline', () => {
   it('orders roles by start and draws no gap between contiguous stints', () => {
@@ -51,9 +67,30 @@ describe('roleTimeline', () => {
   it('uses the running covered end, so a long earlier role hides a later hole', () => {
     // A 1980–2000 covers B 1985–1986 and C 1990–1991: no band, even though
     // B→C alone would leave one.
-    const a = fact({ id: 'f-a', conflict_key: 'k-a', start_date: '1980-01-01', start_precision: 'year', end_date: '2000-01-01', end_precision: 'year' });
-    const b = fact({ id: 'f-b', conflict_key: 'k-b', start_date: '1985-01-01', start_precision: 'year', end_date: '1986-01-01', end_precision: 'year' });
-    const c = fact({ id: 'f-c', conflict_key: 'k-c', start_date: '1990-01-01', start_precision: 'year', end_date: '1991-01-01', end_precision: 'year' });
+    const a = fact({
+      id: 'f-a',
+      conflict_key: 'k-a',
+      start_date: '1980-01-01',
+      start_precision: 'year',
+      end_date: '2000-01-01',
+      end_precision: 'year',
+    });
+    const b = fact({
+      id: 'f-b',
+      conflict_key: 'k-b',
+      start_date: '1985-01-01',
+      start_precision: 'year',
+      end_date: '1986-01-01',
+      end_precision: 'year',
+    });
+    const c = fact({
+      id: 'f-c',
+      conflict_key: 'k-c',
+      start_date: '1990-01-01',
+      start_precision: 'year',
+      end_date: '1991-01-01',
+      end_precision: 'year',
+    });
     const t = roleTimeline([c, a, b], ROLE);
     expect(t.roles.map((r) => r.key)).toEqual(['k-a', 'k-b', 'k-c']);
     expect(t.gaps).toEqual([]);
@@ -68,22 +105,76 @@ describe('roleTimeline', () => {
     expect(t.gaps).toEqual([]);
   });
 
-  it('anchors a band to one slot even when two roles share the covered end', () => {
-    // a and b both end 1990; the band must render once, after a, not twice.
-    const a = fact({ id: 'f-a', conflict_key: 'k-a', start_date: '1980-01-01', start_precision: 'year', end_date: '1990-01-01', end_precision: 'year' });
-    const b = fact({ id: 'f-b', conflict_key: 'k-b', start_date: '1985-01-01', start_precision: 'year', end_date: '1990-01-01', end_precision: 'year' });
-    const c = fact({ id: 'f-c', conflict_key: 'k-c', start_date: '2000-01-01', start_precision: 'year', end_date: '2001-01-01', end_precision: 'year' });
+  it('draws one band for two roles sharing an end, after the last of them', () => {
+    // a and b both end 1990; the band must render once, after b (the slot right
+    // before c), not above the nested b.
+    const a = fact({
+      id: 'f-a',
+      conflict_key: 'k-a',
+      start_date: '1980-01-01',
+      start_precision: 'year',
+      end_date: '1990-01-01',
+      end_precision: 'year',
+    });
+    const b = fact({
+      id: 'f-b',
+      conflict_key: 'k-b',
+      start_date: '1985-01-01',
+      start_precision: 'year',
+      end_date: '1990-01-01',
+      end_precision: 'year',
+    });
+    const c = fact({
+      id: 'f-c',
+      conflict_key: 'k-c',
+      start_date: '2000-01-01',
+      start_precision: 'year',
+      end_date: '2001-01-01',
+      end_precision: 'year',
+    });
     const t = roleTimeline([a, b, c], ROLE);
-    expect(t.gaps).toEqual([{ afterKey: 'k-a', from: '1991-01-01', to: '2000-01-01' }]);
+    expect(t.gaps).toEqual([{ afterKey: 'k-b', from: '1991-01-01', to: '2000-01-01' }]);
   });
 
-  it('anchors a band after the role that set the coverage, not the next sorted one', () => {
-    // a covers b (1985–1986); the hole 2011–2014 follows a, before c.
-    const a = fact({ id: 'f-a', conflict_key: 'k-a', start_date: '1980-01-01', start_precision: 'year', end_date: '2010-01-01', end_precision: 'year' });
-    const b = fact({ id: 'f-b', conflict_key: 'k-b', start_date: '1985-01-01', start_precision: 'year', end_date: '1986-01-01', end_precision: 'year' });
-    const c = fact({ id: 'f-c', conflict_key: 'k-c', start_date: '2015-01-01', start_precision: 'year', end_date: '2016-01-01', end_precision: 'year' });
+  it('anchors a band immediately before the next role, not to the slot that set the coverage', () => {
+    // a covers b (1985–1986); the hole 2011–2014 follows b, so the band renders
+    // after b, before c — not above the earlier stint.
+    const a = fact({
+      id: 'f-a',
+      conflict_key: 'k-a',
+      start_date: '1980-01-01',
+      start_precision: 'year',
+      end_date: '2010-01-01',
+      end_precision: 'year',
+    });
+    const b = fact({
+      id: 'f-b',
+      conflict_key: 'k-b',
+      start_date: '1985-01-01',
+      start_precision: 'year',
+      end_date: '1986-01-01',
+      end_precision: 'year',
+    });
+    const c = fact({
+      id: 'f-c',
+      conflict_key: 'k-c',
+      start_date: '2015-01-01',
+      start_precision: 'year',
+      end_date: '2016-01-01',
+      end_precision: 'year',
+    });
     const t = roleTimeline([b, a, c], ROLE);
-    expect(t.gaps).toEqual([{ afterKey: 'k-a', from: '2011-01-01', to: '2015-01-01' }]);
+    expect(t.gaps).toEqual([{ afterKey: 'k-b', from: '2011-01-01', to: '2015-01-01' }]);
+  });
+
+  it('draws no band when the next role starts the day after coverage ends', () => {
+    // Year precision ending 1991 covers through 1991-12-31; the next role starts
+    // 1992-01-01 — adjacent days, so the band would be zero-length and inverted.
+    const early = { ...MIT, end_date: '1991-01-01', end_precision: 'year' as const };
+    expect(roleTimeline([BD, early], ROLE).gaps).toEqual([]);
+    const dayEarly = { ...MIT, end_date: '1992-01-01', end_precision: 'day' as const };
+    const dayNext = { ...BD, start_date: '1992-01-02', start_precision: 'day' as const };
+    expect(roleTimeline([dayNext, dayEarly], ROLE).gaps).toEqual([]);
   });
 
   it('only treats person → org facts as roles, never the reverse orientation', () => {
@@ -136,7 +227,13 @@ describe('roleTimeline', () => {
   });
 
   it('groups a disputed stint by conflict_key and takes the union of its spans', () => {
-    const disputed = { ...MIT, id: 'f-mit-2', status: 'disputed' as const, end_date: '1994-01-01', end_precision: 'year' as const };
+    const disputed = {
+      ...MIT,
+      id: 'f-mit-2',
+      status: 'disputed' as const,
+      end_date: '1994-01-01',
+      end_precision: 'year' as const,
+    };
     const t = roleTimeline([MIT, disputed], ROLE);
     expect(t.roles).toHaveLength(1);
     expect(t.roles[0].disputed).toBe(true);
@@ -170,19 +267,65 @@ describe('roleFreshness (FR-019)', () => {
   const now = new Date('2026-12-04T00:00:00Z');
 
   it('takes the newest accessed_at among the role sources', () => {
-    const role = roleTimeline([{ ...MIT, sources: [
-      { title: 'a', url: null, kind: null, quote: null, locator: null, author: null, page: null, published_at: null, accessed_at: '2024-01-01T00:00:00Z' },
-      { title: 'b', url: null, kind: null, quote: null, locator: null, author: null, page: null, published_at: null, accessed_at: '2026-11-19T00:00:00Z' },
-    ] }], ROLE).roles[0];
+    const role = roleTimeline(
+      [
+        {
+          ...MIT,
+          sources: [
+            {
+              title: 'a',
+              url: null,
+              kind: null,
+              quote: null,
+              locator: null,
+              author: null,
+              page: null,
+              published_at: null,
+              accessed_at: '2024-01-01T00:00:00Z',
+            },
+            {
+              title: 'b',
+              url: null,
+              kind: null,
+              quote: null,
+              locator: null,
+              author: null,
+              page: null,
+              published_at: null,
+              accessed_at: '2026-11-19T00:00:00Z',
+            },
+          ],
+        },
+      ],
+      ROLE,
+    ).roles[0];
     expect(roleFreshness(role, now)).toEqual({ asOf: '2026-11-19', stale: false });
     expect(latestRole([role])?.key).toBe('k-mit');
   });
 
   it('treats exactly one year as fresh and one day more as stale', () => {
     const role = (accessed: string) =>
-      roleTimeline([{ ...MIT, sources: [
-        { title: 'a', url: null, kind: null, quote: null, locator: null, author: null, page: null, published_at: null, accessed_at: accessed },
-      ] }], ROLE).roles[0];
+      roleTimeline(
+        [
+          {
+            ...MIT,
+            sources: [
+              {
+                title: 'a',
+                url: null,
+                kind: null,
+                quote: null,
+                locator: null,
+                author: null,
+                page: null,
+                published_at: null,
+                accessed_at: accessed,
+              },
+            ],
+          },
+        ],
+        ROLE,
+      ).roles[0];
     expect(roleFreshness(role('2025-12-04T00:00:00Z'), now).stale).toBe(false);
     expect(roleFreshness(role('2025-12-03T00:00:00Z'), now).stale).toBe(true);
   });
@@ -190,9 +333,27 @@ describe('roleFreshness (FR-019)', () => {
   it('stays fresh at exactly one year even when the page opens after midnight', () => {
     // PersonDrawer passes `new Date()`; a day-granular "最近确认" must not flip
     // to stale one second into the day.
-    const role = roleTimeline([{ ...MIT, sources: [
-      { title: 'a', url: null, kind: null, quote: null, locator: null, author: null, page: null, published_at: null, accessed_at: '2025-12-04T00:00:00Z' },
-    ] }], ROLE).roles[0];
+    const role = roleTimeline(
+      [
+        {
+          ...MIT,
+          sources: [
+            {
+              title: 'a',
+              url: null,
+              kind: null,
+              quote: null,
+              locator: null,
+              author: null,
+              page: null,
+              published_at: null,
+              accessed_at: '2025-12-04T00:00:00Z',
+            },
+          ],
+        },
+      ],
+      ROLE,
+    ).roles[0];
     expect(roleFreshness(role, new Date('2026-12-04T00:00:01Z')).stale).toBe(false);
     expect(roleFreshness(role, new Date('2026-12-05T00:00:00Z')).stale).toBe(true);
   });

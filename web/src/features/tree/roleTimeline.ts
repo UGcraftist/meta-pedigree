@@ -42,7 +42,7 @@ export interface RoleSlot {
 }
 
 export interface RoleGap {
-  /** key of the slot the band follows: the band is rendered after this role */
+  /** key of the slot immediately before the band in start order */
   afterKey: string;
   /** first day with no recorded coverage (inclusive); the band is [from, to) */
   from: string;
@@ -85,7 +85,9 @@ function toSlot(key: string, facts: OrgFactRow[]): RoleSlot {
   // whether a boundary exists at all, leaves the boundary undecidable.
   const someStartMissing = spans.some((s) => s.fact.start_date === null);
   const undecidable =
-    spans.some((s) => (s.fact.start_date !== null && s.start === null) || (s.fact.end_date !== null && s.end === null)) ||
+    spans.some(
+      (s) => (s.fact.start_date !== null && s.start === null) || (s.fact.end_date !== null && s.end === null),
+    ) ||
     (facts.length > 1 && someStartMissing);
 
   const startSpans = spans.filter((s) => s.start !== null);
@@ -98,12 +100,13 @@ function toSlot(key: string, facts: OrgFactRow[]): RoleSlot {
         to: startSpans.map((s) => s.start!.to).reduce(maxDate),
       }
     : null;
-  const end = openEnded || endSpans.length === 0
-    ? null
-    : {
-        from: endSpans.map((s) => s.end!.from).reduce(minDate),
-        to: endSpans.map((s) => s.end!.to).reduce(maxDate),
-      };
+  const end =
+    openEnded || endSpans.length === 0
+      ? null
+      : {
+          from: endSpans.map((s) => s.end!.from).reduce(minDate),
+          to: endSpans.map((s) => s.end!.to).reduce(maxDate),
+        };
 
   const earliestStart = startSpans.reduce<OrgFactRow | null>(
     (best, s) => (best === null || s.fact.start_date! < best.start_date! ? s.fact : best),
@@ -114,9 +117,10 @@ function toSlot(key: string, facts: OrgFactRow[]): RoleSlot {
     null,
   );
 
-  const role = facts
-    .map((fact) => (fact.attrs?.role !== undefined && typeof fact.attrs.role === 'string' ? fact.attrs.role : null))
-    .find((value) => value !== null) ?? null;
+  const role =
+    facts
+      .map((fact) => (fact.attrs?.role !== undefined && typeof fact.attrs.role === 'string' ? fact.attrs.role : null))
+      .find((value) => value !== null) ?? null;
 
   return {
     key,
@@ -125,12 +129,10 @@ function toSlot(key: string, facts: OrgFactRow[]): RoleSlot {
     orgName: first.object_name,
     start,
     end,
-    startText: earliestStart
-      ? formatDate(earliestStart.start_date, earliestStart.start_precision)
-      : null,
+    startText: earliestStart ? formatDate(earliestStart.start_date, earliestStart.start_precision) : null,
     endText: openEnded ? '至今' : latestEnd ? formatDate(latestEnd.end_date, latestEnd.end_precision) : null,
     startPrecision: earliestStart?.start_precision ?? null,
-    endPrecision: openEnded ? null : latestEnd?.end_precision ?? null,
+    endPrecision: openEnded ? null : (latestEnd?.end_precision ?? null),
     openEnded,
     undecidable,
     disputed: facts.length > 1,
@@ -168,18 +170,21 @@ export function roleTimeline(facts: OrgFactRow[], rolePredicates: ReadonlySet<st
   if (undated.length === 0) {
     let covered: string | null = null; // last day covered by any role so far
     let openOrUnknown = false;
-    let anchor: RoleSlot | null = null; // the slot whose end set the current coverage
+    let prev: RoleSlot | null = null; // last role in start order: the band follows it
     for (const slot of roles) {
-      if (!openOrUnknown && covered !== null && covered < slot.start!.from && anchor !== null) {
-        gaps.push({ afterKey: anchor.key, from: shiftDay(covered, 1), to: slot.start!.from });
+      const firstUncovered = covered === null ? null : shiftDay(covered, 1);
+      // Strict: the day after coverage equals the next start on adjacent days,
+      // so a zero-length / inverted band is never produced.
+      if (!openOrUnknown && firstUncovered !== null && prev !== null && firstUncovered < slot.start!.from) {
+        gaps.push({ afterKey: prev.key, from: firstUncovered, to: slot.start!.from });
       }
       if (slot.openEnded || slot.undecidable || slot.end === null) {
         // covers every later day, or its end cannot be read: no honest band after it
         openOrUnknown = true;
       } else if (covered === null || slot.end.to > covered) {
         covered = slot.end.to;
-        anchor = slot;
       }
+      prev = slot;
     }
   }
   return { roles, undated, gaps, others };

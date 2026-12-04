@@ -142,12 +142,13 @@ A **role** is a fact whose predicate accepts `person → org` and whose registry
 `conflict_key` (one slot per disputed stint, no winner), ordered by the recorded start, and the latest
 role's "最近确认" date is the newest `accessed_at` among its sources — never the fact's own date.
 An open-ended role has no `end_date`. Bands follow running coverage: after ordering roles by start, keep
-the widest end covered so far and draw `[covered+1, next.start.from)` only when the next role starts
-strictly after it — a long stint containing a later short one draws no band (FR-003/NFR-014). No band
-before the first role, while any role has no readable start, after an open end, or when precision makes
-the order undecidable. Each band is anchored to the slot whose end set the coverage, so two roles sharing
-an end never duplicate it. The band reads `本库无记录` — it means "no fact in this database", not
-"employment gap".
+the widest end covered so far and draw `[covered+1, next.start.from)` only when `covered+1 < next.start.from`
+(strict: when the next role starts the day after coverage ends, there is no band). A long stint containing
+a later short one draws no band (FR-003/NFR-014). Each band is anchored to the slot immediately before the
+next role in start order — so two roles sharing an end draw one band after the last of them, and a nested
+short role before a hole is never left above the band. No band before the first role, while any role has
+no readable start, after an open end, or when precision makes the order undecidable. The band reads
+`本库无记录` — it means "no fact in this database", not "employment gap".
 
 ## Coverage
 
