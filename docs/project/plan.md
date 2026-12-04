@@ -94,7 +94,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - 最新角色附"最近确认 YYYY-MM-DD"（取该角色来源里最新的 `accessed_at`，缺失则写"无来源访问日期"）；超过一年（严格大于 365 天）加"过期"标（FR-019）。**限制（CR-012）**：种子数据的 `accessed_at` 都在一年内，页面上无法触发"过期"状态；阈值与边界（正好 365 天不算过期、366 天算）由单测覆盖，真实过期行的演示见 T-017。
 - 缺口带（`本库无记录`）规则：按开始排序后维护“已覆盖到的最后一天”的滚动最大值，仅当次日仍早于下一段 `start.from` 时出现，半开区间 `[已覆盖最后一天+1, 下一段 start.from)`（长段覆盖后期短段时不出带）；存在时间未知的角色、开放端之后、精度不可判定时都不画带。**限制（CR-012）**：夹具的两段首尾相接，屏幕上不出现缺口；上述情形由 `roleTimeline` 单测覆盖，真实缺口的可视化演示见 T-017。
 - 人物屏与组织详情共用同一 fact JSON（`facts_for`），不重复解析；`无来源`/冲突规则与 T-010 一致；不属于角色的已发布事实在"其他事实"里保留，不丢失。
-- 设计状态覆盖 `ux.md` S-07 的 sourced / no source / conflicting values / missing fields 四态，外加 loading / error（网络错误不得显示成"不可见"）/ 部分数据（时间未知的角色单列）/ 长内容 / 1024px。
+- 设计状态覆盖 `ux.md` S-07 的 sourced / no source / conflicting values / missing fields 四态，外加 loading / error（网络错误不得显示成"不可见"）/ 部分数据（时间未知的角色单列）/ 长内容 / 1024px。**限制（CR-012）**：种子里 Raibert 的两段角色都有日期，没有"时间未知的角色"行可演示该单列状态；无来源 / 冲突并列由 T-010 的组织屏（同一 S-07 组件）演示。上述两者在人物屏上的真实数据随 T-017 补。
 - `?focus=<person uuid>` 打开人物屏；未知 id 只提示并清空焦点，不猜测（与 T-006 一致）；人物端在组织抽屉里可导航（T-006 的"person 不可导航"随本任务反转）。
 - `views-probe` 断言 `attrs` 列存在、至少一条非空 `attrs.role`、`person_detail` 里有一条人物带 ≥2 条有日期的 `worked_at` 事实；anon 对 `person_detail` 401/403；authenticated 可读。
 

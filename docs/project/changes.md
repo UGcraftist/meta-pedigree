@@ -224,7 +224,9 @@ row able to reach it.
    contiguous, overlapping, open-ended, undecidable precision.
 3. **What is deferred to T-017**: a screen on which a genuinely undocumented period is visible, plus a
    stale row. T-017 is the data task and already owns "data quality run"; its AC gains both items (recorded
-   there, not invented here).
+   there, not invented here). The same deferral covers the person screen's "time-unknown role" row: the seed
+   fixture has two dated roles, so that column has no row to render; `no source` and `conflicting values`
+   are demonstrated on the org screen (T-010) with the same S-07 components.
 4. **Honest words in the AC** (plan.md T-024): the limitation is part of the acceptance text — not a
    silently dropped clause. `STATE.md` repeats it.
 5. **`facts_for` gains `attrs`** and `person_detail` is created in `0009_person_detail`: `create or replace`

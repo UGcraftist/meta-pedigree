@@ -53,7 +53,11 @@ function checkValue(path, value, type) {
         ? value === null || typeof value === "number"
         : type === "boolean|null"
           ? value === null || typeof value === "boolean"
-          : typeof value === type;
+          : type === "object|null"
+            ? value === null || (typeof value === "object" && !Array.isArray(value))
+            : type === "array|null"
+              ? value === null || Array.isArray(value)
+              : typeof value === type;
   if (!ok) fail(`${path}: expected ${type}, got ${value === null ? "null" : typeof value} (${JSON.stringify(value)})`);
 }
 function assertShape(name, row, shape) {
@@ -67,7 +71,7 @@ const NODE_SHAPE = { id: "string", name: "string", kind: "string", country_code:
 const EDGE_SHAPE = { fact_id: "string", parent_org_id: "string", child_org_id: "string", predicate_code: "string", relation_date: "string|null", start_precision: "string", end_date: "string|null", end_precision: "string", qualifier: "string", amount: "number|null" };
 const DETAIL_SHAPE = { id: "string", name: "string", kind: "string", country_code: "string|null", founded_date: "string|null", founded_precision: "string", notes: "string|null" };
 const FACT_SHAPE = { id: "string", predicate: "string", label_zh: "string|null", label_en: "string|null", status: "string", conflict_key: "string", subject_kind: "string|null", subject_id: "string|null", subject_name: "string|null", object_kind: "string|null", object_id: "string|null", object_name: "string|null", start_date: "string|null", start_precision: "string", end_date: "string|null", end_precision: "string|null", qualifier: "string|null", amount: "number|null", attrs: "object|null", certainty: "string|null", no_source: "boolean" };
-const PERSON_DETAIL_SHAPE = { id: "string", name: "string", aliases: "object|null", country_code: "string|null", birth_date: "string|null", birth_precision: "string", death_date: "string|null", death_precision: "string", notes: "string|null" };
+const PERSON_DETAIL_SHAPE = { id: "string", name: "string", aliases: "array|null", country_code: "string|null", birth_date: "string|null", birth_precision: "string", death_date: "string|null", death_precision: "string", notes: "string|null" };
 const SOURCE_SHAPE = { title: "string", url: "string|null", kind: "string|null", quote: "string|null", locator: "string|null", author: "string|null", page: "string|null", published_at: "string|null", accessed_at: "string|null" };
 for (const n of nodes) assertShape(`tree_nodes[${n.name}]`, n, NODE_SHAPE);
 for (const e of edges) assertShape(`tree_edges[${e.fact_id}]`, e, EDGE_SHAPE);
