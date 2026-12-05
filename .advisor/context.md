@@ -1,20 +1,15 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- Stage 5; next T-017. CR-017 decided and DR-0008 accepted on 2026-12-05:
-  - dev = test environment with **both** fixtures (robots + party); prod = real party/faction dataset;
-    no third Supabase project. **prod stays empty until T-023** replays `0001…0014` (owner chose this).
-  - `economic` replaces `left_right`; `china`/`us` stay; non-party faction axes are later.
-  - Party rows count toward the dev 100-org cap; US minor parties need ≥1 state-legislature/Congress seat
-    in the coding era (official records); registration alone is not enough.
-  - `0014_party_provenance` planned: `org_kind=party`, `sources.licence`, `stance_sources`,
-    `upsert_stance(sources[])`, S-10 stance tab shows sources (same PR); ledger row added before file.
-  - A quick capture = publish-on-capture (R2); B bulk import = R2; no drafts; T-015 is the only R1 Should.
-  - prod backup/restore + idle-pause runbook move into T-019; T-023 depends on T-017.
-- Docs changed: DR-0008 + index; DR-0005/0006 status amended; CR-017 + change log; plan T-017/T-019/T-022/T-023
-  + ACs + capacity; requirements FR-011/FR-010 note/NFR-008 + scope; stories BUG-004; data-model ledger 0014;
-  api/architecture/security/ux environment notes; risks R-006; STATE.
-- Open: T-017 data collection (party sources, 100 total), then `0014` owner paste, S-10 stance source display,
-  write/views probes; T-023 only after T-017 (owner-held DB password).
+- Stage 5, **T-017a done** (dev applied 2026-12-05; probes/seed/S-10 verified). **T-017b in progress**.
+- Advisor (2026-12-05) **agree with changes**: route acceptable as a one-off, T-017a can close, T-017b starts now.
+  Applied repairs: `security.md` + `.env.example` register `SUPABASE_DB_URL`; **DR-0009** (second migration
+  credential, default route unchanged); T-017a log adds the "no clean-apply receipt; T-023 owns fresh replay" caveat;
+  no named query created; no re-paste; no password rotation.
+- T-017b scope: 100 US/EU orgs total (24 existing + 19 valid + 57 to collect); persons/relations; five parked demos
+  (real gap band/stale role, full conflicts, real multi-type relation, real-data search/person group, FR-026 evidence);
+  data-quality run. No DDL in T-017b; next DDL (if any) is blocked on the route decision.
+- Docs PR #28 open; feature branch `feat/T-017-seed-expansion` (c90655d + docs) pushed.
+- Open: collect ~57 US/EU orgs with real sources; T-017b demos; T-023 after T-017a for prod replay.
 
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
@@ -24,3 +19,11 @@
 - 2026-12-05 env split + A/B feature → advisor call below.
 - 2026-12-05 env split + A/B → advisor: **change**, blocked E2 (prod before T-023) and A1 (draft) → owner chose
   prod-waits-T-023, dev both fixtures, publish-on-capture, both R2, stance screen; applied DR-0008 + CR-017 and doc edits.
+- 2026-12-05 T-017 plan → advisor: **change**, six blocks B1–B6 (us axis referent; stance source path; CSV
+  scope/sources; missing parked deferrals; missing `parent_end`; 2.5 d estimate) → owner calls `us` + split pending.
+- 2026-12-05 T-017a plan → owner calls resolved (`us` null, split a/b, US/EU) → 0014 + importer + fixture + S-10
+  list implemented; `make check` green; awaiting the one-way 0014 paste before seed/probes.
+- 2026-12-05 T-017a executed → **deviation**: applied 0014 via `SUPABASE_DB_URL`/psycopg because the dashboard
+  was not signed in; owner authorized credential; probes/seed green; advisor asked to review the route + next step.
+- 2026-12-05 T-017a route review → advisor: **agree with changes** → T-017a closed; DR-0009 + security/.env.example
+  credential registration; caveat (no clean-apply receipt; T-023) recorded; T-017b started.

@@ -73,7 +73,7 @@
 - 2026-11-15: found deviation recorded (history not rewritten): T-005 was committed on `feat/T-004-read-model` rather than its own branch (one-branch-per-task rule broken at the time).
 - 2026-11-15: migration numbering corrected — T-007 uses `0006_write_rpc`, T-013 uses `0007_search` (`0003_tree_direction` / `0004_tree_nodes_dedup` already exist; DR-0006's >5-migration revisit trigger fires after T-007).
 - 2026-11-15: T-002 in progress — `supabase/migrations/0001_init.sql`, `seed/` importer + validation, `api/` (FastAPI) removed per DR-0005; docs (architecture layout, data-model table names/keys, security RLS) updated in the same branch. Supabase **dev** project connected (URL + anon key); **prod** project also created by the owner on 2026-11-15 but stays unused until stage 7.
-- 2026-12-05: **CR-017 decided / DR-0008 accepted** — dev = test environment with both fixtures, prod = party dataset, no third project; prod stays empty until T-023 replays `0001…0014`; `economic` replaces `left_right`; party rows count toward the 100-org test set; `0014_party_provenance` ledger row added (planned); A/B move to R2. T-017 estimate 2.0→2.5, T-019 0.5→0.75; T-022 plan status corrected to done.
+- 2026-12-05: **CR-017 decided / DR-0008 accepted** — dev = test environment with both fixtures, prod = party dataset, no third project; prod stays empty until T-023 replays `0001…0014`; `economic` replaces `left_right`; party rows count toward the 100-org test set; `0014_party_provenance` ledger row added (planned); A/B move to R2. T-017 split into T-017a 1.0 + T-017b 2.0; T-019 0.5→0.75; T-022 plan status corrected to done.
 
 ## Implementation log (stage 5)
 - 2026-11-25: **T-010 applied and verified on dev** — `0008_detail_contract` pasted (named query `meta-pedigree-dev:0008_detail_contract`); `make seed` → 33 facts / 28 sources / 32 links; `make views-probe` green: `org_detail` 24 orgs, 37 URL-sourced facts, conflict group **3 rows** for one `conflict_key` (incl. disputed+`无来源`), range `related_to 1992-01-01–2004-01-01`, multi-source `founded (2)`, provenance on 5 sources, anon 401 on the three views **and** `rpc/facts_for`, authenticated 200. Browser check at 1024 px (real Chromium, ego-browser, signed-in dev editor): BD drawer at `?focus=…`, 6 facts, "两说并存" group of 3 (1991 `无来源`+争议, 1992 Wikipedia + company page with two 复制引文 buttons, 1993 争议), labels 出版/访问, no horizontal overflow (scrollWidth 1009 ≤ 1024). At 1440 px the 380 px drawer lays the group out in 2×159.5 px columns (cramped but no overflow); ≤1100 px becomes one full-width column. Clipboard read-back still impossible headless; citation button state was exercised via DOM only. `role_table_grants` receipt recorded (`0008` ledger): anon has zero grants, authenticated has SELECT only on the three views; 380 px cramped columns noted as a cosmetic follow-up, not a blocker.
@@ -493,21 +493,29 @@ fixture for regression. A separate request added "capture new data at any time" 
 2. **prod stays empty until T-023.** T-023 replays `0001…0014` from an empty DB, records every prod receipt in
    `data-model.md` and runs a dev↔prod diff; no prod paste or seed before that. This supersedes the earlier idea of
    "paste prod now and overwrite dev later".
-3. **Axes:** `economic` replaces `left_right`; `china` and `us` stay. Faction/non-party-faction axes are a later
-   addition (data, not a migration). No party field is invented outside FR-011.
-4. **Budget and inclusion:** in the dev test set the party fixture **counts toward the 100-org cap** (non-party
-   additions are reduced by the number of party rows). prod has its own R1 budget ≤100 (NFR-013), with the schema
-   holding 10×. Minor-party inclusion criterion (owner, 2026-12-05): a US party qualifies when it held **at least one
-   state-legislature or Congress seat during the coding era**, evidenced by official election records; historical
-   parties are coded to their era and dissolution; registration without a seat is not enough.
+3. **Axes:** `economic` replaces `left_right`; `china` stays. For the **US party fixture**, `us` (对美态度 = toward the
+   US as a foreign power) is **not coded** — it has no referent for a domestic US party; the axis stays defined and
+   reserved for non-US objects. Faction/non-party-faction axes are a later addition (data, not a migration). No party
+   field is invented outside FR-011.
+4. **Budget, scope and inclusion:** in the dev test set the party fixture **counts toward the 100-org cap** (non-party
+   additions are reduced by the number of party rows). The test set stays **US/EU** (gate-approved); candidates outside
+   US/EU are parked, not imported. prod has its own R1 budget ≤100 (NFR-013), with the schema holding 10×. Minor-party
+   inclusion criterion (owner, 2026-12-05): a US party qualifies when it held **at least one state-legislature or
+   Congress seat during the coding era**, evidenced by official election records; historical parties are coded to their
+   era and dissolution; registration without a seat and fusion-only arrangements are not enough.
 5. **Party fields route:** faction, alliance, election contest, legal status, membership and cross-party role are
    registry-backed facts/attrs (A-03: the party field list is modeled as registry rows); ideology positions use
    `stances`/`stance_axes`. `org_kind` gains **`party`**; a `faction` kind is deferred (an additive enum value later).
 6. **Migration `0014_party_provenance`** (ledger row added before the file; table change, one-way):
-   `org_kind` + `party`; `sources.licence` (NFR-008/BUG-004); `stance_sources` (stance→source, unique); `upsert_stance`
-   accepts `sources[]` and refuses a published stance without a source. `stance_sources` is framed as the
-   **FR-001/FR-002 provenance fix for all stances** (`stances` had no source FK), not a party-only field — this is the
-   named FR-010 deviation in `requirements.md`. The file must not use the new enum value in the same transaction.
+   `org_kind` + `party`; `sources.licence` (NFR-008/BUG-004); `stance_sources` (stance→source, unique) with its own
+   `enable row level security` + editor-read policy + `revoke all from anon` / `grant select to authenticated`; a
+   **DB-level deferred constraint** that a published stance has at least one source (and the symmetric delete guard);
+   `upsert_stance` keeps the **same `(jsonb)` signature** and accepts `sources[]` (same transaction), refusing a
+   published stance without one. `stance_sources` is framed as the **FR-001/FR-002 provenance fix for all stances**
+   (`stances` had no source FK), not a party-only field — this is the named FR-010 deviation in `requirements.md`.
+   `create or replace` only, `add value if not exists`; the file must not use the new enum value in the same transaction.
+   The importer writes a stance **draft, then links, then publishes** so the deferred constraint can pass; the ~28
+   existing sources are backfilled with `licence='unknown'`.
 7. **Observable path (E5):** the same PR that applies `0014` updates the S-10 立场 tab to list each stance with its
    source(s); otherwise the table ships into no screen and is held.
 8. **Sensitive-content rule:** prod records official platform/election texts only; no personal voting records, social
@@ -528,19 +536,49 @@ fixture for regression. A separate request added "capture new data at any time" 
 12. **Backup/restore:** once prod holds real data, NFR-005 applies to it; T-019 owns the daily backup, the ≤1 h
     restore rehearsal and the idle-pause runbook (E6).
 
+13. **`parent_end` on every registry row (T-017a):** `000-vocabulary.json` and `relation_type_rows` carry an explicit
+    `parent_end`; the validator refuses a missing/invalid value. Without it a fresh-DB seed lands every type as
+    `'subject'` and T-023's replay draws Hyundai→BD, Agile→Franka, Franka→DLR upside down.
+14. **`sources.licence` values:** a closed list (`official`, `party`, `government`, `academic`, `news`, `other`,
+    `unknown`) or a free-text licence name; the importer requires a value for **new** sources and permits `unknown`
+    for the backfilled pre-T-017 rows.
+
+
 **Task consequences.**
 
 | Task/doc | Change |
 |---|---|
-| T-017 | dev test set = 100 orgs total incl. party rows; party fixture + `0014` + S-10 stance source display + `sources.licence`; estimate 2.0 → 2.5 |
+| T-017a | `0014` + importer/`parent_end` + 6-party fixture + S-10 stance list + probes; 1.0 d (one-way paste) |
+| T-017b | 100 US/EU orgs total incl. party rows + persons/relations + the five parked demos; 2.0 d |
 | T-019 | prod daily backup + restore rehearsal + idle-pause runbook; estimate 0.5 → 0.75 |
-| T-023 | depends on T-017; fresh replay `0001…0014`, prod receipts, dev↔prod diff, CLI history |
+| T-023 | depends on T-017a; fresh replay `0001…0014`, prod receipts, dev↔prod diff, CLI history |
 | T-022 | plan status corrected to **done** (STATE already said done; PR #10, ruleset 28713786) |
-| `data-model.md` | ledger row `0014_party_provenance` added (planned; file not written) |
+| `data-model.md` | ledger row `0014_party_provenance` added; SQL file written, not applied |
 | `requirements.md` | FR-011 acceptance gains the stance-source display; FR-010 deviation named; NFR-008 names `sources.licence` |
 | `stories.md` | BUG-004 (`sources.licence` missing) added |
 | DR-0008 | opened; DR-0005's "one project" and DR-0006's prod-replay clause amended in its status line |
 
-**Verification gates.** `0014` needs owner paste (dev) and a T-023 replay (prod); `role_table_grants` + anon 401
-receipts per environment; S-10 stance tab shows the source; `write-probe`/`views-probe` green; no prod paste before
-T-023. The R2 A/B items are not implemented by this CR.
+**Verification gates.** `0014` is applied to dev (one-off, DR-0009) and still needs T-023's fresh replay on prod;
+`role_table_grants` + anon 401 receipts per environment; S-10 stance tab shows the source; `write-probe`/`views-probe`
+green; no prod paste before T-023. The R2 A/B items are not implemented by this CR.
+
+### T-017a implementation log (2026-12-05)
+
+`0014_party_provenance` was applied to dev on 2026-12-05. **Execution-route deviation (recorded, not hidden):**
+the Supabase Dashboard was not signed in in the agent browser, so after the owner supplied the credential the file
+was applied through `SUPABASE_DB_URL` with `psycopg` (transaction body; `begin/commit` stripped) instead of the SQL
+editor. DR-0006's SQL-editor route was therefore **not** used for this one migration and **no named query
+`meta-pedigree-dev:0014_party_provenance` exists**; the ledger receipt says so. The file itself remains the SQL-editor
+form for a fresh replay; because the body was applied without `begin/commit`, the committed file as written has
+**no clean-apply receipt on any database** — T-023's fresh-DB replay is the test for that, not this one-off apply. Owner authorized using the provided credential; this is registered as **DR-0009** (second migration credential,
+default route unchanged). Do not treat it as a precedent for bypassing the SQL editor — the next DDL goes back
+through the recorded route (or T-023's CLI history).
+
+Receipts on dev after apply: `org_kind` has `party`; `sources.licence` exists; `stance_sources` exists with RLS and
+only `authenticated SELECT`; `left_right` was unused and deleted; axes are `china`/`us` (the `economic` row arrives
+with the seed); the deferred constraint **fails** on a published stance without a source (`23514`, verified in a
+rolled-back transaction). `make seed` then imported 30 orgs / 46 facts / 41 sources / 12 stances / 12 stance_sources
+(6 party orgs, china 6 + economic 6, 0 published without a source; 6 `party` + 6 `reference` + 34 backfilled
+`unknown` licences). `make views-probe` and `make write-probe` are green (30/5/30, 30 orgs with facts, anon 401,
+authenticated 200; entry/write/merge/revision/stance blocks pass). The S-10 立場 tab lists Democratic Party stances
+with `china -1`, `economic -1` and their platform source via the real browser.

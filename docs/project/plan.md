@@ -34,13 +34,14 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 | T-014b | S-10 follow-up: **prefilled edit forms for org/person** (revision chain), registry-editor no-deploy demo (registry `parent_end` in `relation_edges`, registry labels for edges), same-name candidates + merge decision, stance axes, global audit tab | M2 | one-way | FR-009,014,013,006 | S-10 | DR-0003, CR-016 | 1.25 | T-014a | done (merged via PR #24) |
 | T-015 | Share/export: URL snapshot + PNG/SVG export with source appendix, CSV/JSON subset export (Should — build only after Must is green) | M2 | none | FR-027,028 (Should) | S-06 | DR-0001 | 1.0 | T-012 | todo |
 | T-016 | 状态清单空/错误态（空树、无结果、保存失败） | M2 | none | — | — (states checklist) | DR-0001 | 0.5 | T-013b | done (merged via PR #26) |
-| T-017 | Expand the **dev** test set to 100 orgs total (party fixture counts toward 100; non-party additions reduced by party rows) + persons + relations; party fixture (FR-011 fields, China/US/economic axes, `org_kind=party`, official platform sources); `0014` (`org_kind` + `sources.licence` + `stance_sources` + `upsert_stance` sources); stance sources visible in S-10; data quality run（FR-017 的人物屏在 T-024；as-of per fact 见 CR-010；prod 政党数据是另一环境，见 DR-0008） | M2 | none | FR-001,002,010,011,024 | — | DR-0003, DR-0008 | 2.5 | T-014b | todo |
+| T-017a | Party provenance + fixture (CR-017): `0014_party_provenance` (`org_kind=party`, `sources.licence`, `stance_sources` + RLS/grants, deferred published-needs-source constraint, `upsert_stance(sources[])` same signature); importer `sources[]`/licence + explicit `parent_end`; 6 US parties (china/economic; `us` null) with official sources; S-10 立场 list with sources; probes | M2 | one-way (`0014`) | FR-001,002,010,011 | S-10 | DR-0003, DR-0008, DR-0009, CR-017 | 1.0 | T-014b | done (applied to dev 2026-12-05; DR-0009 one-off) |
+| T-017b | Dev test set to 100 US/EU orgs total (party rows included) + persons + relations; the five parked demos (real gap band/stale role, full conflicts, real multi-type relation, real-data search/person group, FR-026 100-org evidence); data quality run | M2 | none | FR-010,011,017,019,024,026 | — | DR-0003, DR-0008, CR-012, CR-013 | 2.0 | T-017a | in progress |
 | T-018 | Security: Supabase Auth invite (single editor), RLS editor policies + negative tests (anon denied), audit actor from JWT, headers per TH-01…TH-05, log hygiene | M2 | none | NFR-08 | TH-01…TH-08 | DR-0005 | 0.5 | T-007 | todo |
 | T-019 | Deploy: Cloudflare Pages (`wrangler pages deploy`, env vars) + Supabase projects (dev/prod separation per DR-0008; prod daily backup, ≤1 h restore rehearsal, idle-pause recovery runbook) | M2 | none | NFR-005, NFR-011 | — | DR-0005, DR-0008 | 0.75 | T-018 | todo |
-| T-020 | NFR validation: perf at 100 orgs (pan/zoom ≥30 fps), WCAG AA contrast, target browsers | M2 | none | NFR-02…06, FR-026 | — | — | 0.5 | T-017 | todo |
+| T-020 | NFR validation: perf at 100 orgs (pan/zoom ≥30 fps), WCAG AA contrast, target browsers | M2 | none | NFR-02…06, FR-026 | — | — | 0.5 | T-017b | todo |
 | T-021 | Review passes (stage 6 on two walkthroughs: first-time visitor, data editor) + fixes | M2 | none | — | — | — | 2.0 | T-020 | todo |
 | T-022 | CI pipeline (GitHub Actions: build, typecheck, `make check`); also needed for Cloudflare Pages Git integration; remote exists now (`github.com/UGcraftist/meta-pedigree`, PR #1–#4) so CR-004/T-022 are unblocked | M1 | none | NFR-011, NFR-006 | — | DR-0004, DR-0005 | 0.25 | T-001 | done (merged via PR #10; ruleset 28713786 active) |
-| T-023 | CLI-tracked migrations (CR-006 phase 2): adopt `supabase` CLI migration history for dev/prod, DR-0008, prod paste runbook; needs an owner-held DB password; fresh-DB replay of `0001…0014` before any prod data | M2 | UGcraftist | NFR-005, NFR-011 | — | DR-0006, DR-0008 | 1.0 | T-017, T-022 | todo |
+| T-023 | CLI-tracked migrations (CR-006 phase 2): adopt `supabase` CLI migration history for dev/prod, DR-0008, prod paste runbook; needs an owner-held DB password; fresh-DB replay of `0001…0014` before any prod data | M2 | UGcraftist | NFR-005, NFR-011 | — | DR-0006, DR-0008 | 1.0 | T-017a, T-022 | todo |
 
 ### T-001 acceptance criteria (rescoped by CR-002)
 - `api/`, `web/` exist per DR-0004 code layout; `GET /healthz` returns 200 + version; `make test` green; `make venv` works from a clean checkout (self-bootstraps pip).
@@ -154,13 +155,19 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 ### T-016 acceptance criteria
 - Empty tree, no-results filter, failed save each show a plain-language message with a next action.
 
-### T-017 acceptance criteria
-- dev loads 100 orgs total (party rows included) / ≤500 persons / ≤1500 relations; enterprise fixture (party fields null) and party fixture (FR-011 fields filled: `org_kind=party`, faction/alliance/election/legal status/membership/cross-party role as registry facts or attrs, China/US/economic stance rows) both validate and render; data-as-of per fact recorded.
-- `0014` is applied to dev: `org_kind` has `party`; `sources.licence` exists and new sources fill it (S-10 source form captures it); `stance_sources` links every published stance to a source; `upsert_stance` accepts `sources[]`; the S-10 立场 tab shows each stance's source(s) (the same PR, per CR-017).
-- The client kind labels include `party` (no blank/unknown label) and S-06's kind filter offers it; both fixtures render in tree/timeline/network without a rebuild.
+### T-017a acceptance criteria
+- `0014` is applied to dev: `org_kind` has `party`; `sources.licence` exists and new sources fill it (S-10 source form captures it); `stance_sources` has RLS enabled, editor-read only (`anon` 401, `authenticated` 200) and no anon/write grants.
+- The deferred constraint can fail: a published stance with no `stance_sources` row is rejected at commit; deleting the last source from a published stance is rejected. `upsert_stance` keeps `(jsonb)` and writes `sources[]` in the same transaction; the importer writes draft → links → publishes.
+- `000-vocabulary.json` and `relation_type_rows` carry explicit `parent_end`; the validator refuses a missing/invalid value. A dry-run proves `split_from`/`controlled_by`/`merged_into` = `object`, `acquired` = `subject`, and the tree does not flip them.
+- 6 US party orgs (`org_kind=party`, official sources) and their `china`/`economic` stances; `us` stays null (no US domestic referent). The client kind labels include `party`, and S-06's kind filter offers it.
+- S-10 立场 tab lists each stance with its source(s), axis, value and status; the list has loading/empty/error states. `write-probe`/`views-probe` green; 1024 px checked.
+
+### T-017b acceptance criteria
+- dev loads 100 US/EU orgs total (party rows included) / ≤500 persons / ≤1500 relations; enterprise fixture (party fields null) and party fixture (FR-011 fields filled) both validate and render; data-as-of per fact recorded.
+- The five parked demos are demonstrated on real data: a real gap band (`本库无记录`) + a >1-year stale role, full conflicts state for a non-focused org, a real non-pedigree relation type, real-data search/person group, and the FR-026 100-org evidence. Each is a real fixture, never a backdated row (CR-012).
+- Person coverage exists beyond Marc Raibert (the row names persons), with sourced roles and the same `person_detail` shape.
+- US party inclusion: at least one state-legislature or Congress seat during the coding era, evidenced by official election records; historical parties carry era/dissolution; registration and fusion-only arrangements are not enough.
 - Party stances are sourced from official platform/election texts only; no personal voting or social-media records (NFR-007).
-- US party inclusion: at least one state-legislature or Congress seat during the coding era, evidenced by official election records; historical parties carry era/dissolution; registration alone is not enough.
-- 承接 CR-012：屏幕上能看到一段真实的缺口带（`本库无记录`，来源确实没有覆盖该时段），并至少一行"过期"角色（最新来源访问日期超过一年）；两者都要有真实夹具，不能靠改日期制造。
 
 ### T-018 acceptance criteria
 - Requests without token → 401; missing token in logs absent; audit rows carry actor + timestamp; TH-01…TH-05 mitigations present.
@@ -198,18 +205,18 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 
 ## Critical path
 
-T-001 → T-002 → T-004 → T-005 → T-011 → T-014 → T-017 → T-020 → T-021
+T-001 → T-002 → T-004 → T-005 → T-011 → T-014 → T-017a → T-017b → T-020 → T-021
 
 Preview path (M1): T-001 → T-002 → T-003 → T-004 → T-005 → T-006 (2026-11-18).
-Prod path: T-017 (0014) → T-023 fresh replay → prod seed; no prod paste before T-023 (DR-0008).
+Prod path: T-017a (0014) → T-023 fresh replay → prod seed; no prod paste before T-023 (DR-0008).
 
 ## Capacity
 
 | Person | Available (days ≈ 6 h) | Assigned (days) |
 |---|---|---|
-| UGcraftist | ≈ 26 (≈160 h over 4 weeks at ~40 h/week, 2026-11-16 → 2026-12-11) | 18.5 tasks + 0.5 spikes = 19.0, ≈114 h |
+| UGcraftist | ≈ 26 (≈160 h over 4 weeks at ~40 h/week, 2026-11-16 → 2026-12-11) | 19.0 tasks + 0.5 spikes = 19.5, ≈117 h |
 
-任务行合计 16.5 d（Must 15.5 + T-015 1.0；T-017 +0.5、T-019 +0.25 per CR-017）；余下 2.0 d 为里程碑/集成与评审缓冲（CR-010 之前即存在），故 Assigned = 16.5 + 2.0 + 0.5 spikes = 19.0。
+任务行合计 17.0 d（Must 16.0 + T-015 1.0；T-017a 1.0 + T-017b 2.0 = 3.0 per CR-017 拆分、T-019 +0.25）；余下 2.0 d 为里程碑/集成与评审缓冲（CR-010 之前即存在），故 Assigned = 17.0 + 2.0 + 0.5 spikes = 19.5。
 
 Result: ≈7.75 days (≈45 h) of buffer reserved for review passes (T-021), rework and data-collection surprises. Fits without cutting Must scope. Stretch (Should) work T-015 is scheduled only after Must is green.
 
