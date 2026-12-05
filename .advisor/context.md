@@ -22,3 +22,5 @@
   scope/sources; missing parked deferrals; missing `parent_end`; 2.5 d estimate) → owner calls `us` + split pending.
 - 2026-12-05 T-017a plan → owner calls resolved (`us` null, split a/b, US/EU) → 0014 + importer + fixture + S-10
   list implemented; `make check` green; awaiting the one-way 0014 paste before seed/probes.
+- 2026-12-05 T-017b data step → 3 persons + 2 non-pedigree relations + Figure conflict group; gap band visible;
+  stale-role demo blocked on honest source age; official-source verification remains.
