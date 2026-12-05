@@ -20,9 +20,10 @@ SQL 表名用复数（PostgREST 约定）：`orgs`、`persons`、`facts`、`sour
 | person | id uuid v7, name, aliases[], birth_*, death_* | api/persons | public | 永久 | FR-002 |
 | relation_type | code, label_zh/en, subject_kinds[], object_kinds[], implied_parent, attrs_schema | api/registry | public | 永久 | FR-015, US-024 |
 | fact | id, subject_*, predicate_code, object_*, period_*, amount, attrs, certainty, status, visibility, revision_of, no_source | RPC (T-007) | public/hidden | 永久（修订链保留） | FR-013…FR-016 |
-| source | id, fact_id, kind, title, author, url, page, quote, accessed_at | api/facts | public | 永久 | FR-017…FR-019 |
+| source | id, fact_id, kind, title, author, url, page, quote, licence, accessed_at | api/facts | public | 永久 | FR-017…FR-019, NFR-008 |
 | stance_axis | code, label, scale_min/max, anchors | api/registry | public | 永久 | FR-016, US-024 |
-| stance | id, party_org_id, axis_code, value, target_*, period_*, status | api/stances | public/hidden | 永久 | US-024 |
+| stance | id, party_org_id, axis_code, value, target_*, period_*, status, visibility | api/stances | public/hidden | 永久 | US-024 |
+| stance_source | stance_id, source_id, locator | api/stances | public/hidden | 永久 | FR-001, FR-002 (0014) |
 | audit_log | id, actor_id, entity, entity_id, action, summary, at | api/audit | private | 2 年 | US-021, NFR |
 | app_user | id (= auth.users.id), email, display_name；**role 在 Auth JWT `app_metadata.role`**（DR-0005），表里不重复存 | Supabase Auth | private | 在职期间 | security.md |
 
@@ -63,10 +64,12 @@ CHECK：precision=unknown ⇒ date IS NULL；precision=year ⇒ date = date_trun
 
 | axis_code | label | 范围 | 锚点 |
 |---|---|---|---|
-| left_right | 左右 | -2..+2 | 极左…极右 |
+| economic | 经济 | -2..+2 | 国家干预 -2，混合 0，市场自由 +2 |
 | china | 对华态度 | -2..+2 | 敌对 -2，中立 0，友好 +2 |
-| us | 对美态度 | -2..+2 | 敌对 -2，中立 0，友好 +2 |
+| us | 对美态度 | -2..+2 | 敌对 -2，中立 0，友好 +2（保留给非美国对象；美国政党不编码） |
 
+`left_right` 于 2026-12-05 退役（CR-017；无 stance 行引用时才删除），由 `economic` 取代。
+`us` 的构念是“对美国这个外部力量的态度”，对国内美国政党没有指称，故美国政党夹具保持空值。
 新增轴 = 插 `stance_axis` 行（US-024），不需迁移。企业数据集的行数为 0。
 
 ## Lifecycles
@@ -114,7 +117,7 @@ stateDiagram-v2
 | `0008_detail_contract` | T-010 | `facts_for(uuid)`（一次成型的 fact JSON：status、conflict_key、两端可见性门禁、来源 author/page/published_at/accessed_at/locator）+ `org_detail` 改为调用它；同时收 `disputed` | 否，新增函数 + 视图重定义（已应用 2026-11-25） | SQL editor | `meta-pedigree-dev:0008_detail_contract`（已贴；`role_table_grants`：authenticated 对三视图均仅 SELECT，anon 0 行） | — | drop/create 视图与函数授权：revoke anon、authenticated SELECT-only；函数 execute 只给 authenticated/service_role；`views-probe` 继续断言 anon 401 |
 | `0009_person_detail` | T-024 | `facts_for(uuid)` 增出 `attrs`（注册表类型字段，角色职位在 `attrs.role`）；`person_detail` 视图 = 1 个公开人物 + published/disputed fact JSON（与 `org_detail` 同一成型表达式） | 否，函数替换 + 新增视图（CR-012） | SQL editor | `meta-pedigree-dev:0009_person_detail`（已贴 2026-12-04；重复执行报 `42P07`，事务回滚，状态不变；`role_table_grants`：authenticated 对 `person_detail` 仅 SELECT、anon 0 行、两视图 `security_invoker=true`；`facts_for` ACL = postgres/authenticated/service_role，无 anon/PUBLIC） | — | `create or replace function` 保留 execute 授权（不得 drop）；新视图触发 default privileges → revoke anon、authenticated SELECT-only；`views-probe` 断言 anon 401 + authenticated 200，并断言非空 `attrs.role` 与 ≥2 条有日期的 `worked_at` |
 | `0010_relation_edges` | T-012 | 全部已发布、public 的 org→org 关系（含非谱系类型），保留原始 subject/object、注册表 `label_zh`/`label_en`/`implied_parent` 与日期（CR-014 路线 A） | 否，新增视图 | SQL editor | `meta-pedigree-dev:0010_relation_edges`（已贴 2026-12-04；`role_table_grants`：authenticated 仅 SELECT、anon 0 行、视图 `security_invoker=true`；postgres/service_role 为 owner/服务角色权限） | — | 新视图触发 default privileges → 同文件 revoke anon、authenticated SELECT-only；`views-probe` 断言 anon 401 / authenticated 200、形状、行数 ≥ `tree_edges`、无重复 `fact_id`、至少一条非谱系行（当前种子 7 行）；`security_invoker` 保留基表 RLS |
-| `0014_party_provenance`（计划中；编号只在本台账分配，文件尚未写） | T-017 | `org_kind` 增 `party`；`sources.licence`（NFR-008/BUG-004）；`stance_sources`（`stance_id`→`stances`, `source_id`→`sources`，唯一约束）；`upsert_stance` 接受 `sources[]` 并同事务写 `stance_sources`，拒绝无来源的 published 立场；S-10 立场 tab 同 PR 显示来源（CR-017） | 是（enum + 列 + 新表 + 函数替换） | SQL editor（dev）/ T-023 全量重放（prod） | — | — | 只能做 DDL，**不得在同一事务里使用新 enum 值**；新表 revoke anon、authenticated 仅 SELECT（stance 编辑走 RPC）；函数 revoke public/anon 后 grant authenticated；`role_table_grants` 回执 + anon 401 |
+| `0014_party_provenance`（文件已写 2026-12-05；dev 尚未贴） | T-017a | `org_kind` 增 `party`；`sources.licence`（NFR-008/BUG-004，backfill `unknown`）；`stance_sources`（唯一约束 + RLS + 仅 authenticated SELECT）；deferred constraint“published stance 必须有来源”+ 删除最后来源的保护；`upsert_stance` 保持 `(jsonb)` 并同事务写 `sources[]`；`upsert_source` 接受 `licence`；`left_right` 无引用时删除 | 是（enum + 列 + 新表 + 触发器 + 函数替换） | SQL editor（dev）/ T-023 全量重放（prod） | — | — | 只能做 DDL，**不得在同一事务里使用新 enum 值**；新表 revoke anon/authenticated 后仅 grant authenticated SELECT；`stance_has_source` 只给 authenticated；函数 revoke public/anon 后 grant authenticated；`role_table_grants` 回执 + anon 401 + “无来源 published 立场被拒”可失败断言 |
 
 **2026-11-15 漂移核查（CR-006）**：`role_table_grants` 显示 `anon` 对三个视图都有 SELECT 及写权限、
 `authenticated` 对视图是 ALL——来源是 Supabase default privileges（`public` 新建对象默认全授权），

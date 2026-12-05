@@ -1,0 +1,101 @@
+name,kind,country,founded_year,website,segment,source_status,notes
+Figure AI,company,US,2022,,existing seed,existing,existing
+Physical Intelligence,company,US,2024,,existing seed,existing,existing
+Apptronik,company,US,2016,,existing seed,existing,existing
+Agility Robotics,company,US,2015,,existing seed,existing,existing
+Boston Dynamics,company,US,1992,,existing seed,existing,existing
+Covariant,company,US,2017,,existing seed,existing,existing
+Diligent Robotics,company,US,2017,,existing seed,existing,existing
+Dexterity,company,US,2017,,existing seed,existing,existing
+Ghost Robotics,company,US,2015,,existing seed,existing,existing
+Skild AI,company,US,2023,,existing seed,existing,existing
+Agile Robots,company,DE,2018,,existing seed,existing,existing
+Franka Emika,company,DE,2016,,existing seed,existing,existing
+KUKA,company,DE,1898,,existing seed,existing,existing
+Neura Robotics,company,DE,2019,,existing seed,existing,existing
+PAL Robotics,company,ES,2004,,existing seed,existing,existing
+Wandercraft,company,FR,2012,,existing seed,existing,existing
+Enchanted Tools,company,FR,2021,,existing seed,existing,existing
+Exotec,company,FR,2015,,existing seed,existing,existing
+Micropsi Industries,company,DE,2014,,existing seed,existing,existing
+1X Technologies,company,NO,2014,,existing seed,existing,existing
+German Aerospace Center (DLR),government,DE,1969,,existing seed,existing,existing
+MIT,lab,US,1861,,existing seed,existing,existing
+Midea Group,company,CN,1968,,existing seed,existing,existing
+Hyundai Motor Group,company,KR,2000,,existing seed,existing,existing
+Tesla,company,US,2003,https://www.tesla.com,humanoid/EV,official site (verify at import),Optimus humanoid program; founded 2003
+NVIDIA,company,US,1993,https://www.nvidia.com,compute/robotics platform,official site (verify at import),Isaac robotics stack; founded 1993
+OpenAI,company,US,2015,https://openai.com,foundation models,official site (verify at import),Robotics research program; founded 2015
+Google DeepMind,lab,GB,2010,https://deepmind.google,embodied AI lab,parked (outside US/EU test set),"London; founded 2010, merged into Google 2023 | parked by CR-017; do not import in R1"
+Meta AI,lab,US,2013,https://ai.meta.com,embodied AI lab,official site (verify at import),FAIR robotics; founded 2013
+Amazon Robotics,company,US,2012,https://www.amazonrobotics.com,warehouse robotics,official site (verify at import),"Formerly Kiva Systems (2003), acquired 2012"
+Sanctuary AI,company,CA,2018,https://www.sanctuary.ai,humanoid,parked (outside US/EU test set),Phoenix humanoid; founded 2018 | parked by CR-017; do not import in R1
+Mentee Robotics,company,IL,2022,https://www.menteerobotics.com,humanoid,parked (outside US/EU test set),Tel Aviv; founded 2022 | parked by CR-017; do not import in R1
+Persona AI,company,US,2024,https://www.persona.ai,humanoid,official site (verify at import),Houston; founded 2024
+Kepler,company,CN,2023,https://www.keplerbot.com,humanoid,parked (outside US/EU test set),Shanghai; founded 2023 | parked by CR-017; do not import in R1
+UBTech Robotics,company,CN,2012,https://www.ubtrobot.com,humanoid/service,parked (outside US/EU test set),Shenzhen; founded 2012 | parked by CR-017; do not import in R1
+Unitree Robotics,company,CN,2016,https://www.unitree.com,quadruped/humanoid,parked (outside US/EU test set),Hangzhou; founded 2016 | parked by CR-017; do not import in R1
+AgiBot,company,CN,2023,https://www.agibot.com,humanoid,parked (outside US/EU test set),Shanghai (Zhiyuan); founded 2023 | parked by CR-017; do not import in R1
+Galbot,company,CN,2023,https://www.galbot.com,humanoid,parked (outside US/EU test set),Beijing; founded 2023 | parked by CR-017; do not import in R1
+Fourier Intelligence,company,CN,2015,https://www.fourierintelligence.com,rehab/humanoid,parked (outside US/EU test set),Shanghai; founded 2015 | parked by CR-017; do not import in R1
+Xiaomi,company,CN,2010,https://www.mi.com,consumer/humanoid,parked (outside US/EU test set),CyberOne program; founded 2010 | parked by CR-017; do not import in R1
+XPeng,company,CN,2014,https://www.xpeng.com,EV/humanoid,parked (outside US/EU test set),PX5 humanoid; founded 2014 | parked by CR-017; do not import in R1
+Huawei,company,CN,1987,https://www.huawei.com,compute/robotics,parked (outside US/EU test set),Founded 1987 | parked by CR-017; do not import in R1
+DJI,company,CN,2006,https://www.dji.com,drones/robotics,parked (outside US/EU test set),Shenzhen; founded 2006 | parked by CR-017; do not import in R1
+BYD,company,CN,1995,https://www.byd.com,EV/robotics,parked (outside US/EU test set),Founded 1995 | parked by CR-017; do not import in R1
+Siasun,company,CN,2000,https://www.siasun.com,industrial robotics,parked (outside US/EU test set),Shenyang; founded 2000 | parked by CR-017; do not import in R1
+Estun,company,CN,1993,https://www.estun.com,industrial robotics,parked (outside US/EU test set),Nanjing; founded 1993 | parked by CR-017; do not import in R1
+Inovance,company,CN,2003,https://www.inovance.com,industrial automation,parked (outside US/EU test set),Shenzhen; founded 2003 | parked by CR-017; do not import in R1
+Quicktron,company,CN,2014,https://www.quicktron.com,AMR,parked (outside US/EU test set),Shanghai; founded 2014 | parked by CR-017; do not import in R1
+Geek+,company,CN,2015,https://www.geekplus.com,AMR,parked (outside US/EU test set),Beijing; founded 2015 | parked by CR-017; do not import in R1
+Hai Robotics,company,CN,2016,https://www.hairobotics.com,AS/RS,parked (outside US/EU test set),Shenzhen; founded 2016 | parked by CR-017; do not import in R1
+Pudu Robotics,company,CN,2016,https://www.pudurobotics.com,service robots,parked (outside US/EU test set),Shenzhen; founded 2016 | parked by CR-017; do not import in R1
+Gaussian Robotics,company,CN,2013,https://www.gs-robot.com,cleaning robots,parked (outside US/EU test set),Shanghai; founded 2013 | parked by CR-017; do not import in R1
+ForwardX Robotics,company,CN,2016,https://www.forwardx.com,AMR,parked (outside US/EU test set),Beijing; founded 2016 | parked by CR-017; do not import in R1
+OrionStar,company,CN,2016,https://www.orionstar.com,service robots,parked (outside US/EU test set),Beijing; founded 2016 | parked by CR-017; do not import in R1
+CloudMinds,company,CN,2015,https://www.cloudminds.com,cloud robotics,parked (outside US/EU test set),Beijing; founded 2015 | parked by CR-017; do not import in R1
+Honda,company,JP,1948,https://global.honda,ASIMO/humanoid,parked (outside US/EU test set),Founded 1948 | parked by CR-017; do not import in R1
+Toyota,company,JP,1937,https://global.toyota,humanoid/automotive,parked (outside US/EU test set),Founded 1937 | parked by CR-017; do not import in R1
+Toyota Research Institute,lab,US,2015,https://www.tri.global,embodied AI lab,official site (verify at import),Los Altos; founded 2015
+Sony,company,JP,1946,https://www.sony.com,entertainment robotics,parked (outside US/EU test set),Aibo; founded 1946 | parked by CR-017; do not import in R1
+Kawada Robotics,company,JP,2009,https://www.kawada.jp,humanoid,parked (outside US/EU test set),Nextage; founded 2009 | parked by CR-017; do not import in R1
+Kawasaki Robotics,company,JP,1961,https://www.kawasaki.com,industrial robotics,parked (outside US/EU test set),Founded 1961 | parked by CR-017; do not import in R1
+FANUC,company,JP,1972,https://www.fanuc.com,industrial robotics,parked (outside US/EU test set),Founded 1972 | parked by CR-017; do not import in R1
+Yaskawa,company,JP,1915,https://www.yaskawa.com,industrial robotics,parked (outside US/EU test set),Founded 1915 | parked by CR-017; do not import in R1
+Nachi-Fujikoshi,company,JP,1928,https://www.nachi-fujikoshi.co.jp,industrial robotics,parked (outside US/EU test set),Founded 1928 | parked by CR-017; do not import in R1
+Denso,company,JP,1949,https://www.denso.com,industrial/automotive,parked (outside US/EU test set),Founded 1949 | parked by CR-017; do not import in R1
+SoftBank Robotics,company,JP,2012,https://www.softbankrobotics.com,service robots,parked (outside US/EU test set),Pepper/NAO; founded 2012 | parked by CR-017; do not import in R1
+Cyberdyne,company,JP,2004,https://www.cyberdyne.jp,exoskeleton,parked (outside US/EU test set),HAL; founded 2004 | parked by CR-017; do not import in R1
+Rapyuta Robotics,company,JP,2014,https://www.rapyuta-robotics.com,cloud robotics,parked (outside US/EU test set),Tokyo; founded 2014 | parked by CR-017; do not import in R1
+NAVER LABS,lab,KR,2013,https://www.naverlabs.com,embodied AI lab,parked (outside US/EU test set),Seongnam; founded 2013 | parked by CR-017; do not import in R1
+Samsung,company,KR,1938,https://www.samsung.com,consumer/robotics,parked (outside US/EU test set),Founded 1938 | parked by CR-017; do not import in R1
+LG,company,KR,1947,https://www.lg.com,consumer/robotics,parked (outside US/EU test set),Founded 1947 | parked by CR-017; do not import in R1
+Doosan Robotics,company,KR,2015,https://www.doosanrobotics.com,collaborative robots,parked (outside US/EU test set),Founded 2015 | parked by CR-017; do not import in R1
+Rainbow Robotics,company,KR,2011,https://www.rainbow-robotics.com,humanoid/cobot,parked (outside US/EU test set),Founded 2011 | parked by CR-017; do not import in R1
+ABB,company,CH,1988,https://global.abb,industrial robotics,parked (outside US/EU test set),Founded 1988 (merger) | parked by CR-017; do not import in R1
+Comau,company,IT,1973,https://www.comau.com,industrial robotics,official site (verify at import),Founded 1973
+Universal Robots,company,DK,2005,https://www.universal-robots.com,collaborative robots,official site (verify at import),Odense; founded 2005
+Mobile Industrial Robots,company,DK,2013,https://www.mobile-industrial-robots.com,AMR,official site (verify at import),Odense; founded 2013
+AutoStore,company,NO,1996,https://autostoresystem.com,warehouse automation,official site (verify at import),Founded 1996
+Magazino,company,DE,2014,https://www.magazino.eu,warehouse robots,official site (verify at import),Munich; founded 2014
+United Robotics Group,company,DE,2021,https://unitedrobotics.group,service robots,official site (verify at import),Founded 2021
+ANYbotics,company,CH,2016,https://www.anybotics.com,quadruped,parked (outside US/EU test set),Zurich; founded 2016 | parked by CR-017; do not import in R1
+Flyability,company,CH,2014,https://www.flyability.com,drones,parked (outside US/EU test set),Founded 2014 | parked by CR-017; do not import in R1
+Voliro,company,CH,2017,https://www.voliro.ch,aerial robots,parked (outside US/EU test set),Founded 2017 | parked by CR-017; do not import in R1
+ecoRobotix,company,CH,2013,https://www.ecorobotix.com,agricultural robots,parked (outside US/EU test set),Founded 2013 | parked by CR-017; do not import in R1
+Wandelbots,company,DE,2017,https://www.wandelbots.com,robot programming,official site (verify at import),Dresden; founded 2017
+Starship Technologies,company,EE,2014,https://www.starship.xyz,delivery robots,official site (verify at import),Tallinn; founded 2014
+Clearpath Robotics,company,CA,2009,https://clearpathrobotics.com,mobile robots,parked (outside US/EU test set),Kitchener; founded 2009 | parked by CR-017; do not import in R1
+Kinova,company,CA,2006,https://www.kinovarobotics.com,robotic arms,parked (outside US/EU test set),Boisbriand; founded 2006 | parked by CR-017; do not import in R1
+Robotiq,company,CA,2008,https://robotiq.com,grippers,parked (outside US/EU test set),Quebec; founded 2008 | parked by CR-017; do not import in R1
+OTTO Motors,company,CA,2015,https://ottomotors.com,AMR,parked (outside US/EU test set),Kitchener; founded 2015 | parked by CR-017; do not import in R1
+ReWalk Robotics,company,IL,2001,https://rewalk.com,exoskeleton,parked (outside US/EU test set),Founded 2001 | parked by CR-017; do not import in R1
+Intuition Robotics,company,IL,2016,https://www.intuitionrobotics.com,social robots,parked (outside US/EU test set),ElliQ; founded 2016 | parked by CR-017; do not import in R1
+Temi,company,IL,2016,https://www.robotemi.com,service robots,parked (outside US/EU test set),Founded 2016 | parked by CR-017; do not import in R1
+Roboteam,company,IL,2009,https://www.roboteam.com,defense robots,parked (outside US/EU test set),Founded 2009 | parked by CR-017; do not import in R1
+Percepto,company,IL,2014,https://percepto.co,autonomous drones,parked (outside US/EU test set),Founded 2014 | parked by CR-017; do not import in R1
+MIT CSAIL,lab,US,2003,https://www.csail.mit.edu,academic lab,official site (verify at import),CSAIL formed 2003 (LCS + AI Lab); Project MAC 1963 | Founded 1963
+Stanford Robotics,lab,US,1962,https://robotics.stanford.edu,academic lab,official site (verify at import),Founded 1962
+CMU Robotics Institute,lab,US,1979,https://www.ri.cmu.edu,academic lab,official site (verify at import),Founded 1979
+Berkeley BAIR,lab,US,2017,https://bair.berkeley.edu,academic lab,official site (verify at import),Founded 2017
+Oxford Robotics Institute,lab,GB,2015,https://ori.ox.ac.uk,academic lab,parked (outside US/EU test set),Founded 2015 | parked by CR-017; do not import in R1

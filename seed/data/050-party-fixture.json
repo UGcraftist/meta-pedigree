@@ -1,0 +1,452 @@
+{
+ "orgs": [
+  {
+   "id": "5a34474a-be86-5231-ac7b-dbfc2d0966e6",
+   "name": "Democratic Party",
+   "kind": "party",
+   "country_code": "US",
+   "founded_date": "1828-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "US political party (CR-017 T-017a fixture)."
+  },
+  {
+   "id": "d7c3e22d-18b9-52e1-bf38-ab1d395fd7b3",
+   "name": "Republican Party",
+   "kind": "party",
+   "country_code": "US",
+   "founded_date": "1854-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "US political party (CR-017 T-017a fixture)."
+  },
+  {
+   "id": "76a56eea-90b1-505e-8468-a035d0d2b2af",
+   "name": "Libertarian Party",
+   "kind": "party",
+   "country_code": "US",
+   "founded_date": "1971-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "US political party (CR-017 T-017a fixture)."
+  },
+  {
+   "id": "1c325f8e-6089-54c4-836a-7610ff51dd69",
+   "name": "Green Party of the United States",
+   "kind": "party",
+   "country_code": "US",
+   "founded_date": "2001-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "US political party (CR-017 T-017a fixture)."
+  },
+  {
+   "id": "cc43a4f3-65d4-5898-b733-3276901c9fcd",
+   "name": "Constitution Party",
+   "kind": "party",
+   "country_code": "US",
+   "founded_date": "1992-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "US political party (CR-017 T-017a fixture)."
+  },
+  {
+   "id": "0debb419-5eea-5670-8ffa-58f326dc0957",
+   "name": "Vermont Progressive Party",
+   "kind": "party",
+   "country_code": "US",
+   "founded_date": "1999-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "US political party (CR-017 T-017a fixture)."
+  }
+ ],
+ "facts": [
+  {
+   "id": "929e2e48-f619-5e8d-99a3-01309a5f28c6",
+   "subject_kind": "org",
+   "subject_id": "5a34474a-be86-5231-ac7b-dbfc2d0966e6",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "1828-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Democratic Party — history",
+     "url": "https://en.wikipedia.org/wiki/Democratic_Party_(United_States)",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "2c42e3ec-c98a-5136-8724-3b81bdc7406f",
+   "subject_kind": "org",
+   "subject_id": "d7c3e22d-18b9-52e1-bf38-ab1d395fd7b3",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "1854-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Republican Party — history",
+     "url": "https://en.wikipedia.org/wiki/Republican_Party_(United_States)",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "03f80ba3-dd68-5170-8faa-0d3cb5d0acdf",
+   "subject_kind": "org",
+   "subject_id": "76a56eea-90b1-505e-8468-a035d0d2b2af",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "1971-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Libertarian Party — history",
+     "url": "https://en.wikipedia.org/wiki/Libertarian_Party_(United_States)",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "ab09f724-fa90-54da-bfc1-020ec7ea893f",
+   "subject_kind": "org",
+   "subject_id": "1c325f8e-6089-54c4-836a-7610ff51dd69",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2001-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Green Party of the United States — history",
+     "url": "https://en.wikipedia.org/wiki/Green_Party_of_the_United_States",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "19a123d8-5058-5285-b7da-5df7b0634734",
+   "subject_kind": "org",
+   "subject_id": "cc43a4f3-65d4-5898-b733-3276901c9fcd",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "1992-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Constitution Party — history",
+     "url": "https://en.wikipedia.org/wiki/Constitution_Party_(United_States)",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "345238a6-c0a9-5cdf-bfef-b3edd3876b1d",
+   "subject_kind": "org",
+   "subject_id": "0debb419-5eea-5670-8ffa-58f326dc0957",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "1999-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Vermont Progressive Party — history",
+     "url": "https://en.wikipedia.org/wiki/Vermont_Progressive_Party",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  }
+ ],
+ "stances": [
+  {
+   "id": "3268db9e-0d5f-5a7b-af99-09d51001f6ec",
+   "party_org_id": "5a34474a-be86-5231-ac7b-dbfc2d0966e6",
+   "axis_code": "china",
+   "value": -1,
+   "start_date": "2024-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "notes": "China coding from the current platform; see source.",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "2024 Democratic Party Platform",
+     "url": "https://democrats.org/where-we-stand/",
+     "licence": "party",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "locator": "China"
+    }
+   ]
+  },
+  {
+   "id": "8bb93b9d-3f84-5c14-b4d5-f4bd222e38e5",
+   "party_org_id": "5a34474a-be86-5231-ac7b-dbfc2d0966e6",
+   "axis_code": "economic",
+   "value": -1,
+   "start_date": "2024-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "notes": "economy coding from the current platform; see source.",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "2024 Democratic Party Platform",
+     "url": "https://democrats.org/where-we-stand/",
+     "licence": "party",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "locator": "economy"
+    }
+   ]
+  },
+  {
+   "id": "fd7c0b9a-8861-54f2-a4a0-77d28eedee25",
+   "party_org_id": "d7c3e22d-18b9-52e1-bf38-ab1d395fd7b3",
+   "axis_code": "china",
+   "value": -2,
+   "start_date": "2024-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "notes": "China coding from the current platform; see source.",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "2024 Republican Party Platform",
+     "url": "https://www.gop.com/platform/",
+     "licence": "party",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "locator": "China"
+    }
+   ]
+  },
+  {
+   "id": "c987d2fc-81be-5f32-ad66-79631e2bdd3e",
+   "party_org_id": "d7c3e22d-18b9-52e1-bf38-ab1d395fd7b3",
+   "axis_code": "economic",
+   "value": 1,
+   "start_date": "2024-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "notes": "economy coding from the current platform; see source.",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "2024 Republican Party Platform",
+     "url": "https://www.gop.com/platform/",
+     "licence": "party",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "locator": "economy"
+    }
+   ]
+  },
+  {
+   "id": "a9632f83-d430-58b4-8900-6e4eb339f66a",
+   "party_org_id": "76a56eea-90b1-505e-8468-a035d0d2b2af",
+   "axis_code": "china",
+   "value": 0,
+   "start_date": "2024-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "notes": "China coding from the current platform; see source.",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Libertarian Party Platform",
+     "url": "https://www.lp.org/platform/",
+     "licence": "party",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "locator": "China"
+    }
+   ]
+  },
+  {
+   "id": "3acb1315-6685-5678-a94c-9c0da473210a",
+   "party_org_id": "76a56eea-90b1-505e-8468-a035d0d2b2af",
+   "axis_code": "economic",
+   "value": 2,
+   "start_date": "2024-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "notes": "economy coding from the current platform; see source.",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Libertarian Party Platform",
+     "url": "https://www.lp.org/platform/",
+     "licence": "party",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "locator": "economy"
+    }
+   ]
+  },
+  {
+   "id": "46b24dc3-d504-5cdb-be70-422cb4ee75fb",
+   "party_org_id": "1c325f8e-6089-54c4-836a-7610ff51dd69",
+   "axis_code": "china",
+   "value": 1,
+   "start_date": "2024-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "notes": "China coding from the current platform; see source.",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Green Party Platform",
+     "url": "https://www.gp.org/platform",
+     "licence": "party",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "locator": "China"
+    }
+   ]
+  },
+  {
+   "id": "1dec4408-afed-58d6-b585-0a4dc6a2f29e",
+   "party_org_id": "1c325f8e-6089-54c4-836a-7610ff51dd69",
+   "axis_code": "economic",
+   "value": -2,
+   "start_date": "2024-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "notes": "economy coding from the current platform; see source.",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Green Party Platform",
+     "url": "https://www.gp.org/platform",
+     "licence": "party",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "locator": "economy"
+    }
+   ]
+  },
+  {
+   "id": "b992b4da-e809-5571-9219-8ad96c867e22",
+   "party_org_id": "cc43a4f3-65d4-5898-b733-3276901c9fcd",
+   "axis_code": "china",
+   "value": -1,
+   "start_date": "2024-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "notes": "China coding from the current platform; see source.",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Constitution Party Principles",
+     "url": "https://constitutionparty.com/principles/",
+     "licence": "party",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "locator": "China"
+    }
+   ]
+  },
+  {
+   "id": "7d6249b9-7dde-5d03-9360-1b0bafcafd09",
+   "party_org_id": "cc43a4f3-65d4-5898-b733-3276901c9fcd",
+   "axis_code": "economic",
+   "value": 1,
+   "start_date": "2024-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "notes": "economy coding from the current platform; see source.",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Constitution Party Principles",
+     "url": "https://constitutionparty.com/principles/",
+     "licence": "party",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "locator": "economy"
+    }
+   ]
+  },
+  {
+   "id": "2fe925ed-8cf0-56a3-bec2-8a474aa4ad4b",
+   "party_org_id": "0debb419-5eea-5670-8ffa-58f326dc0957",
+   "axis_code": "china",
+   "value": 1,
+   "start_date": "2024-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "notes": "China coding from the current platform; see source.",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Vermont Progressive Party Platform",
+     "url": "https://progressiveparty.org/platform",
+     "licence": "party",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "locator": "China"
+    }
+   ]
+  },
+  {
+   "id": "ef108e69-9ef2-5e4a-a439-d894d3eefe8d",
+   "party_org_id": "0debb419-5eea-5670-8ffa-58f326dc0957",
+   "axis_code": "economic",
+   "value": -2,
+   "start_date": "2024-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "notes": "economy coding from the current platform; see source.",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Vermont Progressive Party Platform",
+     "url": "https://progressiveparty.org/platform",
+     "licence": "party",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "locator": "economy"
+    }
+   ]
+  }
+ ]
+}

@@ -35,7 +35,7 @@ export interface FilterParse {
   notices: string[];
 }
 
-export const KINDS = ['company', 'lab', 'program', 'team', 'government', 'other'] as const;
+export const KINDS = ['company', 'lab', 'program', 'team', 'government', 'other', 'party'] as const;
 // The schema's enum (0001_init.sql:20), not a guessed vocabulary.
 export const CONFIDENCES = ['exact', 'circa', 'before', 'after', 'between', 'unknown'] as const;
 export const SOURCES = ['none', 'some'] as const;

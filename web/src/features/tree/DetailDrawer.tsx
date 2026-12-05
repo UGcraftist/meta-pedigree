@@ -23,6 +23,7 @@ const KIND_LABEL: Record<string, string> = {
   team: '团队',
   government: '政府',
   other: '其他',
+  party: '政党',
 };
 
 interface DetailDrawerProps {
