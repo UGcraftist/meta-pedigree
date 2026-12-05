@@ -1,7 +1,7 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-016 + T-022 + T-024 + T-011 + T-013a merged into master (PR #1–#26); master gated by ruleset 28713786; T-017b review fixes in progress
-Last updated: 2026-12-05 by agent (T-017b review fixes: live sources, fabricated Figure conflict removed, honest gap/conflict/seat limitations; next T-018 after merge)
+Current stage: 5 implementation — T-001–T-017b merged into master (PR #1–#30); master gated by ruleset 28713786; T-018 security in progress
+Last updated: 2026-12-05 by agent (T-017b merged via PR #30; T-018 security headers in progress)
 
 ## Gates
 | Stage | Status | Approved by | Date | Artifact |
@@ -37,7 +37,7 @@ Last updated: 2026-12-05 by agent (T-017b review fixes: live sources, fabricated
 - T-014b **merged** (PR #24, 2026-12-04, merge commit `3d15c60`): S-10 edit half + `0013_revision_chain` (applied; `relation_edges.parent_end`, revision chain with `revision_of`, `record_merge_decision`, `upsert_stance_axis`). Prefilled org/person edit (touched save; name-only preserves fields, revision on date change), editor reads of hidden rows, same-name candidates + decision audit (no destructive merge), stance tab, global audit tab, registry labels for tree edges and `parent_end`-driven network orientation. Three review rounds: change (prefill blocked, memo deps, 0013 coupling) → agree-with-changes (source/no_source, docs) → agree; final live discriminators (bare same-date 200, changed date refused without source, source attach clears the flag) + probes green; 135 vitest. Known accepted: edge classes keep a presentational map (unknown neutral); candidates/decision/stance/audit browser paths partly RPC/probe-verified.
 - T-016 **merged** (PR #26, 2026-12-04, merge commit `f6f9d1c`): states checklist — empty tree (plain causes + 重试 refetch), zero-result filter (names `f`, 清除筛选, one empty state; timeline window panel suppressed), station **操作未完成** errors with next action and tab-scoped clearing, plain default for unmapped RPC errors. Review round 1 change (error block mislabeled load failures; false "marked fields" hint; duplicate timeline empty state) → fixed; delta agree; 135 vitest; 1024 px verified.
 - 2026-12-05 **CR-017 decided / DR-0008 accepted**: dev = test environment with robot + party fixtures; prod = party dataset; **prod stays empty until T-023** replays `0001…0014`. `economic` replaces `left_right`; party rows count toward the 100-org test set; `0014_party_provenance` (org_kind `party`, `sources.licence`, `stance_sources`) is written and awaits the dev paste; A/B (quick capture / bulk import) move to R2.
-- Next action: **T-017b** — review fixes are on `feat/T-017b-seed-expansion` (PR #30); after the delta review and merge, start **T-018** security. Then T-019/T-020/T-021/T-023 (T-023 before any prod paste).
+- Next action: **T-018** — security headers are implemented on `feat/T-018-security`; next verify 401/audit/log hygiene, then T-019 deploy. T-020/T-021/T-023 follow (T-023 before any prod paste).
 - Supabase dev project: `https://gwjyptxnlhbzzzqbpwbg.supabase.co` (anon key in `web/.env.local`, gitignored). Prod project `uuujfqygazlmtmiyxnkc` is the party dataset and stays **empty until T-023** replays `0001…0014` (DR-0008).
 
 ## Open questions (blocking the current gate)

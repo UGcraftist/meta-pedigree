@@ -632,3 +632,17 @@ with `china -1`, `economic -1` and their platform source via the real browser.
 - **Source verification:** all 70 new orgs have a live citation in the refreshed set (full-bundle health and the five non-200 cases are
   above); 27 cite Wikipedia and 43 cite an official/credible page. The party stances all have
   `stance_sources`; official-election seat evidence is **not** in this fixture and is deferred to T-021.
+
+### T-018 implementation log (in progress, 2026-12-05)
+
+- **Response headers:** added `web/public/_headers` for Cloudflare Pages with CSP (`default-src 'self'`,
+  `script-src 'self'`, Supabase HTTPS/WSS only, `frame-ancestors 'none'`), HSTS, `X-Content-Type-Options`,
+  `X-Frame-Options: DENY`, `Referrer-Policy` and a camera/microphone/geolocation-disabled Permissions-Policy.
+  Vite copies it to `dist/_headers`; the dev server does not emulate Cloudflare, so this is a deployment control.
+- **Tests:** `seed/tests/test_security_headers.py` (3 tests) asserts every required header, no `unsafe-eval`, and
+  the Supabase auth/realtime origins. `make check` now includes them.
+- **Existing controls re-verified:** `views-probe` shows anon 401 on all five views + `facts_for` + `search_entities`,
+  authenticated 200; `write-probe` now asserts the audit row carries the editor `actor_id`, `actor_email`, action and
+  `at` timestamp, and that anon/readonly are refused. No token/password values are logged (probe failure text names the
+  env var, not its value).
+- Remaining: commit/PR, run `make check` + the two probes on the final head; then T-019 deploy.
