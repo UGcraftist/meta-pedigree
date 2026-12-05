@@ -1,6 +1,6 @@
 # Architecture
-Audience: engineers · Last updated: 2026-11-14 by UGcraftist
-Sources: DR-0005 (Supabase + Cloudflare; supersedes DR-0002/DR-0004 runtime+deploy), DR-0003 (data model), requirements.md (NFR-001…), ux.md
+Audience: engineers · Last updated: 2026-12-05 by UGcraftist
+Sources: DR-0005 (Supabase + Cloudflare; supersedes DR-0002/DR-0004 runtime+deploy), DR-0008 (dev test / prod party), DR-0003 (data model), requirements.md (NFR-001…), ux.md
 
 ## Shape
 
@@ -88,12 +88,12 @@ docs/                  工作流文档（见 docs/structure.yml）
 |---|---|---|---|
 | 本地 | `npm run dev`（Vite，127.0.0.1:5173） | Supabase 云 **dev** 项目（本机无 Docker，不用 `supabase start`） | `.env.local`：`VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` |
 | 分支预览 | Cloudflare Pages 每个分支自动预览 URL | 同上，**dev** 项目 | Pages 的 Preview 环境变量指向 dev |
-| 生产 | Cloudflare Pages`meta-pedigree`（Production） | Supabase **prod** 项目 | Pages Production 环境变量指向 prod；自定义域名待定 |
+| 生产 | Cloudflare Pages`meta-pedigree`（Production） | Supabase **prod** 项目（政党产品数据集） | Pages Production 环境变量指向 prod；prod 在 T-023 前保持空白（DR-0008）；自定义域名待定 |
 
 **Supabase 项目命名与创建时机**
 
 - 组织 `meta-pedigree`，项目名用连字符：`meta-pedigree-dev`、`meta-pedigree-prod`（Supabase 项目名按 slug 处理，下划线不稳妥；仓库名 `meta-pedigree` 保持一致）。
-- dev 已于 2026-11-15 创建并接上 T-002；**prod 也已创建（2026-11-15，用户操作），但 stage 7 之前不写入、不部署**：迁移只在 dev 跑，发布时按 `supabase/migrations` 重放到 prod。
+- dev 已于 2026-11-15 创建并接上 T-002，按 DR-0008 是**测试环境**（机器人 + 政党两套夹具）；prod 也已创建（2026-11-15，用户操作），是**真实政党/派系产品数据集**，在 T-023 全量重放前不写入、不部署。
 - 区域：`ap-northeast-1`（东京）或就近区域；创建后不可改，只能迁移。
 - 免费层每组织 2 个项目、无活跃自动暂停——dev 暂停可恢复，不影响数据。
 - 密钥只存本地 `.env`/`.env.local`（gitignore），Pages 环境变量在 Cloudflare 控制台设置；仓库里只有 `.env.example` 占位。
@@ -103,7 +103,7 @@ docs/                  工作流文档（见 docs/structure.yml）
 | 环境 | 迁移如何应用 | 人读记录 |
 |---|---|---|
 | dev | 控制台 SQL 编辑器粘贴 `supabase/migrations/0001_init.sql`，保存为命名查询 | `meta-pedigree-dev:0001_init` |
-| prod | stage 7 重放同一份文件（之前不写入） | `meta-pedigree-prod:0001_init` |
+| prod | T-023 从空库按序重放 `0001…0014`（CLI 迁移历史；之前不写入） | `meta-pedigree-prod:0001_init` … `0014_party_provenance` |
 
-凭据只有两类：`VITE_SUPABASE_ANON_KEY`（公开；RLS 兜底）与 `SUPABASE_SERVICE_ROLE_KEY`（仅本机种子导入与 `make probe`）。
-没有 `DATABASE_URL`：Postgres 不接受外部 DDL 连接，迁移是手工粘贴；`make probe` 用 REST 证明 anon 被拒、service_role 可写。
+凭据：`VITE_SUPABASE_ANON_KEY`（公开；RLS 兜底）、`SUPABASE_SERVICE_ROLE_KEY`（仅本机种子导入与 `make probe`），以及 T-023 起的 owner-held DB 密码（仅本机 git-ignored env，用于 CLI 迁移历史）。
+R1 前没有 `DATABASE_URL`：迁移是手工粘贴；T-023 起 dev 仍保留手工路线、prod 走 CLI 重放。`make probe` 用 REST 证明 anon 被拒、service_role 可写。
