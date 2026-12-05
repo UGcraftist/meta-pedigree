@@ -1,5 +1,5 @@
 # DR-0005 数据与 API 走 Supabase，前端部署走 Cloudflare Pages；R1 不设应用服务器
-Status: accepted
+Status: accepted（环境条款由 DR-0008 修订：dev 测试 / prod 政党，两个 Supabase 项目）
 Date: 2026-11-14
 Deciders: UGcraftist
 Related: FR-001…FR-026, TH-01…TH-08, DR-0002, DR-0003, DR-0004

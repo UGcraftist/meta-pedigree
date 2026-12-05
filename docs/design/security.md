@@ -1,6 +1,6 @@
 # Security
-Audience: engineers, operator · Last updated: 2026-11-14 by UGcraftist
-Sources: DR-0002, DR-0003, api.md, rules/security.md
+Audience: engineers, operator · Last updated: 2026-12-05 by UGcraftist
+Sources: DR-0002, DR-0003, DR-0008, api.md, rules/security.md
 
 R1 是单编辑器工具，部署在 Supabase + Cloudflare Pages（DR-0005）：无公开写入口、无用户上传。
 安全边界由 **RLS + Auth JWT** 承担，而不是自建 API 的中间件；安全设计按"泄露会怎样"排序。
@@ -58,8 +58,9 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
 | `SUPABASE_EDITOR_EMAIL` / `SUPABASE_EDITOR_PASSWORD` | `make views-probe` / `make write-probe` 的 authenticated 读写 | UGcraftist | 本机 `.env`；账号在 Supabase Auth（`app_metadata.role='editor'`），密码不进仓库 |
 | `SUPABASE_READONLY_EMAIL` / `SUPABASE_READONLY_PASSWORD` | `make write-probe` 的非 editor 拒写断言 | UGcraftist | 本机 `.env`；Supabase Auth 另建一个普通 authenticated 账号 |
 | `GEMINI_API_KEY`（可选，仅设计稿） | 图像生成 | UGcraftist | 用户本机配置，不进仓库 |
+| `SUPABASE_DB_URL`（dev pooler；仅迁移） | 2026-12-05 一次性应用 `0014`；T-023 起 `supabase` CLI 迁移历史 / prod 重放 | UGcraftist | 仅本机 git-ignored `.env`；**不进仓库、CI、前端**；postgres 角色能 DDL、读 `auth` schema；吊销 = 重置 DB 密码；只用于迁移应用，不用于日常查询 |
 
-迁移不经网络直连：`supabase/migrations/*.sql` 由人在控制台 SQL 编辑器粘贴（DR-0006），故无 `DATABASE_URL`。
+R1 前迁移默认不经网络直连：`supabase/migrations/*.sql` 由人在控制台 SQL 编辑器粘贴（DR-0006）。**已记录的例外**：2026-12-05 的 `0014` 用 `SUPABASE_DB_URL` 一次性应用（Dashboard 未登录，owner 授权；回执见 `changes.md` T-017a），之后回到 SQL 编辑器；T-023 起改用 `supabase` CLI 迁移历史（DR-0008），密码只由 owner 本机持有。
 
 ## Rules
 
