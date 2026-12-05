@@ -1,15 +1,15 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- Stage 5, T-017a **applied and verified on dev** (2026-12-05); next T-017b.
-- **Execution-route deviation:** the Supabase Dashboard was not signed in; after the owner supplied the credential,
-  `0014` was applied through `SUPABASE_DB_URL`/psycopg, not the SQL editor. DR-0006 route bypassed; no named query;
-  the file remains the SQL-editor form. Owner authorized the credential; recorded in `data-model.md` and
-  `changes.md` (T-017a implementation log). This is the review question.
-- Receipts: `org_kind=party`; `sources.licence`; `stance_sources` + RLS/authenticated SELECT only; `left_right`
-  deleted; published-without-source rejected 23514; seed 30 orgs/46 facts/41 sources/12 stances/12 links;
-  views-probe + write-probe green; S-10 立場 tab shows china -1 / economic -1 with platform source.
-- `make check` green (18 pytest, 135 vitest). Docs PR #28 open; feature branch `feat/T-017-seed-expansion` pushed.
-- Open: T-017b still needs ~57 US/EU orgs + the five parked demos; T-023 after T-017a for prod replay.
+- Stage 5, **T-017a done** (dev applied 2026-12-05; probes/seed/S-10 verified). **T-017b in progress**.
+- Advisor (2026-12-05) **agree with changes**: route acceptable as a one-off, T-017a can close, T-017b starts now.
+  Applied repairs: `security.md` + `.env.example` register `SUPABASE_DB_URL`; **DR-0009** (second migration
+  credential, default route unchanged); T-017a log adds the "no clean-apply receipt; T-023 owns fresh replay" caveat;
+  no named query created; no re-paste; no password rotation.
+- T-017b scope: 100 US/EU orgs total (24 existing + 19 valid + 57 to collect); persons/relations; five parked demos
+  (real gap band/stale role, full conflicts, real multi-type relation, real-data search/person group, FR-026 evidence);
+  data-quality run. No DDL in T-017b; next DDL (if any) is blocked on the route decision.
+- Docs PR #28 open; feature branch `feat/T-017-seed-expansion` (c90655d + docs) pushed.
+- Open: collect ~57 US/EU orgs with real sources; T-017b demos; T-023 after T-017a for prod replay.
 
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
@@ -25,3 +25,5 @@
   list implemented; `make check` green; awaiting the one-way 0014 paste before seed/probes.
 - 2026-12-05 T-017a executed → **deviation**: applied 0014 via `SUPABASE_DB_URL`/psycopg because the dashboard
   was not signed in; owner authorized credential; probes/seed green; advisor asked to review the route + next step.
+- 2026-12-05 T-017a route review → advisor: **agree with changes** → T-017a closed; DR-0009 + security/.env.example
+  credential registration; caveat (no clean-apply receipt; T-023) recorded; T-017b started.

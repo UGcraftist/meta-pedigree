@@ -558,9 +558,9 @@ fixture for regression. A separate request added "capture new data at any time" 
 | `stories.md` | BUG-004 (`sources.licence` missing) added |
 | DR-0008 | opened; DR-0005's "one project" and DR-0006's prod-replay clause amended in its status line |
 
-**Verification gates.** `0014` needs owner paste (dev) and a T-023 replay (prod); `role_table_grants` + anon 401
-receipts per environment; S-10 stance tab shows the source; `write-probe`/`views-probe` green; no prod paste before
-T-023. The R2 A/B items are not implemented by this CR.
+**Verification gates.** `0014` is applied to dev (one-off, DR-0009) and still needs T-023's fresh replay on prod;
+`role_table_grants` + anon 401 receipts per environment; S-10 stance tab shows the source; `write-probe`/`views-probe`
+green; no prod paste before T-023. The R2 A/B items are not implemented by this CR.
 
 ### T-017a implementation log (2026-12-05)
 
@@ -569,8 +569,10 @@ the Supabase Dashboard was not signed in in the agent browser, so after the owne
 was applied through `SUPABASE_DB_URL` with `psycopg` (transaction body; `begin/commit` stripped) instead of the SQL
 editor. DR-0006's SQL-editor route was therefore **not** used for this one migration and **no named query
 `meta-pedigree-dev:0014_party_provenance` exists**; the ledger receipt says so. The file itself remains the SQL-editor
-form for a fresh replay. Owner authorized using the provided credential; do not treat this as a precedent — the next
-DDL goes back through the recorded route (or T-023's CLI history).
+form for a fresh replay; because the body was applied without `begin/commit`, the committed file as written has
+**no clean-apply receipt on any database** — T-023's fresh-DB replay is the test for that, not this one-off apply. Owner authorized using the provided credential; this is registered as **DR-0009** (second migration credential,
+default route unchanged). Do not treat it as a precedent for bypassing the SQL editor — the next DDL goes back
+through the recorded route (or T-023's CLI history).
 
 Receipts on dev after apply: `org_kind` has `party`; `sources.licence` exists; `stance_sources` exists with RLS and
 only `authenticated SELECT`; `left_right` was unused and deleted; axes are `china`/`us` (the `economic` row arrives
