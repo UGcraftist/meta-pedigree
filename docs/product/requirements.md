@@ -19,7 +19,7 @@
 | FR-008 | reflect curator edits after a page refresh, with no rebuild or redeploy | US-003 | Must | add org + relation; refresh → both visible in correct time position |
 | FR-009 | treat relation types and attribute definitions as data in a registry, so a new type renders generically without code changes | US-024 | Must | add a new type (e.g. `electoral_alliance`) via registry; it renders and filters without a deploy |
 | FR-010 | export and import the registry as a versioned vocabulary, and ingest the enterprise sample and a party sample with the same schema | US-024 | Must | load enterprise dataset, then party dataset; both validate and render; no migration |
-| FR-011 | carry reserved, nullable, typed party-domain fields: faction, alliance, election contest (office, result, vote share), ideology position on named axes, legal status (active/banned/dissolved/merged), membership type and count, cross-party role — empty for enterprise data and never breaking a view | US-024 | Must | party fixture fills these fields; enterprise fixture leaves them null; tree/timeline/network render both |
+| FR-011 | carry reserved, nullable, typed party-domain fields: faction, alliance, election contest (office, result, vote share), ideology position on named axes, legal status (active/banned/dissolved/merged), membership type and count, cross-party role — empty for enterprise data and never breaking a view | US-024 | Must | party fixture fills these fields; enterprise fixture leaves them null; tree/timeline/network render both; every published stance shows its source in S-10 (CR-017) |
 | FR-012 | focus an organization and highlight its lineage chain (ancestors, successors, branches) while dimming the rest | US-004 | Must | click an org → its chain highlighted, others at low opacity |
 | FR-013 | store merge / split / rename / succession-control / alliance as distinct relation types with distinct visual encoding, and allow untyped "related" as a fallback | US-005 | Must | each of the five renders differently; legend names them; fallback still renders |
 | FR-014 | treat same-name organizations as separate identities until a curator decides, offering candidates as suggestions rather than auto-merging | US-006 | Must | two same-name orgs stay separate; merge requires a decision record with source |
@@ -41,6 +41,10 @@
 | FR-030 | enforce visibility per object and per field (public / limited) on the server, never leaking limited fields into public output | US-022 | Won't (R1) · R2 | request a limited field as anonymous → 403; public page omits it |
 | FR-031 | support draft → review → publish, with editor and reviewer roles, comments, rejection and version history | US-023 | Won't (R1) · R2 | editor submits, reviewer rejects with comment, resubmit passes |
 
+> **CR-017 说明（FR-010 的偏离）**：FR-010 的 "no migration" 指政党字段本身仍由 facts/registry
+> 承载，不因政党数据改表。`stance_sources`（`0014`）是 FR-001/FR-002 对所有立场（不只政党）的来源
+> 溯源修复——现有 `stances` 表完全没有来源外键；这是一次已记录的偏离，不改变政党字段的建模方式。
+
 ## Non-functional requirements
 
 | ID | Category | Requirement (with number) | Source | Priority |
@@ -52,7 +56,7 @@
 | NFR-005 | Availability | R1: single machine, 99 % during working hours; daily backup, restore ≤1 h, RPO 24 h | *assumption* | Must |
 | NFR-006 | Security | authentication for all writes; sessions expire after 12 h; audit log retained 1 year; no secret values in the repository | US-022, US-023 | Must |
 | NFR-007 | Privacy | only published, public-figure information: no home addresses, private contacts or minors; deletion requests honoured ≤7 days | GDPR, *assumption* | Must |
-| NFR-008 | Compliance | record the licence per source dataset; excerpt only (no bulk republication); attribution on every export and public page | US-020, US-021 | Must |
+| NFR-008 | Compliance | record the licence per source dataset (stored on `sources.licence`, `0014`/BUG-004); excerpt only (no bulk republication); attribution on every export and public page | US-020, US-021 | Must |
 | NFR-009 | Accessibility | WCAG 2.1 AA for text and controls; every object has a table/text alternative; all actions keyboard reachable | *assumption* | Should |
 | NFR-010 | Compatibility | latest two versions of Chrome, Edge, Firefox and Safari, desktop ≥1024 px; no native mobile app | stories "Not doing" | Must |
 | NFR-011 | Operability | structured logs, health endpoint, one-command deploy, versioned schema migrations, configuration via environment | *assumption* | Must |
@@ -87,8 +91,9 @@ Data owning rule: one dataset, one edition; every field value is a claim with a 
 - One curated dataset (US/EU embodied-AI companies, ≤100 orgs) with sources and precision.
 - Three views (tree, timeline, network) from one dataset; focus, filter, search, compare.
 - Curator entry with audit and referential integrity.
-- Domain-neutral model with party slots reserved and empty.
+- Domain-neutral model with party slots reserved: empty for enterprise rows, filled by the party fixture in **dev** (FR-010/FR-011); the **prod** party dataset is a separate pilot (DR-0008) and not an R1 acceptance item.
 - Read-only link sharing and image/data export.
+- R1 acceptance uses the **dev** test set (robots + party fixture); **prod** is the real party/faction dataset, prepared ahead of R2, and stays empty until T-023 replays the migrations (DR-0008).
 
 ### Out of scope
 - Automatic crawling or LLM relation extraction (explicitly rejected in stories).

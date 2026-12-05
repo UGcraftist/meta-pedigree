@@ -1,35 +1,26 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- Stage 5. **T-014a merged** (`f449f9b`); **T-014b in review** (PR #24, one-way in practice, `0013` applied). Owner asked how to delegate SQL paste; options presented (DB password/session pooler recommended, PAT alternative, CLI for T-023).
-- T-014b review rounds: round 1 change (prefill validation, tree label deps, client requires 0013) → fixed; delta agree-with-changes (blocking: source attach left no_source true; docs contradicted the paste) → fixed plus should-fix (edge styles restored, hidden-row editor load, same-date/disputed SQL, source-only validation, one api row, log truth).
-- Final `0013` is **decisively verified live** (bare same-date 200 keeps the flag; changed date without source refused; source attach clears the flag + links it). `write-probe`/`views-probe` green; final delta review running; merge is the last step before T-016.
-- `make check` green (135 vitest); PGlite 0001→0013 + B1/disputed scenarios pass. Browser: prefilled edit verified; registry demo/candidates/stance/audit browser paths still unverified.
-- Next: final delta verdict → merge PR #24 → docs (T-014b done) → T-016 (S-08 states).
+- Stage 5; next T-017. CR-017 decided and DR-0008 accepted on 2026-12-05:
+  - dev = test environment with **both** fixtures (robots + party); prod = real party/faction dataset;
+    no third Supabase project. **prod stays empty until T-023** replays `0001…0014` (owner chose this).
+  - `economic` replaces `left_right`; `china`/`us` stay; non-party faction axes are later.
+  - Party rows count toward the dev 100-org cap; US minor parties need ≥1 state-legislature/Congress seat
+    in the coding era (official records); registration alone is not enough.
+  - `0014_party_provenance` planned: `org_kind=party`, `sources.licence`, `stance_sources`,
+    `upsert_stance(sources[])`, S-10 stance tab shows sources (same PR); ledger row added before file.
+  - A quick capture = publish-on-capture (R2); B bulk import = R2; no drafts; T-015 is the only R1 Should.
+  - prod backup/restore + idle-pause runbook move into T-019; T-023 depends on T-017.
+- Docs changed: DR-0008 + index; DR-0005/0006 status amended; CR-017 + change log; plan T-017/T-019/T-022/T-023
+  + ACs + capacity; requirements FR-011/FR-010 note/NFR-008 + scope; stories BUG-004; data-model ledger 0014;
+  api/architecture/security/ux environment notes; risks R-006; STATE.
+- Open: T-017 data collection (party sources, 100 total), then `0014` owner paste, S-10 stance source display,
+  write/views probes; T-023 only after T-017 (owner-held DB password).
+
 ## Journal  (append one line per step, newest last; never edit old lines)
-- 2026-11-15 stage 5 step 8: proposed proceeding to T-007 while T-006 was self-reviewed only → advisor: not asked
-- 2026-11-15 advisor plumbing: Claude Code reads OK, writes denied under `dontAsk` → fixed with user-level `permissions.allow: ["Write(.advisor/**)","Edit(.advisor/**)"]`; Edit append to `.advisor/log.md` verified; log.md is Claude-Code-owned, context.md executor-owned
-- 2026-11-15 stage 5 step 8 debt + T-007 plan → advisor: **change** (review scope S-03 wrong; 0003_write_rpc collides; `make write-probe` absent; second non-editor user needed; search_path + merge_source normalization undefined; CR missing from changes.md) → all applied in ee667cd + 135744d; CR-004 raised; fresh-reviewer branch review started (also flags T-013's 0004_search collision → 0006_search)
-- 2026-11-19 CR-008: proposed then **decided** — UGcraftist accepted all four items (timeline scale -> T-011 AC; RPC negatives/rollback stay in write-probe with CI gap noted; contract shape in views-probe; Depends on T-005/T-006)
-- 2026-11-19 T-008 plan → advisor: **change** (layout tests already exist — strengthen, don't duplicate; DR-0007:48 contract-shape obligation unhomed; `make check` fails on clean checkout before `make venv`; CR-008 needs 4 items incl. T-011 AC + Depends on) → all applied on `feat/T-008-test-ladder`; CR-008 proposed to UGcraftist; PR opened
-- 2026-11-15 fix plan (openapi retire / migration numbering / org_detail sides / shades AC) → advisor: **change** — shades AC is an overclaim (ux.md:92 带 = verb), don't build; don't assign migration numbers in 3 files (ledger only); DR-0007 must stay proposed + name DR-0002/0004 supersession; org_detail needs visibility gating + SQL-side names + full triple; bugs go to stories.md as BUG- items; STATE overclaim must go. Applied: STATE/plan in review statuses, T-005 AC corrected (this commit); open DR-0007 + CR-004/005/006 await UGcraftist
-- 2026-11-25 T-009 plan → advisor: **change** (CR-009 for the ux.md hash route; t/f/view notices not silent; injected HistoryPort so read→subscribe→write is testable; view=table not a URL view; copy from canonical state, keep hash, getAll for duplicates, no manual decode, compare sanitise) → all applied; PR opened
-- 2026-11-25 T-009 review round 1 → reviewer: **change** (StrictMode port subscription, plan decision column, door label) → all fixed with tests + live re-check; round-2 review requested
-- 2026-11-25 CR-009 decided by UGcraftist (all five items); T-009 PR waits only on the round-2 review
-- 2026-11-25 T-009 review round 2 → reviewer: **agree** (no blocking; nits: stale notices after write, port test cannot catch a leaking stop(), network notice T-011, docs citations) → nit-fix branch opened
-- 2026-11-25 T-009 merged via PR #7 (merge commit a84e41b); STATE updated on master (1776c54)
-- 2026-11-25 T-010 plan → advisor: **change** (0008 not 0007; conflict_key from raw triple; no revision_of; privileges re-issued; as_of ≠ coalesce; S-02→S-07 + DR fix; fixture; FR-004 authoring; probe assertions) → CR-010 raised with a person-path choice; migration blocked on the owner
-- 2026-11-25 T-010 CR-010 route ii accepted; implementation branch opened with 0008 + fixture + drawer; probe awaits the paste
-- 2026-11-25 T-010 merged (PR #9); T-022 CI done and ruleset 28713786 requires `check` (PR #10/#11); master dbafc07
-- 2026-12-04 T-024 plan round 1 → advisor: **change** (B1 attrs not in facts_for; B2 FR-019 unaddressed; B3 door one-way + authenticated probe; B4 gap needs a real fixture; C1–C9) → owner chose option 1 (real person, real gap); round-2 plan rewritten above
-- 2026-12-04 T-024 plan round 2 → advisor: **change** (B1 fabricated gap by withholding the documented Toyota role; B2 FR-019 stale unreachable; B3 tree_nodes 24→26; C7 design states dropped) → owner chose CR-012 route 1 (defer screen demo to T-017); plan/fixture rewritten to Marc Raibert, no new orgs
-- 2026-12-04 T-024 implementation on feat/T-024-person-detail (6004bc4) → independent review: **agree-with-changes** (merge gate = unreuntressed probe evidence; #2–#7 should-fix) → applied all: running-coverage gaps, undated suppression, person→org orientation, day-granular stale boundary, onLoaded notice clear, precision letters, gap label, probe range pin, docs/comments
-- 2026-12-04 T-024 implementation + merge-approval ask → advisor: **block** (merge ask) + **change** (fix-wave process): 2 of 6 fixes shipped defects (orientation guard dropped reverse-oriented facts from both lists; gap re-keying could double-render/misplace the band); ledger receipt in the `prod` column; CR table split by a blank line; `api.md` still states the pairwise gap rule; a third CR-012 deferral added without the owner; evidence must be re-run on the pushed head → mechanical fixes committed in `48aa842` (CI green), remaining: `api.md`, `plan.md:97` wording, owner call on the third deferral, probe re-run with editor credentials, plan row status, round-2 review on the final head
-- 2026-12-04 revert of the third deferral → `8a48ef9` (plan.md + api.md only); round-2 review on `8a48ef9`: **agree-with-changes** (#1–#5 should-fix, nits) → advisor: **change** (approve wave; #4 is a contract misreading — empty `object_kinds` = *no object*, not any; #5 fix code not AC; #6 append-amendment CR-012; rename docs/anchor test; add `drops` for focus; re-run probe on new head, delta review must cover `isRolePredicate` asymmetry) → applied in `6d5e452` (72 vitest, probe green on head, PR body updated); delta review requested on `6d5e452`, CI running
-- 2026-12-04 owner approved the one-way merge (UGcraftist); PR #12 merged (`ef806e0`), branch deleted, STATE + plan marked done, next T-017.
-- 2026-12-04 T-024 merged; owner standing authorization: no-decision/two-way → merge PR and continue autonomously; T-011 plan proposed (client-derived timeline, no 0010 view) → advisor call
-- 2026-12-04 T-011 plan → advisor: **change** (client derivation approved with conditions: `t` already promised to T-011 by shipped text; conflicts state structurally unavailable from tree_nodes → focus-only + limitation; DR-0005:17 also lists timeline_events; episode/anchor undefined and ≥2 filter breaks FR-025; 100-org browser check required) → CR-013 raised; owner approved route + focused-conflict scope; implemented (79 vitest, browser evidence above).
-- 2026-12-04 T-011 round-1 review: request changes (2 blocking: founding-only anchors, zoom lost after switcher) → fixed `0387d5e`; delta: agree-with-changes (person focus aside regression, limitation wording) → fixed and re-verified.
-- 2026-12-04 T-011 merged (`f2a3b3d`); STATE/plan updated; next T-012.
-- 2026-12-04 T-013 plan → advisor: **change** (aliases don't exist on orgs; replaceState vs FR-024; filter axes undefined; pg_trgm schema; split is recommended) → CR-015; owner chose alias-as-sourced-facts and the recommended axis semantics; T-013a implemented (109 vitest); T-013b waits for the one-way paste.
-- 2026-12-04 T-013a merged (`135f1f1`); PR #18 three review rounds; STATE/plan next T-013b.
-- 2026-12-04 T-014 plan → advisor: **change** (B1–B6: polarity hardcoded, no disputed path, no fact audit, attrs assigned to T-014, no source write, two founding writers) → CR-016; split T-014a/b; implemented T-014a (127 vitest); 0012 paste pending.
+- 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
+- 2026-12-04 T-014a decisions + merge ask → advisor: **agree** on a–c, **block** on merge until exit criteria; applied probe/audit/security fixes.
+- 2026-12-04 T-014b + T-016 merged (no log entry; not advisor-asked in this journal) — reconstructed after accidental context rewrite.
+- 2026-12-05 T-017 US party fixture encoding → advisor: **change** (B1 stance has no source link; B2 china/us dropped; B3 Pareto blocked; B4 |z| sign-blind; B5 budget/kind/tree_nodes) → owner answered 1B/2B/3/4; party work deferred to CR-017.
+- 2026-12-05 env split + A/B feature → advisor call below.
+- 2026-12-05 env split + A/B → advisor: **change**, blocked E2 (prod before T-023) and A1 (draft) → owner chose
+  prod-waits-T-023, dev both fixtures, publish-on-capture, both R2, stance screen; applied DR-0008 + CR-017 and doc edits.

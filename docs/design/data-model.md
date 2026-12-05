@@ -1,6 +1,6 @@
 # Data model
-Audience: engineers · Last updated: 2026-11-15 by UGcraftist
-Sources: DR-0003 (schema), DR-0002 (storage), requirements.md FR-001…FR-024
+Audience: engineers · Last updated: 2026-12-05 by UGcraftist
+Sources: DR-0003 (schema), DR-0002 (storage), DR-0008 (environments), CR-017 (0014), requirements.md FR-001…FR-024
 
 ## Stores
 
@@ -114,6 +114,7 @@ stateDiagram-v2
 | `0008_detail_contract` | T-010 | `facts_for(uuid)`（一次成型的 fact JSON：status、conflict_key、两端可见性门禁、来源 author/page/published_at/accessed_at/locator）+ `org_detail` 改为调用它；同时收 `disputed` | 否，新增函数 + 视图重定义（已应用 2026-11-25） | SQL editor | `meta-pedigree-dev:0008_detail_contract`（已贴；`role_table_grants`：authenticated 对三视图均仅 SELECT，anon 0 行） | — | drop/create 视图与函数授权：revoke anon、authenticated SELECT-only；函数 execute 只给 authenticated/service_role；`views-probe` 继续断言 anon 401 |
 | `0009_person_detail` | T-024 | `facts_for(uuid)` 增出 `attrs`（注册表类型字段，角色职位在 `attrs.role`）；`person_detail` 视图 = 1 个公开人物 + published/disputed fact JSON（与 `org_detail` 同一成型表达式） | 否，函数替换 + 新增视图（CR-012） | SQL editor | `meta-pedigree-dev:0009_person_detail`（已贴 2026-12-04；重复执行报 `42P07`，事务回滚，状态不变；`role_table_grants`：authenticated 对 `person_detail` 仅 SELECT、anon 0 行、两视图 `security_invoker=true`；`facts_for` ACL = postgres/authenticated/service_role，无 anon/PUBLIC） | — | `create or replace function` 保留 execute 授权（不得 drop）；新视图触发 default privileges → revoke anon、authenticated SELECT-only；`views-probe` 断言 anon 401 + authenticated 200，并断言非空 `attrs.role` 与 ≥2 条有日期的 `worked_at` |
 | `0010_relation_edges` | T-012 | 全部已发布、public 的 org→org 关系（含非谱系类型），保留原始 subject/object、注册表 `label_zh`/`label_en`/`implied_parent` 与日期（CR-014 路线 A） | 否，新增视图 | SQL editor | `meta-pedigree-dev:0010_relation_edges`（已贴 2026-12-04；`role_table_grants`：authenticated 仅 SELECT、anon 0 行、视图 `security_invoker=true`；postgres/service_role 为 owner/服务角色权限） | — | 新视图触发 default privileges → 同文件 revoke anon、authenticated SELECT-only；`views-probe` 断言 anon 401 / authenticated 200、形状、行数 ≥ `tree_edges`、无重复 `fact_id`、至少一条非谱系行（当前种子 7 行）；`security_invoker` 保留基表 RLS |
+| `0014_party_provenance`（计划中；编号只在本台账分配，文件尚未写） | T-017 | `org_kind` 增 `party`；`sources.licence`（NFR-008/BUG-004）；`stance_sources`（`stance_id`→`stances`, `source_id`→`sources`，唯一约束）；`upsert_stance` 接受 `sources[]` 并同事务写 `stance_sources`，拒绝无来源的 published 立场；S-10 立场 tab 同 PR 显示来源（CR-017） | 是（enum + 列 + 新表 + 函数替换） | SQL editor（dev）/ T-023 全量重放（prod） | — | — | 只能做 DDL，**不得在同一事务里使用新 enum 值**；新表 revoke anon、authenticated 仅 SELECT（stance 编辑走 RPC）；函数 revoke public/anon 后 grant authenticated；`role_table_grants` 回执 + anon 401 |
 
 **2026-11-15 漂移核查（CR-006）**：`role_table_grants` 显示 `anon` 对三个视图都有 SELECT 及写权限、
 `authenticated` 对视图是 ALL——来源是 Supabase default privileges（`public` 新建对象默认全授权），

@@ -1,6 +1,6 @@
 # API contract
-Audience: engineers · Last updated: 2026-11-14 by UGcraftist
-Sources: DR-0002 (REST), DR-0004 (stack), DR-0005 (Supabase/PostgREST, amended), DR-0006 (SQL-editor migrations),
+Audience: engineers · Last updated: 2026-12-05 by UGcraftist
+Sources: DR-0002 (REST), DR-0004 (stack), DR-0005 (Supabase/PostgREST, amended), DR-0006 (SQL-editor migrations), DR-0008 (dev/prod), CR-017 (stance sources),
 ux.md (screens), requirements.md FR-001…FR-022, supabase/migrations/0002_read_model.sql
 
 The backend **is PostgREST** over Supabase (DR-0005): there is no hand-written server and no
@@ -51,7 +51,8 @@ operators and error shapes.
 | `GET facts?id=eq.<id>` | fact detail: sources are embedded by the RPC/view layer in T-007; R1 detail uses `org_detail` | US-001, US-002, US-006, US-009 |
 | `GET sources?select=*&id=in.(...)` / `fact_sources` | source list per fact, source CRUD backing | US-001 |
 | `GET relation_types` / `GET stance_axes` | controlled vocabulary (registry) | US-024 |
-| `GET stances?party_org_id=eq.<id>` | party stances incl. to-China / to-US axes (R1 returns empty) | US-024 |
+| `GET stances?party_org_id=eq.<id>` | party stances incl. to-China / to-US axes; editor-only via RLS; dev party fixture from T-017 (CR-017) | US-024 |
+| `GET stance_sources?stance_id=in.(…)` | source links per stance; editor-only; added by `0014` (CR-017) | US-001, US-024 |
 | `GET audit_log?entity=eq.fact&entity_id=eq.<id>` | editor-only audit trail | US-021 |
 | —（不建 `timeline_events`，CR-013） | timeline derives client-side from `tree_nodes` + `tree_edges` | US-010 |
 
@@ -61,7 +62,7 @@ operators and error shapes.
 |---|---|
 | `POST rpc/upsert_fact` | create a draft or a revision (`revision_of`); payload may nest `sources[]`, written in the same transaction and deduped by normalized URL |
 | `POST rpc/submit_fact` | draft → published (R1 collapses `in_review`, FR-031 is R2; no separate `publish_fact` — T-007 decided not to split); refuses a publish without a source or `no_source`, supersedes the old revision, writes one audit row |
-| `POST rpc/upsert_stance` | stance upsert (R1 test set stays empty) |
+| `POST rpc/upsert_stance` | stance upsert; after `0014` accepts `sources[]` and refuses a published stance without a source (CR-017) |
 | `POST rpc/merge_source` | dedupe sources by URL and re-link facts (destructive) |
 写路径按注册表执行两端规则：`subject_kinds` 空 = 任意；`object_kinds` 空 = 不得带 object，非空 = 必须带且种类在列内（`data-model.md` 注册表一节）。
 

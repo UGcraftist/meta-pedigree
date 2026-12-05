@@ -1,5 +1,5 @@
 # UX
-Audience: developers, product owner · Last updated: 2026-11-14 by UGcraftist
+Audience: developers, product owner · Last updated: 2026-12-05 by UGcraftist
 Sources: [product/stories.md](../product/stories.md), [product/requirements.md](../product/requirements.md), reference cases in `ref/` (Nepal History Network, 家族森林)
 
 > Scope: Must screens are S-01 … S-10 and S-12; S-11 is R2. No Figma file exists yet
@@ -128,6 +128,10 @@ S-10 entry station is an overlay (not a fourth URL view, CR-009): an editor-only
 per-object history in the drawer (FR-007), and the create/edit/validation/loading/error/permission states. The registry
 tab's parent ends make the pedigree direction registry-driven (CR-016); edge labels and classes come from the registry,
 not a hardcoded map (T-014b).
+
+**R2 proposal (CR-017):** the same S-10 overlay gets a **publish-on-capture** state (a global `＋`, source first,
+writes through `submit_fact`) — not a new screen, and not a draft-only capture (draft→review→publish is FR-031/R2).
+Separately, T-017 (R1) adds the party fixture's stances to the 立场 tab with their sources once `0014` lands.
 
 Alias facts (`also_known_as`) are ordinary published facts: they appear in the S-02/S-07 fact lists with their
 sources, and S-05 matches them (the alias-hit badge). A drawer showing “别名 / 时间未知” for them is expected.
