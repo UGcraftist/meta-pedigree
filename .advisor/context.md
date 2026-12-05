@@ -8,8 +8,9 @@
 - T-017b scope: 100 US/EU orgs total (24 existing + 19 valid + 57 to collect); persons/relations; five parked demos
   (real gap band/stale role, full conflicts, real multi-type relation, real-data search/person group, FR-026 evidence);
   data-quality run. No DDL in T-017b; next DDL (if any) is blocked on the route decision.
-- Docs PR #28 open; feature branch `feat/T-017-seed-expansion` (c90655d + docs) pushed.
-- Open: collect ~57 US/EU orgs with real sources; T-017b demos; T-023 after T-017a for prod replay.
+- Docs PR #28 **merged** (squash) to master; feature branch `feat/T-017-seed-expansion` pushed (T-017a + 100-org seed).
+- T-017b: 100 orgs / 116 facts / 111 sources seeded on dev; `views-probe` green. Still open: persons beyond
+  Marc Raibert, extra relations/types, five parked demos, official-source verification, data-quality run.
 
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
@@ -27,3 +28,5 @@
   was not signed in; owner authorized credential; probes/seed green; advisor asked to review the route + next step.
 - 2026-12-05 T-017a route review → advisor: **agree with changes** → T-017a closed; DR-0009 + security/.env.example
   credential registration; caveat (no clean-apply receipt; T-023) recorded; T-017b started.
+- 2026-12-05 T-017b started → 70 new US/EU orgs seeded (100 total) + docs PR #28 merged; persons/relations/five
+  demos/source verification remain.
