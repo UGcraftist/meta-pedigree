@@ -247,6 +247,10 @@ demonstration of the undated-role column is promised by this CR. The gap-band an
 demonstrations still move to T-017 as point 3 says, and the `no source` / `conflicting values` org-screen
 demos stand.
 
+**Amendment (2026-12-05, per UGcraftist).** The `>1-year stale role` half of the T-017 demo is **accepted as
+unreachable/deferred** (owner option A): the bundle has no `accessed_at` older than 365 days and backdating it is
+forbidden by CR-012. T-017b's AC now carries the limitation explicitly; no row is forged to make the badge render.
+
 **Implementation (2026-12-04).** `0009_person_detail` applied to dev (first paste committed; a second paste
 failed harmlessly at `create view` and rolled back inside the `begin … commit`). `make seed` → 35 facts /
 1 person; `make views-probe` green: tree_nodes 24, tree_edges 5, org_detail 24, person_detail 1, two dated
@@ -593,6 +597,23 @@ with `china -1`, `economic -1` and their platform source via the real browser.
   (`allied_with` Figure↔OpenAI, `related_to` MIT CSAIL↔MIT); Gill's MIT(1990–1999)→TRI(2015–) roles produce a real
   "本库无记录" gap band. Added a second conflict group on Figure AI (published 2022 + disputed 2023 + disputed/no-source
   2024) for a non-focused org. Dev now: 100 orgs / 124 facts / 116 sources / 3 persons; `views-probe` + `write-probe` green.
-- Still open for T-017b: the >1-year stale-role demo (no source in the bundle was actually accessed >365 days ago;
-  backdating `accessed_at` is forbidden by CR-012), FR-026 browser/perf evidence, and official-source verification of
-  the 70 new orgs (candidate CSV still says Wikipedia/verify at import).
+- **Owner decision 2026-12-05 — option A on the stale role:** no `>1-year stale role` demo is built. No source in
+  the bundle was actually accessed >365 days ago and backdating `accessed_at` would violate CR-012, so the screen
+  state stays unreachable and is recorded as a limitation (not a hidden AC failure). `plan.md` T-017b AC and the
+  CR-012 amendment now say this explicitly.
+- **FR-026 evidence (real dev data, not the synthetic fixture):** headless Chromium 156 signed in as the dev editor;
+  100/100 orgs, 5/5 pedigree edges, `tree_nodes` 100. At 1024 px `scrollWidth == innerWidth == 1024` (SVG 961 px),
+  at 1440 px `scrollWidth == 1440` (SVG 956 px) — no horizontal overflow. Wheel zoom (60 events/1 s, scale 1→2.2)
+  measured **60.5 fps** (121 frames / 2.00 s); a 120 px drag moved the canvas transform; no layout rebuild on scroll.
+  The 1024 px auto-fit is 0.4, so the whole 100-node set is visible but labels are tiny at that scale; readability
+  is T-020's WCAG/perf check, not an FR-026 failure.
+- **Data quality run:** 100 unique names (0 duplicate/whitespace), 124 facts (120 published, 3 explicit `no_source`),
+  0 published facts without a source, 0 orphan `fact_sources`/`sources`, 0 empty/duplicate source URL, 0 inverted
+  date ranges, 2 **intentional** conflict groups (Boston Dynamics, Figure AI), 12 stances all sourced, 3 persons,
+  6 `worked_at` facts, `tree_nodes` 100 / `tree_edges` 5 / `org_detail` 100. Removed 10 orphan facts left by older
+  write-probe runs (their orgs had been deleted) and fixed `seed/write_probe.mjs` to delete a test org's facts by
+  `subject_id`, not a fetched row list, so the leak cannot recur.
+- **Source verification:** all 70 new orgs have a live citation; 19 use the organization's official site (their
+  titles said “Wikipedia” and were corrected to “official site”), 51 still cite Wikipedia for the founded year.
+  That gap is recorded for T-021's data-quality review; it is not a T-017b AC failure (the AC requires official
+  sources for **party stances**, which all 12 satisfy via `stance_sources`).

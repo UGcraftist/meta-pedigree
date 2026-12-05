@@ -164,7 +164,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 
 ### T-017b acceptance criteria
 - dev loads 100 US/EU orgs total (party rows included) / ≤500 persons / ≤1500 relations; enterprise fixture (party fields null) and party fixture (FR-011 fields filled) both validate and render; data-as-of per fact recorded.
-- The five parked demos are demonstrated on real data: a real gap band (`本库无记录`) + a >1-year stale role, full conflicts state for a non-focused org, a real non-pedigree relation type, real-data search/person group, and the FR-026 100-org evidence. Each is a real fixture, never a backdated row (CR-012).
+- The five parked demos are demonstrated on real data: a real gap band (`本库无记录`), full conflicts state for a non-focused org, a real non-pedigree relation type, real-data search/person group, and the FR-026 100-org evidence. Each is a real fixture, never a backdated row (CR-012). The >1-year stale role is **deferred, not faked**: no source in the bundle has `accessed_at` older than 365 days, and backdating is forbidden by CR-012; owner accepted option A on 2026-12-05 (recorded in `changes.md`, T-017b log).
 - Person coverage exists beyond Marc Raibert (the row names persons), with sourced roles and the same `person_detail` shape.
 - US party inclusion: at least one state-legislature or Congress seat during the coding era, evidenced by official election records; historical parties carry era/dissolution; registration and fusion-only arrangements are not enough.
 - Party stances are sourced from official platform/election texts only; no personal voting or social-media records (NFR-007).
