@@ -561,3 +561,22 @@ fixture for regression. A separate request added "capture new data at any time" 
 **Verification gates.** `0014` needs owner paste (dev) and a T-023 replay (prod); `role_table_grants` + anon 401
 receipts per environment; S-10 stance tab shows the source; `write-probe`/`views-probe` green; no prod paste before
 T-023. The R2 A/B items are not implemented by this CR.
+
+### T-017a implementation log (2026-12-05)
+
+`0014_party_provenance` was applied to dev on 2026-12-05. **Execution-route deviation (recorded, not hidden):**
+the Supabase Dashboard was not signed in in the agent browser, so after the owner supplied the credential the file
+was applied through `SUPABASE_DB_URL` with `psycopg` (transaction body; `begin/commit` stripped) instead of the SQL
+editor. DR-0006's SQL-editor route was therefore **not** used for this one migration and **no named query
+`meta-pedigree-dev:0014_party_provenance` exists**; the ledger receipt says so. The file itself remains the SQL-editor
+form for a fresh replay. Owner authorized using the provided credential; do not treat this as a precedent — the next
+DDL goes back through the recorded route (or T-023's CLI history).
+
+Receipts on dev after apply: `org_kind` has `party`; `sources.licence` exists; `stance_sources` exists with RLS and
+only `authenticated SELECT`; `left_right` was unused and deleted; axes are `china`/`us` (the `economic` row arrives
+with the seed); the deferred constraint **fails** on a published stance without a source (`23514`, verified in a
+rolled-back transaction). `make seed` then imported 30 orgs / 46 facts / 41 sources / 12 stances / 12 stance_sources
+(6 party orgs, china 6 + economic 6, 0 published without a source; 6 `party` + 6 `reference` + 34 backfilled
+`unknown` licences). `make views-probe` and `make write-probe` are green (30/5/30, 30 orgs with facts, anon 401,
+authenticated 200; entry/write/merge/revision/stance blocks pass). The S-10 立場 tab lists Democratic Party stances
+with `china -1`, `economic -1` and their platform source via the real browser.

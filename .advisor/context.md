@@ -1,14 +1,15 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- Stage 5, **T-017a in progress** on `feat/T-017-seed-expansion`; docs commit `9de765c` needs its own PR.
-- Owner calls resolved: `us` not coded for the all-US party fixture; T-017 split a/b with a first; test set stays US/EU.
-- T-017a implemented but **not applied**: `0014_party_provenance.sql` (enum `party`, `sources.licence`,
-  `stance_sources` + RLS/grants, deferred published-needs-source constraint, `upsert_stance(sources[])`,
-  `upsert_source(licence)`, `left_right` retirement); importer supports stance sources/licence/parent_end;
-  `000-vocabulary.json` has explicit `parent_end` + `economic`; 6-US-party fixture `seed/data/050-party-fixture.json`
-  (china/economic, `us` null); S-10 立场 list with sources; `make check` green (18 pytest, 135 vitest).
-- Open: owner must paste `0014` in the dev SQL editor (one-way stop); then `make seed`, probes, 1024 px check.
-  T-017b still needs ~57 US/EU orgs (candidate CSV parks 57 outside scope) + the five parked demos.
+- Stage 5, T-017a **applied and verified on dev** (2026-12-05); next T-017b.
+- **Execution-route deviation:** the Supabase Dashboard was not signed in; after the owner supplied the credential,
+  `0014` was applied through `SUPABASE_DB_URL`/psycopg, not the SQL editor. DR-0006 route bypassed; no named query;
+  the file remains the SQL-editor form. Owner authorized the credential; recorded in `data-model.md` and
+  `changes.md` (T-017a implementation log). This is the review question.
+- Receipts: `org_kind=party`; `sources.licence`; `stance_sources` + RLS/authenticated SELECT only; `left_right`
+  deleted; published-without-source rejected 23514; seed 30 orgs/46 facts/41 sources/12 stances/12 links;
+  views-probe + write-probe green; S-10 立場 tab shows china -1 / economic -1 with platform source.
+- `make check` green (18 pytest, 135 vitest). Docs PR #28 open; feature branch `feat/T-017-seed-expansion` pushed.
+- Open: T-017b still needs ~57 US/EU orgs + the five parked demos; T-023 after T-017a for prod replay.
 
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
@@ -22,3 +23,5 @@
   scope/sources; missing parked deferrals; missing `parent_end`; 2.5 d estimate) → owner calls `us` + split pending.
 - 2026-12-05 T-017a plan → owner calls resolved (`us` null, split a/b, US/EU) → 0014 + importer + fixture + S-10
   list implemented; `make check` green; awaiting the one-way 0014 paste before seed/probes.
+- 2026-12-05 T-017a executed → **deviation**: applied 0014 via `SUPABASE_DB_URL`/psycopg because the dashboard
+  was not signed in; owner authorized credential; probes/seed green; advisor asked to review the route + next step.
