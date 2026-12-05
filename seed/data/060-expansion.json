@@ -215,7 +215,7 @@
    "name": "Ambi Robotics",
    "kind": "company",
    "country_code": "US",
-   "founded_date": "2018-01-01",
+   "founded_date": "2019-01-01",
    "founded_precision": "year",
    "visibility": "public",
    "notes": "T-017b candidate; US/EU only"
@@ -1171,7 +1171,7 @@
    "predicate_code": "founded",
    "object_kind": null,
    "object_id": null,
-   "start_date": "2018-01-01",
+   "start_date": "2019-01-01",
    "start_precision": "year",
    "status": "published",
    "visibility": "public",

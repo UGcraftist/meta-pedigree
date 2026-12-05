@@ -1,15 +1,12 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- Stage 5, **T-017a in progress** on `feat/T-017-seed-expansion`; docs commit `9de765c` needs its own PR.
-- Owner calls resolved: `us` not coded for the all-US party fixture; T-017 split a/b with a first; test set stays US/EU.
-- T-017a implemented but **not applied**: `0014_party_provenance.sql` (enum `party`, `sources.licence`,
-  `stance_sources` + RLS/grants, deferred published-needs-source constraint, `upsert_stance(sources[])`,
-  `upsert_source(licence)`, `left_right` retirement); importer supports stance sources/licence/parent_end;
-  `000-vocabulary.json` has explicit `parent_end` + `economic`; 6-US-party fixture `seed/data/050-party-fixture.json`
-  (china/economic, `us` null); S-10 立场 list with sources; `make check` green (18 pytest, 135 vitest).
-- Open: owner must paste `0014` in the dev SQL editor (one-way stop); then `make seed`, probes, 1024 px check.
-  T-017b still needs ~57 US/EU orgs (candidate CSV parks 57 outside scope) + the five parked demos.
-
+- Stage 5, **T-017b in review** on `feat/T-017b-seed-expansion` (PR #30, head 600c7f8 plus the docs/data fixes
+  now being prepared); review found one blocking docs item (stale PR body) and should-fix counts/sources.
+- T-017b data: 100 orgs (98 US/EU + Midea/Hyundai), 122 facts, 116 sources, 3 persons, 12 stances; one real
+  Boston Dynamics conflict group; the fabricated Figure 080 fixture is deleted.
+- Owner decision 2026-12-05: record honest limitations — Gill gap is a library-coverage gap, non-focused
+  conflicts and party-seat evidence deferred to T-021; no fake rows/UI.
+- Remaining before merge: PR body rewrite, final source/count corrections, then delta review/CI. Next task T-018.
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
 - 2026-12-04 T-014a decisions + merge ask → advisor: **agree** on a–c, **block** on merge until exit criteria; applied probe/audit/security fixes.
@@ -24,3 +21,6 @@
   list implemented; `make check` green; awaiting the one-way 0014 paste before seed/probes.
 - 2026-12-05 T-017b data step → 3 persons + 2 non-pedigree relations + Figure conflict group; gap band visible;
   stale-role demo blocked on honest source age; official-source verification remains.
+
+- 2026-12-05 T-017b review delta → change (stale PR body; Ambi year, 6 residual dead URLs, counts, CSV/CR-012
+  wording) → fixing data/docs; no new option needed.

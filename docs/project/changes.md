@@ -553,7 +553,7 @@ fixture for regression. A separate request added "capture new data at any time" 
 | Task/doc | Change |
 |---|---|
 | T-017a | `0014` + importer/`parent_end` + 6-party fixture + S-10 stance list + probes; 1.0 d (one-way paste) |
-| T-017b | 100 US/EU orgs total incl. party rows + persons/relations + the five parked demos; 2.0 d |
+| T-017b | 100 orgs (98 US/EU + 2 parents) incl. party rows + persons/relations + the parked demos (owner-approved limitations); 2.0 d |
 | T-019 | prod daily backup + restore rehearsal + idle-pause runbook; estimate 0.5 → 0.75 |
 | T-023 | depends on T-017a; fresh replay `0001…0014`, prod receipts, dev↔prod diff, CLI history |
 | T-022 | plan status corrected to **done** (STATE already said done; PR #10, ruleset 28713786) |
@@ -589,7 +589,8 @@ with `china -1`, `economic -1` and their platform source via the real browser.
 
 ### T-017b implementation log (in progress, 2026-12-05)
 
-- Candidate set: 157 CSV rows = 24 existing + 70 new US/EU + 6 status/HQ-ambiguous + 57 outside US/EU.
+- Candidate set: 157 CSV rows = 24 existing + 70 new + 6 status/HQ-ambiguous + 57 outside US/EU. The test set is
+  100 orgs = 98 US/EU + 2 pedigree parents (Midea CN, Hyundai KR).
   The 6 party orgs are a separate fixture (`050-party-fixture`), not CSV candidates. The candidate CSV rows for
   Kassow Robots and TUM Robotics were added and the duplicate Agile/Neura candidate rows removed, so the 70 new
   orgs reconcile. `seed/data/060-expansion.json` adds 70 orgs + 70 `founded` facts.
@@ -604,8 +605,8 @@ with `china -1`, `economic -1` and their platform source via the real browser.
 - **Owner decision 2026-12-05 — honest limitations, option A:** (a) no `>1-year stale role` demo is built — no
   source is older than 365 days and backdating `accessed_at` would violate CR-012; (b) the gap is recorded as a
   coverage gap; (c) the non-focused full-conflict state is deferred to T-021 because T-011 renders conflicts only
-  for the focused org; (d) party-seat evidence is deferred to T-021, not fabricated. `plan.md` T-017b AC and the
-  CR-012 amendment now say this explicitly.
+  for the focused org; (d) party-seat evidence is deferred to T-021, not fabricated. `plan.md` T-017b AC and this log now say this explicitly; CR-012's 2026-12-05 amendment
+  covers only the stale-role half.
 - **Fabricated Figure conflict removed:** the 080 demo's `disputed 2023` cited the same Wikipedia page that says
   "Founded 2022", and its 2024 row was an explicit no-source. Both rows and the file were deleted. T-017b now has
   one **real** conflict group (Boston Dynamics: published + disputed + no-source, 3 rows) and no second synthetic
@@ -615,12 +616,11 @@ with `china -1`, `economic -1` and their platform source via the real browser.
   OSARO, Kodiak, Landing AI, Machina, Bright Machines, Elementary, RIOS, Scallog, Balyo, Cruise). Years that the
   new source contradicts were corrected: RightHand 2014→2015, OSARO 2016→2015, IRIM 2006→2013, Scallog 2014→2013,
   Balyo 2009→2006. The bundle now has 27 Wikipedia + 43 official/credible sources for the 70 new orgs; a URL check
-  returned 68/70 HTTP 200 (Tesla 403 bot block; Stanford TLS chain issue in this VM, both domains reachable in a
-  browser). That residual is recorded for T-021, not hidden.
+  returned 111/116 HTTP 200. The 5 non-200 are Reuters 401, LP 403, Tesla 403, Stanford TLS-chain and
+  micropsi timeout; all are recorded for T-021, not hidden. That residual is recorded for T-021, not hidden.
 - **Orphans/backfill:** deleted the 5 unreferenced sources (`example.com/t014a-ui`, `x.test/blind`,
   `example.com/t014b-ui`, stale Neura/Agile Wikipedia); 26 older sources received `accessed_at=2026-12-05`.
-  The data-quality run now shows 0 orphan `fact_sources`/`sources`, 0 duplicate URLs, 0 published fact without a
-  source, 0 inverted ranges, 1 real conflict group, 12 sourced stances, 3 persons and 100 unique org names.
+  The data-quality run now shows 0 orphan `fact_sources`/`sources`, 0 duplicate URLs, 1 intentional published `no_source` fixture (the 无来源 drawer state; no *sourced* fact is missing its link), 0 inverted ranges, 1 real conflict group, 12 sourced stances, 3 persons and 100 unique org names.
 - **FR-026 evidence (real dev data, not the synthetic fixture):** headless Chromium 156 signed in as the dev editor;
   100/100 orgs, 5/5 pedigree edges, `tree_nodes` 100. At 1024 px `scrollWidth == innerWidth == 1024` (SVG 961 px),
   at 1440 px `scrollWidth == 1440` (SVG 956 px) — no horizontal overflow. Wheel zoom (60 events/1 s, scale 1→2.2)

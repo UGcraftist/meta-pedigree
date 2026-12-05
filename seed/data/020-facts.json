@@ -51,9 +51,10 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Apptronik – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Apptronik",
-     "accessed_at": "2026-12-05T00:00:00Z"
+     "title": "Apptronik — official site",
+     "url": "https://apptronik.com/",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "licence": "official"
     }
    ]
   },
@@ -125,9 +126,10 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Covariant – About",
-     "url": "https://covariant.ai/about-us",
-     "accessed_at": "2026-12-05T00:00:00Z"
+     "title": "Covariant — official site",
+     "url": "https://covariant.ai/",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "licence": "official"
     }
    ]
   },
@@ -239,9 +241,10 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Franka Emika – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Franka_Emika",
-     "accessed_at": "2026-12-05T00:00:00Z"
+     "title": "Franka Emika — official site",
+     "url": "https://franka.de/",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "licence": "official"
     }
    ]
   },
@@ -315,9 +318,10 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Wandercraft – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Wandercraft",
-     "accessed_at": "2026-12-05T00:00:00Z"
+     "title": "Wandercraft — official site",
+     "url": "https://www.wandercraft.eu/about-us",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "licence": "official"
     }
    ]
   },
@@ -334,9 +338,10 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Enchanted Tools – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Enchanted_Tools",
-     "accessed_at": "2026-12-05T00:00:00Z"
+     "title": "Enchanted Tools — official site",
+     "url": "https://enchanted.tools/about/",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "licence": "official"
     }
    ]
   },
@@ -511,10 +516,11 @@
    "visibility": "public",
    "sources": [
     {
-     "kind": "article",
-     "title": "Franka Emika – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Franka_Emika",
-     "accessed_at": "2026-12-05T00:00:00Z"
+     "kind": "other",
+     "title": "Franka Emika — official site",
+     "url": "https://franka.de/",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "licence": "official"
     }
    ],
    "attrs": {
