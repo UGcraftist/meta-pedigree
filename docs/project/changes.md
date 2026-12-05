@@ -582,3 +582,14 @@ rolled-back transaction). `make seed` then imported 30 orgs / 46 facts / 41 sour
 `unknown` licences). `make views-probe` and `make write-probe` are green (30/5/30, 30 orgs with facts, anon 401,
 authenticated 200; entry/write/merge/revision/stance blocks pass). The S-10 立場 tab lists Democratic Party stances
 with `china -1`, `economic -1` and their platform source via the real browser.
+
+### T-017b implementation log (in progress, 2026-12-05)
+
+- Candidate set: 100 non-parked rows (24 existing + 70 new US/EU + 6 party); 57 outside US/EU and 6 status/HQ-ambiguous
+  rows are parked, not imported. `seed/data/060-expansion.json` adds 70 orgs + 70 sourced `founded` facts.
+- Dev seed now: 100 orgs / 116 facts / 111 sources / 12 stances / 12 stance_sources; `tree_nodes` 100 rows
+  (97 roots), `org_detail` probe limit 50, `views-probe` green (anon 401, authenticated 200).
+- Still open for T-017b: persons beyond Marc Raibert, additional relations/types, the five parked demos
+  (real gap band + stale role, full conflicts, real multi-type relation, real-data search/person group,
+  FR-026 100-org evidence), and the data-quality run. The 70 new orgs cite Wikipedia URLs; each needs the
+  official-source verification recorded in the candidate CSV before this task can be called done.
