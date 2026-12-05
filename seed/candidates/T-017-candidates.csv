@@ -100,12 +100,12 @@ CMU Robotics Institute,lab,US,1979,https://www.ri.cmu.edu,academic lab,official 
 Berkeley BAIR,lab,US,2017,https://bair.berkeley.edu,academic lab,official site (verify at import),Founded 2017
 Oxford Robotics Institute,lab,GB,2015,https://ori.ox.ac.uk,academic lab,parked (outside US/EU test set),Founded 2015 | parked by CR-017; do not import in R1
 Vicarious,company,US,2010,https://en.wikipedia.org/wiki/Vicarious_(company),robotics AI,wikipedia (verify official at import),T-017b candidate; US/EU only
-Robust.AI,company,US,2019,https://en.wikipedia.org/wiki/Robust.AI,robotics AI,wikipedia (verify official at import),T-017b candidate; US/EU only
-Ambi Robotics,company,US,2018,https://en.wikipedia.org/wiki/Ambi_Robotics,warehouse robotics,wikipedia (verify official at import),T-017b candidate; US/EU only
-OSARO,company,US,2016,https://en.wikipedia.org/wiki/OSARO,robotic picking,wikipedia (verify official at import),T-017b candidate; US/EU only
-RightHand Robotics,company,US,2014,https://en.wikipedia.org/wiki/RightHand_Robotics,robotic picking,wikipedia (verify official at import),T-017b candidate; US/EU only
-Locus Robotics,company,US,2014,https://en.wikipedia.org/wiki/Locus_Robotics,warehouse AMR,wikipedia (verify official at import),T-017b candidate; US/EU only
-Fetch Robotics,company,US,2014,https://en.wikipedia.org/wiki/Fetch_Robotics,warehouse AMR,wikipedia (verify official at import),T-017b candidate; US/EU only
+Robust.AI,company,US,2019,https://en.wikipedia.org/wiki/Robust.AI,robotics AI,official/credible (verified at import),T-017b candidate; US/EU only
+Ambi Robotics,company,US,2018,https://en.wikipedia.org/wiki/Ambi_Robotics,warehouse robotics,official/credible (verified at import),T-017b candidate; US/EU only
+OSARO,company,US,2016,https://en.wikipedia.org/wiki/OSARO,robotic picking,official/credible (verified at import),T-017b candidate; US/EU only
+RightHand Robotics,company,US,2014,https://en.wikipedia.org/wiki/RightHand_Robotics,robotic picking,official/credible (verified at import),T-017b candidate; US/EU only
+Locus Robotics,company,US,2014,https://en.wikipedia.org/wiki/Locus_Robotics,warehouse AMR,official/credible (verified at import),T-017b candidate; US/EU only
+Fetch Robotics,company,US,2014,https://en.wikipedia.org/wiki/Fetch_Robotics,warehouse AMR,official/credible (verified at import),T-017b candidate; US/EU only
 Vecna Robotics,company,US,1998,https://en.wikipedia.org/wiki/Vecna_Robotics,warehouse robotics,wikipedia (verify official at import),T-017b candidate; US/EU only
 Seegrid,company,US,2003,https://en.wikipedia.org/wiki/Seegrid,AGV/AMR,wikipedia (verify official at import),T-017b candidate; US/EU only
 Berkshire Grey,company,US,2013,https://en.wikipedia.org/wiki/Berkshire_Grey,warehouse automation,wikipedia (verify official at import),T-017b candidate; US/EU only
@@ -113,30 +113,30 @@ Symbotic,company,US,2007,https://en.wikipedia.org/wiki/Symbotic,warehouse automa
 GreyOrange,company,US,2011,https://en.wikipedia.org/wiki/GreyOrange,warehouse robotics,parked (quality/status),T-017b candidate; US/EU only | parked T-017b: status/HQ ambiguity; revisit
 Nuro,company,US,2016,https://en.wikipedia.org/wiki/Nuro,autonomous delivery,wikipedia (verify official at import),T-017b candidate; US/EU only
 Waymo,company,US,2009,https://en.wikipedia.org/wiki/Waymo,autonomous driving,wikipedia (verify official at import),T-017b candidate; US/EU only
-Cruise,company,US,2013,https://en.wikipedia.org/wiki/Cruise_(autonomous_vehicles),autonomous driving,wikipedia (verify official at import),T-017b candidate; US/EU only
+Cruise,company,US,2013,https://en.wikipedia.org/wiki/Cruise_(autonomous_vehicles),autonomous driving,official/credible (verified at import),T-017b candidate; US/EU only
 Zoox,company,US,2014,https://en.wikipedia.org/wiki/Zoox_(company),autonomous driving,wikipedia (verify official at import),T-017b candidate; US/EU only
 Aurora Innovation,company,US,2017,https://en.wikipedia.org/wiki/Aurora_Innovation,autonomous driving,wikipedia (verify official at import),T-017b candidate; US/EU only
 Motional,company,US,2020,https://en.wikipedia.org/wiki/Motional,autonomous driving,wikipedia (verify official at import),T-017b candidate; US/EU only
-Kodiak Robotics,company,US,2018,https://en.wikipedia.org/wiki/Kodiak_Robotics,autonomous trucking,wikipedia (verify official at import),T-017b candidate; US/EU only
+Kodiak Robotics,company,US,2018,https://en.wikipedia.org/wiki/Kodiak_Robotics,autonomous trucking,official/credible (verified at import),T-017b candidate; US/EU only
 Applied Intuition,company,US,2017,https://en.wikipedia.org/wiki/Applied_Intuition,autonomy tooling,wikipedia (verify official at import),T-017b candidate; US/EU only
 Scale AI,lab,US,2016,https://en.wikipedia.org/wiki/Scale_AI,data labeling,wikipedia (verify official at import),T-017b candidate; US/EU only
-Labelbox,lab,US,2018,https://en.wikipedia.org/wiki/Labelbox,data labeling,wikipedia (verify official at import),T-017b candidate; US/EU only
+Labelbox,lab,US,2018,https://en.wikipedia.org/wiki/Labelbox,data labeling,official/credible (verified at import),T-017b candidate; US/EU only
 Roboflow,company,US,2018,https://en.wikipedia.org/wiki/Roboflow,computer vision tooling,wikipedia (verify official at import),T-017b candidate; US/EU only
-Landing AI,company,US,2017,https://en.wikipedia.org/wiki/Landing_AI,computer vision,wikipedia (verify official at import),T-017b candidate; US/EU only
-Path Robotics,company,US,2018,https://en.wikipedia.org/wiki/Path_Robotics,welding robots,wikipedia (verify official at import),T-017b candidate; US/EU only
-Machina Labs,company,US,2019,https://en.wikipedia.org/wiki/Machina_Labs,robotic manufacturing,wikipedia (verify official at import),T-017b candidate; US/EU only
-Bright Machines,company,US,2018,https://en.wikipedia.org/wiki/Bright_Machines,robotic manufacturing,wikipedia (verify official at import),T-017b candidate; US/EU only
-Elementary Robotics,company,US,2017,https://en.wikipedia.org/wiki/Elementary_Robotics,machine vision,wikipedia (verify official at import),T-017b candidate; US/EU only
-RIOS Intelligent Machines,company,US,2018,https://en.wikipedia.org/wiki/RIOS_Intelligent_Machines,robotic workcells,wikipedia (verify official at import),T-017b candidate; US/EU only
+Landing AI,company,US,2017,https://en.wikipedia.org/wiki/Landing_AI,computer vision,official/credible (verified at import),T-017b candidate; US/EU only
+Path Robotics,company,US,2018,https://en.wikipedia.org/wiki/Path_Robotics,welding robots,official/credible (verified at import),T-017b candidate; US/EU only
+Machina Labs,company,US,2019,https://en.wikipedia.org/wiki/Machina_Labs,robotic manufacturing,official/credible (verified at import),T-017b candidate; US/EU only
+Bright Machines,company,US,2018,https://en.wikipedia.org/wiki/Bright_Machines,robotic manufacturing,official/credible (verified at import),T-017b candidate; US/EU only
+Elementary Robotics,company,US,2017,https://en.wikipedia.org/wiki/Elementary_Robotics,machine vision,official/credible (verified at import),T-017b candidate; US/EU only
+RIOS Intelligent Machines,company,US,2018,https://en.wikipedia.org/wiki/RIOS_Intelligent_Machines,robotic workcells,official/credible (verified at import),T-017b candidate; US/EU only
 Formic,company,US,2020,https://en.wikipedia.org/wiki/Formic,robotics-as-a-service,wikipedia (verify official at import),T-017b candidate; US/EU only
-Viam,company,US,2020,https://en.wikipedia.org/wiki/Viam_(company),robotics software,wikipedia (verify official at import),T-017b candidate; US/EU only
+Viam,company,US,2020,https://en.wikipedia.org/wiki/Viam_(company),robotics software,official/credible (verified at import),T-017b candidate; US/EU only
 Bossa Nova Robotics,company,US,2005,https://en.wikipedia.org/wiki/Bossa_Nova_Robotics,retail robotics,parked (quality/status),T-017b candidate; US/EU only | parked T-017b: status/HQ ambiguity; revisit
-Simbe Robotics,company,US,2014,https://en.wikipedia.org/wiki/Simbe_Robotics,retail robotics,wikipedia (verify official at import),T-017b candidate; US/EU only
+Simbe Robotics,company,US,2014,https://en.wikipedia.org/wiki/Simbe_Robotics,retail robotics,official/credible (verified at import),T-017b candidate; US/EU only
 Aethon,company,US,2001,https://en.wikipedia.org/wiki/Aethon,hospital logistics,parked (quality/status),T-017b candidate; US/EU only | parked T-017b: status/HQ ambiguity; revisit
 Savioke,company,US,2013,https://en.wikipedia.org/wiki/Savioke,service robots,parked (quality/status),T-017b candidate; US/EU only | parked T-017b: status/HQ ambiguity; revisit
 Embodied,company,US,2017,"https://en.wikipedia.org/wiki/Embodied,_Inc.",social robots,parked (quality/status),T-017b candidate; US/EU only | parked T-017b: status/HQ ambiguity; revisit
 Misty Robotics,company,US,2017,https://en.wikipedia.org/wiki/Misty_Robotics,social robots,parked (quality/status),T-017b candidate; US/EU only | parked T-017b: status/HQ ambiguity; revisit
-Georgia Tech IRIM,lab,US,2006,https://en.wikipedia.org/wiki/Institute_for_Robotics_and_Intelligent_Machines,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
+Georgia Tech IRIM,lab,US,2006,https://en.wikipedia.org/wiki/Institute_for_Robotics_and_Intelligent_Machines,academic lab,official/credible (verified at import),T-017b candidate; US/EU only
 UT Austin Texas Robotics,lab,US,2012,https://en.wikipedia.org/wiki/University_of_Texas_at_Austin,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
 USC Robotics and Autonomous Systems Center,lab,US,2005,https://en.wikipedia.org/wiki/University_of_Southern_California,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
 Caltech CAST,lab,US,2016,https://en.wikipedia.org/wiki/California_Institute_of_Technology,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
@@ -144,15 +144,15 @@ University of Washington Robotics,lab,US,2004,https://en.wikipedia.org/wiki/Univ
 Harvard Biorobotics Lab,lab,US,2013,https://en.wikipedia.org/wiki/Harvard_University,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
 Princeton Robotics,lab,US,2015,https://en.wikipedia.org/wiki/Princeton_University,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
 Cornell Robotics,lab,US,2010,https://en.wikipedia.org/wiki/Cornell_University,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
-UPenn GRASP Lab,lab,US,1979,https://en.wikipedia.org/wiki/GRASP_Laboratory,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
+UPenn GRASP Lab,lab,US,1979,https://en.wikipedia.org/wiki/GRASP_Laboratory,academic lab,official/credible (verified at import),T-017b candidate; US/EU only
 Michigan Robotics,lab,US,2015,https://en.wikipedia.org/wiki/University_of_Michigan,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
 UIUC Robotics,lab,US,2016,https://en.wikipedia.org/wiki/University_of_Illinois_Urbana-Champaign,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
 Northeastern Robotics,lab,US,2016,https://en.wikipedia.org/wiki/Northeastern_University,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
 Aldebaran,company,FR,2004,https://en.wikipedia.org/wiki/Aldebaran_Robotics,social robots,wikipedia (verify official at import),T-017b candidate; US/EU only
-Scallog,company,FR,2014,https://en.wikipedia.org/wiki/Scallog,warehouse robotics,wikipedia (verify official at import),T-017b candidate; US/EU only
-Balyo,company,FR,2009,https://en.wikipedia.org/wiki/Balyo,AGV/AMR,wikipedia (verify official at import),T-017b candidate; US/EU only
+Scallog,company,FR,2014,https://en.wikipedia.org/wiki/Scallog,warehouse robotics,official/credible (verified at import),T-017b candidate; US/EU only
+Balyo,company,FR,2009,https://en.wikipedia.org/wiki/Balyo,AGV/AMR,official/credible (verified at import),T-017b candidate; US/EU only
 Robotnik,company,ES,1992,https://en.wikipedia.org/wiki/Robotnik,mobile robots,wikipedia (verify official at import),T-017b candidate; US/EU only
-Neura Robotics,company,DE,2019,https://en.wikipedia.org/wiki/Neura_Robotics,cognitive robots,wikipedia (verify official at import),T-017b candidate; US/EU only
-Agile Robots,company,DE,2018,https://en.wikipedia.org/wiki/Agile_Robots,robotic manipulation,wikipedia (verify official at import),T-017b candidate; US/EU only
-Sereact,company,DE,2021,https://en.wikipedia.org/wiki/Sereact,robotic picking AI,wikipedia (verify official at import),T-017b candidate; US/EU only
-OnRobot,company,DK,2018,https://en.wikipedia.org/wiki/OnRobot,end-of-arm tooling,wikipedia (verify official at import),T-017b candidate; US/EU only
+Sereact,company,DE,2021,https://en.wikipedia.org/wiki/Sereact,robotic picking AI,official/credible (verified at import),T-017b candidate; US/EU only
+OnRobot,company,DK,2018,https://en.wikipedia.org/wiki/OnRobot,end-of-arm tooling,official/credible (verified at import),T-017b candidate; US/EU only
+Kassow Robots,company,DK,2014,https://www.kassowrobots.com,industrial robotics,official site (verify at import),T-017b candidate; US/EU only
+TUM Robotics,lab,DE,2012,https://www.tum.de,academic lab,official site (verify at import),T-017b candidate; US/EU only

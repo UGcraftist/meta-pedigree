@@ -102,15 +102,21 @@ for (const p of people) {
 console.log("response shapes: contract keys/types ok");
 
 console.log(`tree_nodes:    ${nodes.length} rows (roots: ${nodes.filter((n) => n.is_root).length})`);
+if (nodes.length !== 100) fail(`tree_nodes must have the T-017b 100-org fixture, found ${nodes.length}`);
 for (const n of nodes) console.log(`  ${"  ".repeat(n.depth)}${n.name} [d${n.depth}]`);
 console.log(`tree_edges:    ${edges.length} rows`);
 console.log(`relation_edges: ${relations.length} rows`);
 if (relations.length < edges.length) fail(`relation_edges (${relations.length}) has fewer rows than tree_edges (${edges.length}); 0010 must widen, not narrow`);
 if (!relations.some((r) => !r.implied_parent)) fail("relation_edges has no non-lineage row (allied_with/related_to missing); 0010 regressed to the tree_edges filter");
+const relPreds = new Set(relations.map((r) => r.predicate_code));
+for (const pred of ["allied_with", "related_to"]) {
+  if (!relPreds.has(pred)) fail(`relation_edges lacks the T-017b non-pedigree fixture ${pred}`);
+}
 if (new Set(relations.map((r) => r.fact_id)).size !== relations.length) fail("relation_edges has duplicate fact_id rows");
 for (const e of edges) console.log(`  ${e.predicate_code} ${e.relation_date ?? "?"} → child ${e.child_org_id}`);
 console.log(`org_detail:    ${detail.length} rows`);
 console.log(`person_detail: ${people.length} rows`);
+if (people.length !== 3) fail(`person_detail must have the T-017b 3-person fixture, found ${people.length}`);
 
 const withFacts = detail.filter((o) => o.facts?.length > 0).length;
 console.log(`  orgs with facts: ${withFacts}/${detail.length}`);
@@ -212,6 +218,16 @@ if (!roleOrgNames.has("MIT") || !roleOrgNames.has("Boston Dynamics")) {
   console.error(`FAIL: Raibert roles do not resolve both org ends (${[...roleOrgNames].join(", ")})`);
   process.exit(1);
 }
+// T-017b: the expanded person fixture must be present and the Gill gap must
+// remain reproducible from the dates (the UI labels it as library coverage).
+const gill = people.find((p) => p.name === "Gill Pratt");
+if (!gill) fail("person_detail lacks the Gill Pratt fixture");
+const gillRoles = (gill.facts ?? []).filter((f) => f.predicate === "worked_at" && f.start_date !== null);
+const gillYears = gillRoles.map((f) => Number(f.start_date.slice(0, 4))).sort((a, b) => a - b);
+if (gillYears.length < 2 || gillYears[0] !== 1990 || !gillYears.includes(2015)) {
+  fail(`Gill Pratt gap fixture changed (starts: ${gillYears.join(", ")})`);
+}
+if (!people.some((p) => p.name === "Daniela Rus")) fail("person_detail lacks the Daniela Rus fixture");
 console.log(`  person roles: ${raibert.name} ${roleFacts.length} dated worked_at facts (${[...roleOrgNames].join(" → ")})`);
 const multiSource = bdFacts.find((f) => (f.sources ?? []).length >= 2);
 if (!multiSource) {

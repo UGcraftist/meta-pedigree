@@ -10,9 +10,11 @@
   {
    "id": "c2b8d0f3-5e4a-6b7c-9d2e-3f4a5b6c7d8e",
    "name": "Daniela Rus",
-   "aliases": ["Daniela L. Rus"],
+   "aliases": [
+    "Daniela L. Rus"
+   ],
    "country_code": "US",
-   "notes": "公开任职记录：MIT（2004–）→ MIT CSAIL 主任（2012–）。"
+   "notes": "公开任职记录：MIT（2003–）→ MIT CSAIL 主任（2012–）。"
   }
  ],
  "facts": [
@@ -28,11 +30,21 @@
    "end_date": "1999-01-01",
    "end_precision": "year",
    "qualifier": "exact",
-   "attrs": {"role": "副教授 / Leg Lab 主任"},
+   "attrs": {
+    "role": "副教授 / Leg Lab 主任"
+   },
    "certainty": "exact",
    "status": "published",
    "visibility": "public",
-   "sources": [{"kind": "other", "title": "Dr. Gill Pratt — Toyota Research Institute", "url": "https://www.tri.global/about-us/dr-gill-pratt", "licence": "official", "accessed_at": "2026-12-05T00:00:00Z"}]
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Dr. Gill Pratt — Toyota Research Institute",
+     "url": "https://www.tri.global/about-us/dr-gill-pratt",
+     "licence": "official",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
   },
   {
    "id": "e4d0f2b5-7a6c-8d9e-1f4a-5b6c7d8e9f0a",
@@ -44,11 +56,21 @@
    "start_date": "2015-01-01",
    "start_precision": "year",
    "qualifier": "exact",
-   "attrs": {"role": "创始 CEO"},
+   "attrs": {
+    "role": "创始 CEO"
+   },
    "certainty": "exact",
    "status": "published",
    "visibility": "public",
-   "sources": [{"kind": "other", "title": "Dr. Gill Pratt — Toyota Research Institute", "url": "https://www.tri.global/about-us/dr-gill-pratt", "licence": "official", "accessed_at": "2026-12-05T00:00:00Z"}]
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Dr. Gill Pratt — Toyota Research Institute",
+     "url": "https://www.tri.global/about-us/dr-gill-pratt",
+     "licence": "official",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
   },
   {
    "id": "f5e1a3c6-8b7d-9e0f-2a5b-6c7d8e9f0a1b",
@@ -57,14 +79,24 @@
    "predicate_code": "worked_at",
    "object_kind": "org",
    "object_id": "743297de-a84a-5005-b544-3932e585d3f5",
-   "start_date": "2004-01-01",
+   "start_date": "2003-01-01",
    "start_precision": "year",
    "qualifier": "exact",
-   "attrs": {"role": "教授"},
+   "attrs": {
+    "role": "教授"
+   },
    "certainty": "exact",
    "status": "published",
    "visibility": "public",
-   "sources": [{"kind": "other", "title": "Daniela Rus — MIT CSAIL", "url": "https://www.csail.mit.edu/person/daniela-rus", "licence": "official", "accessed_at": "2026-12-05T00:00:00Z"}]
+   "sources": [
+    {
+     "kind": "article",
+     "title": "MacArthur Fellow roboticist to join MIT — MIT News",
+     "url": "https://news.mit.edu/2003/rus-0514",
+     "licence": "official",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
   },
   {
    "id": "a6f2b4d7-9c8e-0f1a-3b6c-7d8e9f0a1b2c",
@@ -76,11 +108,21 @@
    "start_date": "2012-01-01",
    "start_precision": "year",
    "qualifier": "exact",
-   "attrs": {"role": "主任"},
+   "attrs": {
+    "role": "主任"
+   },
    "certainty": "exact",
    "status": "published",
    "visibility": "public",
-   "sources": [{"kind": "article", "title": "Daniela Rus named CSAIL director — MIT News", "url": "https://news.mit.edu/2012/rus-named-csail-director-0522", "licence": "official", "accessed_at": "2026-12-05T00:00:00Z"}]
+   "sources": [
+    {
+     "kind": "article",
+     "title": "Daniela Rus named CSAIL director — MIT News",
+     "url": "https://news.mit.edu/2012/rus-named-csail-director-0522",
+     "licence": "official",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
   },
   {
    "id": "b7a3c5e8-0d9f-1a2b-4c7d-8e9f0a1b2c3d",
@@ -92,11 +134,21 @@
    "start_date": "2024-02-29",
    "start_precision": "day",
    "qualifier": "exact",
-   "attrs": {"role": "humanoid AI collaboration"},
+   "attrs": {
+    "role": "humanoid AI collaboration"
+   },
    "certainty": "exact",
    "status": "published",
    "visibility": "public",
-   "sources": [{"kind": "article", "title": "Figure raises $675M and signs collaboration agreement with OpenAI", "url": "https://prnewswire.com/news-releases/figure-raises-675m-at-2-6b-valuation-and-signs-collaboration-agreement-with-openai-302074897.html", "licence": "news", "accessed_at": "2026-12-05T00:00:00Z"}]
+   "sources": [
+    {
+     "kind": "article",
+     "title": "Figure raises $675M and signs collaboration agreement with OpenAI",
+     "url": "https://prnewswire.com/news-releases/figure-raises-675m-at-2-6b-valuation-and-signs-collaboration-agreement-with-openai-302074897.html",
+     "licence": "news",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
   },
   {
    "id": "c8b4d6f9-1e0a-2b3c-5d8e-9f0a1b2c3d4e",
@@ -109,7 +161,15 @@
    "certainty": "exact",
    "status": "published",
    "visibility": "public",
-   "sources": [{"kind": "other", "title": "Mission & History — MIT CSAIL", "url": "https://www.csail.mit.edu/about/mission-history", "licence": "official", "accessed_at": "2026-12-05T00:00:00Z"}]
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Mission & History — MIT CSAIL",
+     "url": "https://www.csail.mit.edu/about/mission-history",
+     "licence": "official",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
   }
  ]
 }

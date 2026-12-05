@@ -225,7 +225,7 @@
    "name": "OSARO",
    "kind": "company",
    "country_code": "US",
-   "founded_date": "2016-01-01",
+   "founded_date": "2015-01-01",
    "founded_precision": "year",
    "visibility": "public",
    "notes": "T-017b candidate; US/EU only"
@@ -235,7 +235,7 @@
    "name": "RightHand Robotics",
    "kind": "company",
    "country_code": "US",
-   "founded_date": "2014-01-01",
+   "founded_date": "2015-01-01",
    "founded_precision": "year",
    "visibility": "public",
    "notes": "T-017b candidate; US/EU only"
@@ -505,7 +505,7 @@
    "name": "Georgia Tech IRIM",
    "kind": "lab",
    "country_code": "US",
-   "founded_date": "2006-01-01",
+   "founded_date": "2013-01-01",
    "founded_precision": "year",
    "visibility": "public",
    "notes": "T-017b candidate; US/EU only"
@@ -635,7 +635,7 @@
    "name": "Scallog",
    "kind": "company",
    "country_code": "FR",
-   "founded_date": "2014-01-01",
+   "founded_date": "2013-01-01",
    "founded_precision": "year",
    "visibility": "public",
    "notes": "T-017b candidate; US/EU only"
@@ -645,7 +645,7 @@
    "name": "Balyo",
    "kind": "company",
    "country_code": "FR",
-   "founded_date": "2009-01-01",
+   "founded_date": "2006-01-01",
    "founded_precision": "year",
    "visibility": "public",
    "notes": "T-017b candidate; US/EU only"
@@ -1157,8 +1157,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Robust.AI — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Robust.AI",
+     "title": "Robust.AI — CB Insights",
+     "url": "https://www.cbinsights.com/company/robust-ai",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1179,8 +1179,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Ambi Robotics — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Ambi_Robotics",
+     "title": "Ambi Robotics — official site",
+     "url": "https://www.ambirobotics.com/about/",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1193,7 +1193,7 @@
    "predicate_code": "founded",
    "object_kind": null,
    "object_id": null,
-   "start_date": "2016-01-01",
+   "start_date": "2015-01-01",
    "start_precision": "year",
    "status": "published",
    "visibility": "public",
@@ -1201,8 +1201,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "OSARO — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/OSARO",
+     "title": "OSARO — CB Insights",
+     "url": "https://www.cbinsights.com/company/osaro",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1215,7 +1215,7 @@
    "predicate_code": "founded",
    "object_kind": null,
    "object_id": null,
-   "start_date": "2014-01-01",
+   "start_date": "2015-01-01",
    "start_precision": "year",
    "status": "published",
    "visibility": "public",
@@ -1223,8 +1223,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "RightHand Robotics — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/RightHand_Robotics",
+     "title": "RightHand Robotics — official site",
+     "url": "https://righthandrobotics.com/about-us",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1245,8 +1245,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Locus Robotics — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Locus_Robotics",
+     "title": "Locus Robotics — CB Insights",
+     "url": "https://www.cbinsights.com/company/locus-robotics",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1267,8 +1267,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Fetch Robotics — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Fetch_Robotics",
+     "title": "Fetch Robotics — University of Illinois",
+     "url": "https://entrepreneurship.illinois.edu/node/10382",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1421,8 +1421,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Cruise — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Cruise_(autonomous_vehicles)",
+     "title": "Cruise — CB Insights",
+     "url": "https://www.cbinsights.com/company/cruise-automation",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1509,8 +1509,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Kodiak Robotics — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Kodiak_Robotics",
+     "title": "Kodiak — official site",
+     "url": "https://kodiakrobotics.com/company",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1575,8 +1575,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Labelbox — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Labelbox",
+     "title": "Labelbox — official site",
+     "url": "https://labelbox.com/about",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1619,8 +1619,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Landing AI — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Landing_AI",
+     "title": "Andrew Ng — LandingAI",
+     "url": "https://landing.ai/leadership/andrew-ng",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1641,8 +1641,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Path Robotics — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Path_Robotics",
+     "title": "Path Robotics — official site",
+     "url": "https://www.path-robotics.com/about",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1663,8 +1663,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Machina Labs — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Machina_Labs",
+     "title": "Machina Labs — official site",
+     "url": "https://machinalabs.ai/",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1685,8 +1685,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Bright Machines — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Bright_Machines",
+     "title": "Bright Machines — CB Insights",
+     "url": "https://www.cbinsights.com/company/bright-machines",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1707,8 +1707,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Elementary Robotics — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Elementary_Robotics",
+     "title": "Elementary — official site",
+     "url": "https://elementaryrobotics.com/about",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1729,8 +1729,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "RIOS Intelligent Machines — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/RIOS_Intelligent_Machines",
+     "title": "RIOS Intelligent Machines — official site",
+     "url": "https://www.rios.ai/",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1773,8 +1773,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Viam — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Viam_(company)",
+     "title": "Viam — official site",
+     "url": "https://www.viam.com/about",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1795,8 +1795,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Simbe Robotics — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Simbe_Robotics",
+     "title": "Simbe Robotics — CB Insights",
+     "url": "https://www.cbinsights.com/company/simbe-robotics",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1809,7 +1809,7 @@
    "predicate_code": "founded",
    "object_kind": null,
    "object_id": null,
-   "start_date": "2006-01-01",
+   "start_date": "2013-01-01",
    "start_precision": "year",
    "status": "published",
    "visibility": "public",
@@ -1817,8 +1817,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Georgia Tech IRIM — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Institute_for_Robotics_and_Intelligent_Machines",
+     "title": "IRIM 2022–23 impact report — Georgia Tech",
+     "url": "https://research.gatech.edu/sites/default/files/2024-12/IRIM%2022-23%20Draft%20for%20Web.pdf",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -1993,8 +1993,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "UPenn GRASP Lab — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/GRASP_Laboratory",
+     "title": "GRASP Lab history — University of Pennsylvania",
+     "url": "https://www.grasp.upenn.edu/about/history",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -2095,7 +2095,7 @@
    "predicate_code": "founded",
    "object_kind": null,
    "object_id": null,
-   "start_date": "2014-01-01",
+   "start_date": "2013-01-01",
    "start_precision": "year",
    "status": "published",
    "visibility": "public",
@@ -2103,8 +2103,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Scallog — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Scallog",
+     "title": "Scallog history — official site",
+     "url": "https://www.scallog.com/en/history",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -2117,7 +2117,7 @@
    "predicate_code": "founded",
    "object_kind": null,
    "object_id": null,
-   "start_date": "2009-01-01",
+   "start_date": "2006-01-01",
    "start_precision": "year",
    "status": "published",
    "visibility": "public",
@@ -2125,8 +2125,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Balyo — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Balyo",
+     "title": "Balyo — official site",
+     "url": "https://www.balyo.com/company",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -2169,8 +2169,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Sereact — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Sereact",
+     "title": "sereact GmbH — Bundesagentur für Arbeit",
+     "url": "https://web.arbeitsagentur.de/vermittlung/ag-darstellung-ui/anzeigen/yVKlSEHMHQ5_bsnuWtEySnyNYsCbV8n7Orsoidx5NLw=",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -2191,8 +2191,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "OnRobot — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/OnRobot",
+     "title": "OnRobot — official site",
+     "url": "https://onrobot.com/en/about-us",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }
@@ -2213,8 +2213,8 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Kassow Robots — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Kassow_Robots",
+     "title": "Kassow Robots — CB Insights",
+     "url": "https://www.cbinsights.com/company/kassow-robots",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }

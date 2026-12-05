@@ -589,34 +589,46 @@ with `china -1`, `economic -1` and their platform source via the real browser.
 
 ### T-017b implementation log (in progress, 2026-12-05)
 
-- Candidate set: 100 non-parked rows (24 existing + 70 new US/EU + 6 party); 57 outside US/EU and 6 status/HQ-ambiguous
-  rows are parked, not imported. `seed/data/060-expansion.json` adds 70 orgs + 70 sourced `founded` facts.
-- Dev seed now: 100 orgs / 116 facts / 111 sources / 12 stances / 12 stance_sources; `tree_nodes` 100 rows
-  (97 roots), `org_detail` probe limit 50, `views-probe` green (anon 401, authenticated 200).
-- Added 2 persons (Gill Pratt, Daniela Rus; 4 sourced `worked_at` roles) and 2 non-pedigree relations
-  (`allied_with` Figure↔OpenAI, `related_to` MIT CSAIL↔MIT); Gill's MIT(1990–1999)→TRI(2015–) roles produce a real
-  "本库无记录" gap band. Added a second conflict group on Figure AI (published 2022 + disputed 2023 + disputed/no-source
-  2024) for a non-focused org. Dev now: 100 orgs / 124 facts / 116 sources / 3 persons; `views-probe` + `write-probe` green.
-- **Owner decision 2026-12-05 — option A on the stale role:** no `>1-year stale role` demo is built. No source in
-  the bundle was actually accessed >365 days ago and backdating `accessed_at` would violate CR-012, so the screen
-  state stays unreachable and is recorded as a limitation (not a hidden AC failure). `plan.md` T-017b AC and the
+- Candidate set: 157 CSV rows = 24 existing + 70 new US/EU + 6 status/HQ-ambiguous + 57 outside US/EU.
+  The 6 party orgs are a separate fixture (`050-party-fixture`), not CSV candidates. The candidate CSV rows for
+  Kassow Robots and TUM Robotics were added and the duplicate Agile/Neura candidate rows removed, so the 70 new
+  orgs reconcile. `seed/data/060-expansion.json` adds 70 orgs + 70 `founded` facts.
+- Dev seed after the quality fixes: **100 orgs / 122 facts / 116 sources / 121 fact_sources / 12 stances /
+  12 stance_sources / 3 persons**; `tree_nodes` 100 rows, `tree_edges` 5, `relation_edges` 9, `person_detail` 3.
+  `views-probe` is green (anon 401, authenticated 200). `org_detail` is capped at 50 by the probe, not by the view.
+- Added 2 persons (Gill Pratt, Daniela Rus; 6 sourced `worked_at` roles total) and 2 non-pedigree relations
+  (`allied_with` Figure↔OpenAI, `related_to` MIT CSAIL↔MIT). Daniela Rus's MIT start is **2003** (MIT News), not
+  the unsourced 2004. Gill's MIT(1990–1999)→TRI(2015–) pair leaves a 2000–2014 `本库无记录` band; the TRI/Olin
+  sources also document Olin and DARPA inside that window, so this is a **library-coverage gap**, not a claim that
+  his career had a break. The UI already says it is not a career break.
+- **Owner decision 2026-12-05 — honest limitations, option A:** (a) no `>1-year stale role` demo is built — no
+  source is older than 365 days and backdating `accessed_at` would violate CR-012; (b) the gap is recorded as a
+  coverage gap; (c) the non-focused full-conflict state is deferred to T-021 because T-011 renders conflicts only
+  for the focused org; (d) party-seat evidence is deferred to T-021, not fabricated. `plan.md` T-017b AC and the
   CR-012 amendment now say this explicitly.
+- **Fabricated Figure conflict removed:** the 080 demo's `disputed 2023` cited the same Wikipedia page that says
+  "Founded 2022", and its 2024 row was an explicit no-source. Both rows and the file were deleted. T-017b now has
+  one **real** conflict group (Boston Dynamics: published + disputed + no-source, 3 rows) and no second synthetic
+  group. The `views-probe` assertion remains pinned to that real group.
+- **Source repair:** the 24 dead Wikipedia URLs were replaced with live official/CB Insights/University/BA pages
+  (Fetch, Kassow, Sereact, OnRobot, GRASP, IRIM, Labelbox, Locus, Path, RightHand, Robust.AI, Simbe, Viam, Ambi,
+  OSARO, Kodiak, Landing AI, Machina, Bright Machines, Elementary, RIOS, Scallog, Balyo, Cruise). Years that the
+  new source contradicts were corrected: RightHand 2014→2015, OSARO 2016→2015, IRIM 2006→2013, Scallog 2014→2013,
+  Balyo 2009→2006. The bundle now has 27 Wikipedia + 43 official/credible sources for the 70 new orgs; a URL check
+  returned 68/70 HTTP 200 (Tesla 403 bot block; Stanford TLS chain issue in this VM, both domains reachable in a
+  browser). That residual is recorded for T-021, not hidden.
+- **Orphans/backfill:** deleted the 5 unreferenced sources (`example.com/t014a-ui`, `x.test/blind`,
+  `example.com/t014b-ui`, stale Neura/Agile Wikipedia); 26 older sources received `accessed_at=2026-12-05`.
+  The data-quality run now shows 0 orphan `fact_sources`/`sources`, 0 duplicate URLs, 0 published fact without a
+  source, 0 inverted ranges, 1 real conflict group, 12 sourced stances, 3 persons and 100 unique org names.
 - **FR-026 evidence (real dev data, not the synthetic fixture):** headless Chromium 156 signed in as the dev editor;
   100/100 orgs, 5/5 pedigree edges, `tree_nodes` 100. At 1024 px `scrollWidth == innerWidth == 1024` (SVG 961 px),
   at 1440 px `scrollWidth == 1440` (SVG 956 px) — no horizontal overflow. Wheel zoom (60 events/1 s, scale 1→2.2)
-  measured **60.5 fps** (121 frames / 2.00 s); a 120 px drag moved the canvas transform; no layout rebuild on scroll.
-  The 1024 px auto-fit is 0.4, so the whole 100-node set is visible but labels are tiny at that scale; readability
-  is T-020's WCAG/perf check, not an FR-026 failure.
-- **Data quality run:** 100 unique names (0 duplicate/whitespace), 124 facts (120 published, 3 explicit `no_source`),
-  0 published facts without a source, 0 orphan `fact_sources`/`sources`, 0 empty/duplicate source URL, 0 inverted
-  date ranges, 2 **intentional** conflict groups (Boston Dynamics, Figure AI), 12 stances all sourced, 3 persons,
-  6 `worked_at` facts, `tree_nodes` 100 / `tree_edges` 5 / `org_detail` 100. Removed 10 orphan facts left by older
-  write-probe runs (their orgs had been deleted) and fixed `seed/write_probe.mjs` to delete a test org's facts by
-  `subject_id`, not a fetched row list, so the leak cannot recur.
+  measured **60.5 fps** (121 frames / 2.00 s); a 120 px drag moved the canvas transform. The 1024 px auto-fit is 0.4,
+  so the whole 100-node set is visible but labels are tiny at that scale; readability is T-020's WCAG/perf check.
 - **Real-data search/person group:** `rpc/search_entities` as the editor returned `Gill` → person, `Raibert` →
   person with the alias hit, and `MIT` → two orgs (`MIT`, `MIT CSAIL`), so the S-05 group is exercised on the
   expanded data, not only on the earlier 24-org set.
-- **Source verification:** all 70 new orgs have a live citation; 19 use the organization's official site (their
-  titles said “Wikipedia” and were corrected to “official site”), 51 still cite Wikipedia for the founded year.
-  That gap is recorded for T-021's data-quality review; it is not a T-017b AC failure (the AC requires official
-  sources for **party stances**, which all 12 satisfy via `stance_sources`).
+- **Source verification:** all 70 new orgs have a live citation in the refreshed set except the two residual
+  non-200 cases above; 27 cite Wikipedia and 43 cite an official/credible page. The party stances all have
+  `stance_sources`; official-election seat evidence is **not** in this fixture and is deferred to T-021.
