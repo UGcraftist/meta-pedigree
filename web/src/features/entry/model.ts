@@ -56,6 +56,7 @@ export interface SourceForm {
   author: string;
   page: string;
   quote: string;
+  licence: string;
 }
 
 export interface Built<T> {
@@ -246,6 +247,7 @@ export function buildSourcePayload(form: SourceForm): Built<Record<string, unkno
         author: form.author.trim(),
         page: form.page.trim(),
         quote: form.quote.trim(),
+        licence: form.licence.trim(),
       }),
     },
   };

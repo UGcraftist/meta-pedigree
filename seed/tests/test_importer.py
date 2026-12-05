@@ -24,7 +24,8 @@ def vocab() -> dict:
     return {
         "relation_types": [
             {"code": "acquired", "label_zh": "收购", "label_en": "acquired",
-             "subject_kinds": ["org"], "object_kinds": ["org"], "implied_parent": True},
+             "subject_kinds": ["org"], "object_kinds": ["org"], "implied_parent": True,
+             "parent_end": "subject"},
         ],
         "stance_axes": [
             {"code": "left_right", "label_zh": "左右", "label_en": "left-right",
@@ -122,6 +123,33 @@ def test_relation_kind_mismatch_is_rejected(tmp_path: Path):
     assert any("does not accept subject_kind 'person'" in message for message in messages)
 
 
+def test_missing_parent_end_is_rejected(tmp_path: Path):
+    files = base_bundle()
+    del files["000-vocabulary.json"]["relation_types"][0]["parent_end"]
+    bundle, _ = load_bundle(write_bundle(tmp_path, files))
+    messages = [str(issue) for issue in errors(validate(bundle))]
+    assert any("parent_end must be 'subject' or 'object'" in message for message in messages)
+
+
+def test_party_kind_is_accepted(tmp_path: Path):
+    files = base_bundle()
+    files["010-orgs.json"] = {"orgs": [{"id": ORG, "name": "A", "kind": "party"},
+                                       {"id": ORG2, "name": "B", "kind": "party"}]}
+    bundle, _ = load_bundle(write_bundle(tmp_path, files))
+    assert errors(validate(bundle)) == []
+
+
+def test_published_stance_without_source_is_rejected(tmp_path: Path):
+    files = base_bundle()
+    files["040-stances.json"] = {"stances": [
+        {"id": "01900000-0000-7000-8000-0000000000b1", "party_org_id": ORG,
+         "axis_code": "left_right", "value": 0, "status": "published"},
+    ]}
+    bundle, _ = load_bundle(write_bundle(tmp_path, files))
+    messages = [str(issue) for issue in errors(validate(bundle))]
+    assert any("published stance needs at least one source" in message for message in messages)
+
+
 def test_stance_outside_axis_range_is_rejected(tmp_path: Path):
     files = base_bundle()
     files["040-stances.json"] = {"stances": [
@@ -201,4 +229,30 @@ def test_import_posts_tables_in_dependency_order(tmp_path: Path, monkeypatch):
     assert tables.index("fact_sources") > tables.index("sources")
     assert tables[-1] == "audit_log"
     assert counts == {"relation_types": 1, "stance_axes": 1, "orgs": 2, "persons": 0,
-                      "facts": 1, "sources": 1, "fact_sources": 1, "stances": 0}
+                      "facts": 1, "sources": 1, "fact_sources": 1, "stances": 0,
+                      "stance_sources": 0}
+
+
+def test_stance_source_links_precede_publish(tmp_path: Path, monkeypatch):
+    files = base_bundle()
+    files["050-stances.json"] = {"stances": [
+        {"id": "01900000-0000-7000-8000-0000000000b2", "party_org_id": ORG,
+         "axis_code": "left_right", "value": 1, "status": "published",
+         "sources": [{"kind": "other", "title": "Platform", "url": "https://example.com/p",
+                      "licence": "official"}]},
+    ]}
+    bundle, _ = load_bundle(write_bundle(tmp_path, files))
+    calls: list[tuple[str, str]] = []
+
+    def fake_request(cfg, method, table, **kwargs):
+        calls.append((method, table))
+        return None
+
+    monkeypatch.setattr(importer_mod, "_request", fake_request)
+    importer_mod.import_bundle(bundle, importer_mod.RestConfig("https://example.supabase.co", "service-key"))
+
+    tables = [table for _, table in calls]
+    assert tables.index("stance_sources") > tables.index("stances")
+    patch = ("PATCH", "stances?id=eq.01900000-0000-7000-8000-0000000000b2")
+    assert patch in calls
+    assert calls.index(patch) > calls.index(("POST", "stance_sources"))

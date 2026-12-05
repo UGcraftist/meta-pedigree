@@ -131,7 +131,7 @@ not a hardcoded map (T-014b).
 
 **R2 proposal (CR-017):** the same S-10 overlay gets a **publish-on-capture** state (a global `＋`, source first,
 writes through `submit_fact`) — not a new screen, and not a draft-only capture (draft→review→publish is FR-031/R2).
-Separately, T-017 (R1) adds the party fixture's stances to the 立场 tab with their sources once `0014` lands.
+Separately, T-017a (R1) adds the party fixture's stances to the 立场 tab with their sources (loading/empty/error states) once `0014` lands.
 
 Alias facts (`also_known_as`) are ordinary published facts: they appear in the S-02/S-07 fact lists with their
 sources, and S-05 matches them (the alias-hit badge). A drawer showing “别名 / 时间未知” for them is expected.

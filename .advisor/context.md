@@ -1,15 +1,14 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- Stage 5, **T-017a done** (dev applied 2026-12-05; probes/seed/S-10 verified). **T-017b in progress**.
-- Advisor (2026-12-05) **agree with changes**: route acceptable as a one-off, T-017a can close, T-017b starts now.
-  Applied repairs: `security.md` + `.env.example` register `SUPABASE_DB_URL`; **DR-0009** (second migration
-  credential, default route unchanged); T-017a log adds the "no clean-apply receipt; T-023 owns fresh replay" caveat;
-  no named query created; no re-paste; no password rotation.
-- T-017b scope: 100 US/EU orgs total (24 existing + 19 valid + 57 to collect); persons/relations; five parked demos
-  (real gap band/stale role, full conflicts, real multi-type relation, real-data search/person group, FR-026 evidence);
-  data-quality run. No DDL in T-017b; next DDL (if any) is blocked on the route decision.
-- Docs PR #28 open; feature branch `feat/T-017-seed-expansion` (c90655d + docs) pushed.
-- Open: collect ~57 US/EU orgs with real sources; T-017b demos; T-023 after T-017a for prod replay.
+- Stage 5, **T-017a in progress** on `feat/T-017-seed-expansion`; docs commit `9de765c` needs its own PR.
+- Owner calls resolved: `us` not coded for the all-US party fixture; T-017 split a/b with a first; test set stays US/EU.
+- T-017a implemented but **not applied**: `0014_party_provenance.sql` (enum `party`, `sources.licence`,
+  `stance_sources` + RLS/grants, deferred published-needs-source constraint, `upsert_stance(sources[])`,
+  `upsert_source(licence)`, `left_right` retirement); importer supports stance sources/licence/parent_end;
+  `000-vocabulary.json` has explicit `parent_end` + `economic`; 6-US-party fixture `seed/data/050-party-fixture.json`
+  (china/economic, `us` null); S-10 立场 list with sources; `make check` green (18 pytest, 135 vitest).
+- Open: owner must paste `0014` in the dev SQL editor (one-way stop); then `make seed`, probes, 1024 px check.
+  T-017b still needs ~57 US/EU orgs (candidate CSV parks 57 outside scope) + the five parked demos.
 
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
@@ -23,7 +22,3 @@
   scope/sources; missing parked deferrals; missing `parent_end`; 2.5 d estimate) → owner calls `us` + split pending.
 - 2026-12-05 T-017a plan → owner calls resolved (`us` null, split a/b, US/EU) → 0014 + importer + fixture + S-10
   list implemented; `make check` green; awaiting the one-way 0014 paste before seed/probes.
-- 2026-12-05 T-017a executed → **deviation**: applied 0014 via `SUPABASE_DB_URL`/psycopg because the dashboard
-  was not signed in; owner authorized credential; probes/seed green; advisor asked to review the route + next step.
-- 2026-12-05 T-017a route review → advisor: **agree with changes** → T-017a closed; DR-0009 + security/.env.example
-  credential registration; caveat (no clean-apply receipt; T-023) recorded; T-017b started.
