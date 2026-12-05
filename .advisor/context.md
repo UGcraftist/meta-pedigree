@@ -1,12 +1,9 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- Stage 5, **T-017b in review** on `feat/T-017b-seed-expansion` (PR #30, head 600c7f8 plus the docs/data fixes
-  now being prepared); review found one blocking docs item (stale PR body) and should-fix counts/sources.
-- T-017b data: 100 orgs (98 US/EU + Midea/Hyundai), 122 facts, 116 sources, 3 persons, 12 stances; one real
-  Boston Dynamics conflict group; the fabricated Figure 080 fixture is deleted.
-- Owner decision 2026-12-05: record honest limitations — Gill gap is a library-coverage gap, non-focused
-  conflicts and party-seat evidence deferred to T-021; no fake rows/UI.
-- Remaining before merge: PR body rewrite, final source/count corrections, then delta review/CI. Next task T-018.
+- Stage 5, **T-018 security in progress** on `feat/T-018-security`; T-017b merged via PR #30 (merge c363e6a).
+- T-018: `web/public/_headers` (CSP/HSTS/nosniff/frame/referrer/permissions), 3 header tests, write-probe now
+  asserts `audit_log.at`; existing anon 401/auth 200 probes cover the read/write boundary.
+- Remaining: commit/PR, final check/probes, then T-019 deploy. T-020/T-021/T-023 follow; T-023 before prod.
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
 - 2026-12-04 T-014a decisions + merge ask → advisor: **agree** on a–c, **block** on merge until exit criteria; applied probe/audit/security fixes.
@@ -24,3 +21,5 @@
 
 - 2026-12-05 T-017b review delta → change (stale PR body; Ambi year, 6 residual dead URLs, counts, CSV/CR-012
   wording) → fixing data/docs; no new option needed.
+
+- 2026-12-05 T-017b merged (#30); T-018 started — no advisor call needed (security headers + existing probes).

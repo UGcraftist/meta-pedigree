@@ -74,3 +74,22 @@ R1 前迁移默认不经网络直连：`supabase/migrations/*.sql` 由人在控�
 
 - R-001 单人持有全部凭据与知识 → 已记入 risks.md，接受直到 R2 扩员。
 - 本地 R1 无 TLS（跑在 localhost）→ 不对外暴露；部署时强制 HTTPS（stage 7 检查项）。
+
+## Response headers (T-018)
+
+The web build ships `web/public/_headers`, which Cloudflare Pages applies to every response. Vite copies it to
+`dist/_headers`; the local Vite dev server does not emulate Cloudflare, so this is a deployment control, not a
+client-side claim.
+
+| Header | Value | Threat |
+|---|---|---|
+| `Content-Security-Policy` | `default-src 'self'`; scripts self only; styles self + inline (d3); `connect-src` Supabase HTTPS/WSS; `frame-ancestors 'none'`; `base-uri 'self'`; `form-action 'self'` | TH-04 information disclosure / script injection |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | TH-01 spoofing / downgrade |
+| `X-Content-Type-Options` | `nosniff` | TH-04 MIME confusion |
+| `X-Frame-Options` | `DENY` | TH-04 clickjacking |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | TH-04 referrer leakage |
+| `Permissions-Policy` | camera, microphone, geolocation disabled | TH-04 capability leakage |
+
+CSP deliberately does **not** allow `unsafe-eval`; `style-src 'unsafe-inline'` is retained because the tree/network
+views set inline positions and widths. `connect-src` is limited to the project Supabase host; if the project ref
+changes, this file and the env vars change together. Tests: `seed/tests/test_security_headers.py`.

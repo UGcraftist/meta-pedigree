@@ -392,7 +392,7 @@ ok(`editor created draft fact ${newFact} on ${subject.name}`);
 }
 {
   const audit = await svc(
-    `audit_log?select=actor_id,actor_email,action,summary&entity=eq.fact&entity_id=eq.${newFact}`,
+    `audit_log?select=actor_id,actor_email,action,summary,at&entity=eq.fact&entity_id=eq.${newFact}`,
   );
   const rows = Array.isArray(audit.json) ? audit.json : [];
   const a = rows[0];
@@ -403,6 +403,8 @@ ok(`editor created draft fact ${newFact} on ${subject.name}`);
     else fail(`audit actor_id ${a.actor_id} != editor ${editor.uid}`);
     if (a.actor_email === editorEmail) ok("audit actor_email is set from the JWT");
     else fail(`audit actor_email ${a.actor_email} != ${editorEmail}`);
+    if (typeof a.at === "string" && !Number.isNaN(Date.parse(a.at))) ok("audit timestamp is set");
+    else fail(`audit at missing/invalid: ${a.at}`);
     if (a.action === "publish" && a.summary?.from_status === "draft" && a.summary?.to_status === "published") {
       ok("audit summary carries draft → published");
     } else fail(`audit row unexpected: ${JSON.stringify(a)}`);
