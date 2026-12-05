@@ -661,26 +661,6 @@
    "notes": "T-017b candidate; US/EU only"
   },
   {
-   "id": "177f209f-c190-5bb2-9a02-3daed004a56a",
-   "name": "Neura Robotics",
-   "kind": "company",
-   "country_code": "DE",
-   "founded_date": "2019-01-01",
-   "founded_precision": "year",
-   "visibility": "public",
-   "notes": "T-017b candidate; US/EU only"
-  },
-  {
-   "id": "6df898d3-811e-562f-a3a2-8d5c0d3ffe35",
-   "name": "Agile Robots",
-   "kind": "company",
-   "country_code": "DE",
-   "founded_date": "2018-01-01",
-   "founded_precision": "year",
-   "visibility": "public",
-   "notes": "T-017b candidate; US/EU only"
-  },
-  {
    "id": "50a6ef25-a66d-545c-966d-bd5e09603aa2",
    "name": "Sereact",
    "kind": "company",
@@ -696,6 +676,26 @@
    "kind": "company",
    "country_code": "DK",
    "founded_date": "2018-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "3947334e-6c30-5012-8ca4-b338ea1fb2af",
+   "name": "Kassow Robots",
+   "kind": "company",
+   "country_code": "DK",
+   "founded_date": "2014-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "a525a06a-f1b7-5477-81df-feb2388572f8",
+   "name": "TUM Robotics",
+   "kind": "lab",
+   "country_code": "DE",
+   "founded_date": "2012-01-01",
    "founded_precision": "year",
    "visibility": "public",
    "notes": "T-017b candidate; US/EU only"
@@ -2155,50 +2155,6 @@
    ]
   },
   {
-   "id": "a325519a-3144-576b-b207-6c66498ae561",
-   "subject_kind": "org",
-   "subject_id": "177f209f-c190-5bb2-9a02-3daed004a56a",
-   "predicate_code": "founded",
-   "object_kind": null,
-   "object_id": null,
-   "start_date": "2019-01-01",
-   "start_precision": "year",
-   "status": "published",
-   "visibility": "public",
-   "certainty": "exact",
-   "sources": [
-    {
-     "kind": "other",
-     "title": "Neura Robotics — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Neura_Robotics",
-     "licence": "reference",
-     "accessed_at": "2026-12-05T00:00:00Z"
-    }
-   ]
-  },
-  {
-   "id": "f7c2ebc5-97ca-58da-9e91-7371b0723fbe",
-   "subject_kind": "org",
-   "subject_id": "6df898d3-811e-562f-a3a2-8d5c0d3ffe35",
-   "predicate_code": "founded",
-   "object_kind": null,
-   "object_id": null,
-   "start_date": "2018-01-01",
-   "start_precision": "year",
-   "status": "published",
-   "visibility": "public",
-   "certainty": "exact",
-   "sources": [
-    {
-     "kind": "other",
-     "title": "Agile Robots — Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Agile_Robots",
-     "licence": "reference",
-     "accessed_at": "2026-12-05T00:00:00Z"
-    }
-   ]
-  },
-  {
    "id": "24adc460-6435-5219-aca3-ae351185b51c",
    "subject_kind": "org",
    "subject_id": "50a6ef25-a66d-545c-966d-bd5e09603aa2",
@@ -2237,6 +2193,50 @@
      "kind": "other",
      "title": "OnRobot — Wikipedia",
      "url": "https://en.wikipedia.org/wiki/OnRobot",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "20049fba-ec32-5036-bc18-a5f9effdd9e5",
+   "subject_kind": "org",
+   "subject_id": "3947334e-6c30-5012-8ca4-b338ea1fb2af",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2014-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Kassow Robots — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Kassow_Robots",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "4452af43-c176-5c8e-a403-ae2dbb6c2a57",
+   "subject_kind": "org",
+   "subject_id": "a525a06a-f1b7-5477-81df-feb2388572f8",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2012-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "TUM Robotics — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Technical_University_of_Munich",
      "licence": "reference",
      "accessed_at": "2026-12-05T00:00:00Z"
     }

@@ -589,7 +589,10 @@ with `china -1`, `economic -1` and their platform source via the real browser.
   rows are parked, not imported. `seed/data/060-expansion.json` adds 70 orgs + 70 sourced `founded` facts.
 - Dev seed now: 100 orgs / 116 facts / 111 sources / 12 stances / 12 stance_sources; `tree_nodes` 100 rows
   (97 roots), `org_detail` probe limit 50, `views-probe` green (anon 401, authenticated 200).
-- Still open for T-017b: persons beyond Marc Raibert, additional relations/types, the five parked demos
-  (real gap band + stale role, full conflicts, real multi-type relation, real-data search/person group,
-  FR-026 100-org evidence), and the data-quality run. The 70 new orgs cite Wikipedia URLs; each needs the
-  official-source verification recorded in the candidate CSV before this task can be called done.
+- Added 2 persons (Gill Pratt, Daniela Rus; 4 sourced `worked_at` roles) and 2 non-pedigree relations
+  (`allied_with` Figure↔OpenAI, `related_to` MIT CSAIL↔MIT); Gill's MIT(1990–1999)→TRI(2015–) roles produce a real
+  "本库无记录" gap band. Added a second conflict group on Figure AI (published 2022 + disputed 2023 + disputed/no-source
+  2024) for a non-focused org. Dev now: 100 orgs / 124 facts / 116 sources / 3 persons; `views-probe` + `write-probe` green.
+- Still open for T-017b: the >1-year stale-role demo (no source in the bundle was actually accessed >365 days ago;
+  backdating `accessed_at` is forbidden by CR-012), FR-026 browser/perf evidence, and official-source verification of
+  the 70 new orgs (candidate CSV still says Wikipedia/verify at import).
