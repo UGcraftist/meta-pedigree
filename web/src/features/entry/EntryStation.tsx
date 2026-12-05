@@ -6,6 +6,7 @@ import {
   fetchOrgDetail,
   fetchPersonDetail,
   fetchRecentAudit,
+  fetchStances,
   recordMergeDecision,
   submitFact,
   upsertFact,
@@ -16,6 +17,7 @@ import {
   upsertStance,
   upsertStanceAxis,
   type AuditRow,
+  type StanceRow,
 } from '../../lib/api';
 import {
   buildOrgPayload,
@@ -33,7 +35,7 @@ import {
 
 type Tab = 'org' | 'person' | 'relation' | 'source' | 'registry' | 'stance' | 'audit';
 
-const KINDS = ['company', 'lab', 'program', 'team', 'government', 'other'] as const;
+const KINDS = ['company', 'lab', 'program', 'team', 'government', 'other', 'party'] as const;
 const SOURCE_KINDS = ['article', 'interview', 'book', 'filing', 'dataset', 'video', 'other'] as const;
 
 const EMPTY_ORG: OrgForm = {
@@ -70,7 +72,7 @@ const EMPTY_RELATION_FORM: RelationForm = {
   visibility: 'public',
 };
 
-const EMPTY_SOURCE: SourceForm = { url: '', kind: 'article', title: '', author: '', page: '', quote: '' };
+const EMPTY_SOURCE: SourceForm = { url: '', kind: 'article', title: '', author: '', page: '', quote: '', licence: '' };
 
 /**
  * S-10 entry station (T-014a). An overlay, not a fourth URL view (CR-009 pins
@@ -95,6 +97,8 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
   const [audit, setAudit] = useState<AuditRow[]>([]);
   const [axis, setAxis] = useState({ code: '', labelZh: '', labelEn: '', min: '-1', max: '1' });
   const [stance, setStance] = useState({ party: '', axisCode: '', value: '0' });
+  const [stanceRows, setStanceRows] = useState<StanceRow[]>([]);
+  const [stanceLoading, setStanceLoading] = useState(false);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -610,6 +614,14 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
               '引文',
               <textarea value={source.quote} onChange={(e) => setSource({ ...source, quote: e.target.value })} />,
             )}
+            {field(
+              '许可/条款',
+              <input
+                value={source.licence}
+                onChange={(e) => setSource({ ...source, licence: e.target.value })}
+                placeholder="official / party / news / unknown"
+              />,
+            )}
             <button type="submit" disabled={busy}>
               {busy ? '保存中…' : '保存来源'}
             </button>
@@ -749,6 +761,21 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
                 placeholder="UUID"
               />
             </label>
+            <button
+              type="button"
+              className="ghost"
+              disabled={busy || stanceLoading}
+              onClick={() => {
+                setStanceLoading(true);
+                setErrors([]);
+                fetchStances(stance.party)
+                  .then(setStanceRows)
+                  .catch((e: unknown) => setErrors([mapEntryError(e instanceof Error ? e.message : String(e))]))
+                  .finally(() => setStanceLoading(false));
+              }}
+            >
+              {stanceLoading ? '读取中…' : '读取该组织立场'}
+            </button>
             <label>
               轴编码
               <input value={stance.axisCode} onChange={(e) => setStance({ ...stance, axisCode: e.target.value })} />
@@ -772,13 +799,46 @@ export function EntryStation({ onClose, onSaved }: { onClose: () => void; onSave
                   axis_code: stance.axisCode.trim(),
                   value: Number(stance.value),
                 })
-                  .then((id) => setSaved(`已建立立场 ${id}（草稿）`))
+                  .then((id) => {
+                    setSaved(`已建立立场 ${id}（草稿）`);
+                    return fetchStances(stance.party).then(setStanceRows);
+                  })
                   .catch((e: unknown) => setErrors([mapEntryError(e instanceof Error ? e.message : String(e))]))
                   .finally(() => setBusy(false));
               }}
             >
               保存立场（草稿）
             </button>
+            <h3>立场与来源</h3>
+            {stanceRows.length === 0 ? (
+              <p className="muted">还没有立场；读取一个组织后显示。</p>
+            ) : (
+              <ul className="station-stances">
+                {stanceRows.map((row) => (
+                  <li key={row.id}>
+                    <strong>{row.axis_code}</strong> · {row.value} · {row.status} / {row.visibility}
+                    {row.sources.length === 0 ? (
+                      <span> · 无来源</span>
+                    ) : (
+                      <ul>
+                        {row.sources.map((source) => (
+                          <li key={`${row.id}-${source.url ?? source.title}`}>
+                            {source.title}
+                            {source.url ? (
+                              <>
+                                {' '}
+                                · <a href={source.url} target="_blank" rel="noopener noreferrer">{source.url}</a>
+                              </>
+                            ) : null}
+                            {source.licence ? ` · ${source.licence}` : null}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
 

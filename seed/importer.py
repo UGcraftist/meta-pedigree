@@ -35,7 +35,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 KINDS = {"org", "person"}
-ORG_KINDS = {"company", "lab", "program", "team", "government", "other"}
+ORG_KINDS = {"company", "lab", "program", "team", "government", "other", "party"}
 PRECISIONS = {"day", "month", "year", "unknown"}
 QUALIFIERS = {"exact", "circa", "before", "after", "between", "unknown"}
 FACT_STATUSES = {"draft", "in_review", "published", "disputed", "superseded"}
@@ -195,6 +195,9 @@ def validate(bundle: Bundle) -> list[Issue]:
             issues.append(Issue("error", rt["_where"], f"{code}: subject_kinds must be in {sorted(KINDS)}"))
         if rt.get("object_kinds") and not set(rt["object_kinds"]) <= KINDS:
             issues.append(Issue("error", rt["_where"], f"{code}: object_kinds must be in {sorted(KINDS)}"))
+        if rt.get("parent_end") not in ("subject", "object"):
+            issues.append(Issue("error", rt["_where"],
+                f"{code}: parent_end must be 'subject' or 'object' (got {rt.get('parent_end')!r})"))
 
     for ax in bundle.stance_axes:
         code = ax.get("code")
@@ -286,6 +289,20 @@ def validate(bundle: Bundle) -> list[Issue]:
                 issues.append(Issue("error", where, f"{sid}: value {value!r} outside axis range "
                                                    f"[{axis['scale_min']}, {axis['scale_max']}]"))
         _check_temporal(stance, "", issues)
+        sources = stance.get("sources") or []
+        if not isinstance(sources, list):
+            issues.append(Issue("error", where, f"{sid}: sources must be a list"))
+            sources = []
+        if stance.get("status", "draft") in ("published", "disputed") and not sources:
+            issues.append(Issue("error", where, f"{sid}: published stance needs at least one source"))
+        for source in sources:
+            url = source.get("url")
+            if url is not None and not str(url).startswith(("http://", "https://")):
+                issues.append(Issue("error", where, f"{sid}: source url must be http(s): {url!r}"))
+            if not str(source.get("title", "")).strip():
+                issues.append(Issue("error", where, f"{sid}: source title is required"))
+            if source.get("kind", "article") not in SOURCE_KINDS:
+                issues.append(Issue("error", where, f"{sid}: source kind {source.get('kind')!r} invalid"))
 
     return issues
 
@@ -404,6 +421,7 @@ def relation_type_rows(bundle: Bundle) -> list[dict[str, Any]]:
         "subject_kinds": rt.get("subject_kinds") or [],
         "object_kinds": rt.get("object_kinds") or [],
         "implied_parent": bool(rt.get("implied_parent", False)),
+        "parent_end": rt.get("parent_end", "subject"),
         "attrs_schema": rt.get("attrs_schema") or {},
         "is_active": rt.get("is_active", True),
     } for rt in bundle.relation_types]
@@ -484,8 +502,9 @@ def stance_rows(bundle: Bundle) -> list[dict[str, Any]]:
         "start_precision": stance.get("start_precision", "unknown"),
         "end_date": stance.get("end_date"),
         "end_precision": stance.get("end_precision", "unknown"),
-        "status": stance.get("status", "draft"),
-        "visibility": stance.get("visibility", "public"),
+        "status": "draft" if stance.get("sources") else stance.get("status", "draft"),
+        "visibility": stance.get(
+            "visibility", "public" if stance.get("status", "draft") != "draft" else "hidden"),
         "notes": stance.get("notes"),
     } for stance in bundle.stances]
 
@@ -498,21 +517,31 @@ def source_id(source: dict[str, Any]) -> str:
 
 def source_rows(bundle: Bundle) -> list[dict[str, Any]]:
     seen: dict[str, dict[str, Any]] = {}
-    for fact in bundle.facts:
-        for source in fact.get("sources") or []:
-            sid = source_id(source)
-            seen.setdefault(sid, {
-                "id": sid,
-                "kind": source.get("kind", "article"),
-                "title": source["title"],
-                "author": source.get("author"),
-                "url": source.get("url"),
-                "page": source.get("page"),
-                "quote": source.get("quote"),
-                "published_at": source.get("published_at"),
-                "accessed_at": source.get("accessed_at"),
-            })
+    rows = [source for fact in bundle.facts for source in fact.get("sources") or []]
+    rows += [source for stance in bundle.stances for source in stance.get("sources") or []]
+    for source in rows:
+        sid = source_id(source)
+        seen.setdefault(sid, {
+            "id": sid,
+            "kind": source.get("kind", "article"),
+            "title": source["title"],
+            "author": source.get("author"),
+            "url": source.get("url"),
+            "page": source.get("page"),
+            "quote": source.get("quote"),
+            "published_at": source.get("published_at"),
+            "accessed_at": source.get("accessed_at"),
+            "licence": source.get("licence") or "unknown",
+        })
     return list(seen.values())
+
+
+def stance_source_rows(bundle: Bundle) -> list[dict[str, Any]]:
+    return [{
+        "stance_id": stance["id"],
+        "source_id": source_id(source),
+        "locator": source.get("locator"),
+    } for stance in bundle.stances for source in stance.get("sources") or []]
 
 
 def fact_source_rows(bundle: Bundle) -> list[dict[str, Any]]:
@@ -528,6 +557,7 @@ def import_bundle(bundle: Bundle, cfg: RestConfig | None = None) -> dict[str, in
     cfg = cfg or rest_config()
     sources = source_rows(bundle)
     links = fact_source_rows(bundle)
+    stance_links = stance_source_rows(bundle)
     counts = {
         "relation_types": len(bundle.relation_types),
         "stance_axes": len(bundle.stance_axes),
@@ -537,6 +567,7 @@ def import_bundle(bundle: Bundle, cfg: RestConfig | None = None) -> dict[str, in
         "sources": len(sources),
         "fact_sources": len(links),
         "stances": len(bundle.stances),
+        "stance_sources": len(stance_links),
     }
     # Vocabulary first (facts reference predicate codes), then entities, then the
     # join rows that reference both facts and sources.
@@ -550,7 +581,19 @@ def import_bundle(bundle: Bundle, cfg: RestConfig | None = None) -> dict[str, in
         _request(cfg, "POST", "fact_sources", payload=links[start:start + BATCH],
                  prefer="resolution=merge-duplicates,return=minimal",
                  on_conflict="fact_id,source_id")
+    # Stances are written as drafts first: the deferred "published needs a
+    # source" constraint cannot see links that arrive in a later batch.
     _upsert(cfg, "stances", stance_rows(bundle))
+    for start in range(0, len(stance_links), BATCH):
+        _request(cfg, "POST", "stance_sources", payload=stance_links[start:start + BATCH],
+                 prefer="resolution=merge-duplicates,return=minimal",
+                 on_conflict="stance_id,source_id")
+    for stance in bundle.stances:
+        if stance.get("sources") and stance.get("status", "draft") != "draft":
+            _request(cfg, "PATCH", f"stances?id=eq.{stance['id']}",
+                     payload={"status": stance.get("status", "draft"),
+                              "visibility": stance.get("visibility", "public")},
+                     prefer="return=minimal")
     _request(cfg, "POST", "audit_log",
              payload={"entity": "seed", "action": "seed", "summary": counts},
              prefer="return=minimal")

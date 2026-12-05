@@ -156,11 +156,11 @@ describe('person / registry / source payloads', () => {
   });
 
   it('validates source URLs', () => {
-    expect(buildSourcePayload({ url: 'nope', kind: 'article', title: '', author: '', page: '', quote: '' }).ok).toBe(
+    expect(buildSourcePayload({ url: 'nope', kind: 'article', title: '', author: '', page: '', quote: '', licence: '' }).ok).toBe(
       false,
     );
     expect(
-      buildSourcePayload({ url: 'https://x.test/a', kind: 'article', title: '', author: '', page: '', quote: '' }).ok,
+      buildSourcePayload({ url: 'https://x.test/a', kind: 'article', title: '', author: '', page: '', quote: '', licence: '' }).ok,
     ).toBe(true);
   });
 });

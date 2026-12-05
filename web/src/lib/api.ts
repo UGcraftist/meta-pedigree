@@ -341,3 +341,49 @@ export function upsertStanceAxis(payload: Record<string, unknown>): Promise<stri
 export function upsertStance(payload: Record<string, unknown>): Promise<string> {
   return rpc<string>('upsert_stance', { payload });
 }
+
+// ── S-10 stance list (T-017a) ──────────────────────────────────────────────
+
+export interface StanceSourceRow {
+  title: string;
+  url: string | null;
+  licence: string | null;
+}
+
+export interface StanceRow {
+  id: string;
+  party_org_id: string;
+  axis_code: string;
+  value: number;
+  status: string;
+  visibility: string;
+  notes: string | null;
+  sources: StanceSourceRow[];
+}
+
+/** Editor-read stance list for one party/org (0014; S-10 立场 tab). */
+export async function fetchStances(partyOrgId: string): Promise<StanceRow[]> {
+  const id = partyOrgId.trim();
+  if (id === '') return [];
+  const { data, error } = await supabase
+    .from('stances')
+    .select('id,party_org_id,axis_code,value,status,visibility,notes,stance_sources(locator,sources(title,url,licence))')
+    .eq('party_org_id', id)
+    .order('axis_code');
+  if (error) throw new ApiError(`读取立场失败: ${error.message}`);
+  return (data ?? []).map((row: Record<string, unknown>) => {
+    const links = (row.stance_sources ?? []) as { sources?: StanceSourceRow | StanceSourceRow[] }[];
+    return {
+      id: row.id as string,
+      party_org_id: row.party_org_id as string,
+      axis_code: row.axis_code as string,
+      value: Number(row.value),
+      status: row.status as string,
+      visibility: row.visibility as string,
+      notes: (row.notes as string | null) ?? null,
+      sources: links
+        .map((link) => (Array.isArray(link.sources) ? link.sources[0] : link.sources))
+        .filter((s): s is StanceSourceRow => Boolean(s)),
+    };
+  });
+}
