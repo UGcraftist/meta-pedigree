@@ -1,7 +1,7 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-016 + T-022 + T-024 + T-011 + T-013a merged into master (PR #1–#26); master gated by ruleset 28713786; next T-017
-Last updated: 2026-12-05 by agent (CR-017 + DR-0008: dev 双夹具 / prod 政党; prod waits T-023; next T-017)
+Current stage: 5 implementation — T-001–T-016 + T-022 + T-024 + T-011 + T-013a merged into master (PR #1–#26); master gated by ruleset 28713786; next T-017a
+Last updated: 2026-12-05 by agent (CR-017 + DR-0008: dev 双夹具 / prod 政党; prod waits T-023; next T-017a)
 
 ## Gates
 | Stage | Status | Approved by | Date | Artifact |
