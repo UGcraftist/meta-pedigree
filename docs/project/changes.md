@@ -616,8 +616,8 @@ with `china -1`, `economic -1` and their platform source via the real browser.
   OSARO, Kodiak, Landing AI, Machina, Bright Machines, Elementary, RIOS, Scallog, Balyo, Cruise). Years that the
   new source contradicts were corrected: RightHand 2014→2015, OSARO 2016→2015, IRIM 2006→2013, Scallog 2014→2013,
   Balyo 2009→2006. The bundle now has 27 Wikipedia + 43 official/credible sources for the 70 new orgs; a URL check
-  returned 111/116 HTTP 200. The 5 non-200 are Reuters 401, LP 403, Tesla 403, Stanford TLS-chain and
-  micropsi timeout; all are recorded for T-021, not hidden. That residual is recorded for T-021, not hidden.
+  returned 111/116 HTTP 200. The 5 non-200 are Reuters 401, Tesla 403, Stanford TLS-chain, micropsi timeout and
+  ai.meta.com 400/200 (flaky bot block); all are recorded for T-021, not hidden.
 - **Orphans/backfill:** deleted the 5 unreferenced sources (`example.com/t014a-ui`, `x.test/blind`,
   `example.com/t014b-ui`, stale Neura/Agile Wikipedia); 26 older sources received `accessed_at=2026-12-05`.
   The data-quality run now shows 0 orphan `fact_sources`/`sources`, 0 duplicate URLs, 1 intentional published `no_source` fixture (the 无来源 drawer state; no *sourced* fact is missing its link), 0 inverted ranges, 1 real conflict group, 12 sourced stances, 3 persons and 100 unique org names.
@@ -629,6 +629,6 @@ with `china -1`, `economic -1` and their platform source via the real browser.
 - **Real-data search/person group:** `rpc/search_entities` as the editor returned `Gill` → person, `Raibert` →
   person with the alias hit, and `MIT` → two orgs (`MIT`, `MIT CSAIL`), so the S-05 group is exercised on the
   expanded data, not only on the earlier 24-org set.
-- **Source verification:** all 70 new orgs have a live citation in the refreshed set except the two residual
-  non-200 cases above; 27 cite Wikipedia and 43 cite an official/credible page. The party stances all have
+- **Source verification:** all 70 new orgs have a live citation in the refreshed set (full-bundle health and the five non-200 cases are
+  above); 27 cite Wikipedia and 43 cite an official/credible page. The party stances all have
   `stance_sources`; official-election seat evidence is **not** in this fixture and is deferred to T-021.
