@@ -613,6 +613,9 @@ with `china -1`, `economic -1` and their platform source via the real browser.
   6 `worked_at` facts, `tree_nodes` 100 / `tree_edges` 5 / `org_detail` 100. Removed 10 orphan facts left by older
   write-probe runs (their orgs had been deleted) and fixed `seed/write_probe.mjs` to delete a test org's facts by
   `subject_id`, not a fetched row list, so the leak cannot recur.
+- **Real-data search/person group:** `rpc/search_entities` as the editor returned `Gill` → person, `Raibert` →
+  person with the alias hit, and `MIT` → two orgs (`MIT`, `MIT CSAIL`), so the S-05 group is exercised on the
+  expanded data, not only on the earlier 24-org set.
 - **Source verification:** all 70 new orgs have a live citation; 19 use the organization's official site (their
   titles said “Wikipedia” and were corrected to “official site”), 51 still cite Wikipedia for the founded year.
   That gap is recorded for T-021's data-quality review; it is not a T-017b AC failure (the AC requires official
