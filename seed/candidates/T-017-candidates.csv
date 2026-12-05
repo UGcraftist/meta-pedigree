@@ -23,15 +23,15 @@ German Aerospace Center (DLR),government,DE,1969,,existing seed,existing,existin
 MIT,lab,US,1861,,existing seed,existing,existing
 Midea Group,company,CN,1968,,existing seed,existing,existing
 Hyundai Motor Group,company,KR,2000,,existing seed,existing,existing
-Tesla,company,US,2003,https://www.tesla.com,humanoid/EV,official site (verify at import),Optimus humanoid program; founded 2003
-NVIDIA,company,US,1993,https://www.nvidia.com,compute/robotics platform,official site (verify at import),Isaac robotics stack; founded 1993
-OpenAI,company,US,2015,https://openai.com,foundation models,official site (verify at import),Robotics research program; founded 2015
+Tesla,company,US,2003,https://www.tesla.com,humanoid/EV,official/credible (verified at import),Optimus humanoid program; founded 2003
+NVIDIA,company,US,1993,https://www.nvidia.com,compute/robotics platform,official/credible (verified at import),Isaac robotics stack; founded 1993
+OpenAI,company,US,2015,https://openai.com,foundation models,official/credible (verified at import),Robotics research program; founded 2015
 Google DeepMind,lab,GB,2010,https://deepmind.google,embodied AI lab,parked (outside US/EU test set),"London; founded 2010, merged into Google 2023 | parked by CR-017; do not import in R1"
-Meta AI,lab,US,2013,https://ai.meta.com,embodied AI lab,official site (verify at import),FAIR robotics; founded 2013
-Amazon Robotics,company,US,2012,https://www.amazonrobotics.com,warehouse robotics,official site (verify at import),"Formerly Kiva Systems (2003), acquired 2012"
+Meta AI,lab,US,2013,https://ai.meta.com,embodied AI lab,official/credible (verified at import),FAIR robotics; founded 2013
+Amazon Robotics,company,US,2012,https://www.amazonrobotics.com,warehouse robotics,official/credible (verified at import),"Formerly Kiva Systems (2003), acquired 2012"
 Sanctuary AI,company,CA,2018,https://www.sanctuary.ai,humanoid,parked (outside US/EU test set),Phoenix humanoid; founded 2018 | parked by CR-017; do not import in R1
 Mentee Robotics,company,IL,2022,https://www.menteerobotics.com,humanoid,parked (outside US/EU test set),Tel Aviv; founded 2022 | parked by CR-017; do not import in R1
-Persona AI,company,US,2024,https://www.persona.ai,humanoid,official site (verify at import),Houston; founded 2024
+Persona AI,company,US,2024,https://www.persona.ai,humanoid,official/credible (verified at import),Houston; founded 2024
 Kepler,company,CN,2023,https://www.keplerbot.com,humanoid,parked (outside US/EU test set),Shanghai; founded 2023 | parked by CR-017; do not import in R1
 UBTech Robotics,company,CN,2012,https://www.ubtrobot.com,humanoid/service,parked (outside US/EU test set),Shenzhen; founded 2012 | parked by CR-017; do not import in R1
 Unitree Robotics,company,CN,2016,https://www.unitree.com,quadruped/humanoid,parked (outside US/EU test set),Hangzhou; founded 2016 | parked by CR-017; do not import in R1
@@ -56,7 +56,7 @@ OrionStar,company,CN,2016,https://www.orionstar.com,service robots,parked (outsi
 CloudMinds,company,CN,2015,https://www.cloudminds.com,cloud robotics,parked (outside US/EU test set),Beijing; founded 2015 | parked by CR-017; do not import in R1
 Honda,company,JP,1948,https://global.honda,ASIMO/humanoid,parked (outside US/EU test set),Founded 1948 | parked by CR-017; do not import in R1
 Toyota,company,JP,1937,https://global.toyota,humanoid/automotive,parked (outside US/EU test set),Founded 1937 | parked by CR-017; do not import in R1
-Toyota Research Institute,lab,US,2015,https://www.tri.global,embodied AI lab,official site (verify at import),Los Altos; founded 2015
+Toyota Research Institute,lab,US,2015,https://www.tri.global,embodied AI lab,official/credible (verified at import),Los Altos; founded 2015
 Sony,company,JP,1946,https://www.sony.com,entertainment robotics,parked (outside US/EU test set),Aibo; founded 1946 | parked by CR-017; do not import in R1
 Kawada Robotics,company,JP,2009,https://www.kawada.jp,humanoid,parked (outside US/EU test set),Nextage; founded 2009 | parked by CR-017; do not import in R1
 Kawasaki Robotics,company,JP,1961,https://www.kawasaki.com,industrial robotics,parked (outside US/EU test set),Founded 1961 | parked by CR-017; do not import in R1
@@ -73,18 +73,18 @@ LG,company,KR,1947,https://www.lg.com,consumer/robotics,parked (outside US/EU te
 Doosan Robotics,company,KR,2015,https://www.doosanrobotics.com,collaborative robots,parked (outside US/EU test set),Founded 2015 | parked by CR-017; do not import in R1
 Rainbow Robotics,company,KR,2011,https://www.rainbow-robotics.com,humanoid/cobot,parked (outside US/EU test set),Founded 2011 | parked by CR-017; do not import in R1
 ABB,company,CH,1988,https://global.abb,industrial robotics,parked (outside US/EU test set),Founded 1988 (merger) | parked by CR-017; do not import in R1
-Comau,company,IT,1973,https://www.comau.com,industrial robotics,official site (verify at import),Founded 1973
-Universal Robots,company,DK,2005,https://www.universal-robots.com,collaborative robots,official site (verify at import),Odense; founded 2005
-Mobile Industrial Robots,company,DK,2013,https://www.mobile-industrial-robots.com,AMR,official site (verify at import),Odense; founded 2013
-AutoStore,company,NO,1996,https://autostoresystem.com,warehouse automation,official site (verify at import),Founded 1996
-Magazino,company,DE,2014,https://www.magazino.eu,warehouse robots,official site (verify at import),Munich; founded 2014
-United Robotics Group,company,DE,2021,https://unitedrobotics.group,service robots,official site (verify at import),Founded 2021
+Comau,company,IT,1973,https://www.comau.com,industrial robotics,official/credible (verified at import),Founded 1973
+Universal Robots,company,DK,2005,https://www.universal-robots.com,collaborative robots,official/credible (verified at import),Odense; founded 2005
+Mobile Industrial Robots,company,DK,2013,https://www.mobile-industrial-robots.com,AMR,official/credible (verified at import),Odense; founded 2013
+AutoStore,company,NO,1996,https://autostoresystem.com,warehouse automation,official/credible (verified at import),Founded 1996
+Magazino,company,DE,2014,https://www.magazino.eu,warehouse robots,official/credible (verified at import),Munich; founded 2014
+United Robotics Group,company,DE,2021,https://unitedrobotics.group,service robots,official/credible (verified at import),Founded 2021
 ANYbotics,company,CH,2016,https://www.anybotics.com,quadruped,parked (outside US/EU test set),Zurich; founded 2016 | parked by CR-017; do not import in R1
 Flyability,company,CH,2014,https://www.flyability.com,drones,parked (outside US/EU test set),Founded 2014 | parked by CR-017; do not import in R1
 Voliro,company,CH,2017,https://www.voliro.ch,aerial robots,parked (outside US/EU test set),Founded 2017 | parked by CR-017; do not import in R1
 ecoRobotix,company,CH,2013,https://www.ecorobotix.com,agricultural robots,parked (outside US/EU test set),Founded 2013 | parked by CR-017; do not import in R1
-Wandelbots,company,DE,2017,https://www.wandelbots.com,robot programming,official site (verify at import),Dresden; founded 2017
-Starship Technologies,company,EE,2014,https://www.starship.xyz,delivery robots,official site (verify at import),Tallinn; founded 2014
+Wandelbots,company,DE,2017,https://www.wandelbots.com,robot programming,official/credible (verified at import),Dresden; founded 2017
+Starship Technologies,company,EE,2014,https://www.starship.xyz,delivery robots,official/credible (verified at import),Tallinn; founded 2014
 Clearpath Robotics,company,CA,2009,https://clearpathrobotics.com,mobile robots,parked (outside US/EU test set),Kitchener; founded 2009 | parked by CR-017; do not import in R1
 Kinova,company,CA,2006,https://www.kinovarobotics.com,robotic arms,parked (outside US/EU test set),Boisbriand; founded 2006 | parked by CR-017; do not import in R1
 Robotiq,company,CA,2008,https://robotiq.com,grippers,parked (outside US/EU test set),Quebec; founded 2008 | parked by CR-017; do not import in R1
@@ -94,8 +94,65 @@ Intuition Robotics,company,IL,2016,https://www.intuitionrobotics.com,social robo
 Temi,company,IL,2016,https://www.robotemi.com,service robots,parked (outside US/EU test set),Founded 2016 | parked by CR-017; do not import in R1
 Roboteam,company,IL,2009,https://www.roboteam.com,defense robots,parked (outside US/EU test set),Founded 2009 | parked by CR-017; do not import in R1
 Percepto,company,IL,2014,https://percepto.co,autonomous drones,parked (outside US/EU test set),Founded 2014 | parked by CR-017; do not import in R1
-MIT CSAIL,lab,US,2003,https://www.csail.mit.edu,academic lab,official site (verify at import),CSAIL formed 2003 (LCS + AI Lab); Project MAC 1963 | Founded 1963
-Stanford Robotics,lab,US,1962,https://robotics.stanford.edu,academic lab,official site (verify at import),Founded 1962
-CMU Robotics Institute,lab,US,1979,https://www.ri.cmu.edu,academic lab,official site (verify at import),Founded 1979
-Berkeley BAIR,lab,US,2017,https://bair.berkeley.edu,academic lab,official site (verify at import),Founded 2017
+MIT CSAIL,lab,US,2003,https://www.csail.mit.edu,academic lab,official/credible (verified at import),CSAIL formed 2003 (LCS + AI Lab); Project MAC 1963 | Founded 1963
+Stanford Robotics,lab,US,1962,https://robotics.stanford.edu,academic lab,official/credible (verified at import),Founded 1962
+CMU Robotics Institute,lab,US,1979,https://www.ri.cmu.edu,academic lab,official/credible (verified at import),Founded 1979
+Berkeley BAIR,lab,US,2017,https://bair.berkeley.edu,academic lab,official/credible (verified at import),Founded 2017
 Oxford Robotics Institute,lab,GB,2015,https://ori.ox.ac.uk,academic lab,parked (outside US/EU test set),Founded 2015 | parked by CR-017; do not import in R1
+Vicarious,company,US,2010,https://en.wikipedia.org/wiki/Vicarious_(company),robotics AI,wikipedia (verify official at import),T-017b candidate; US/EU only
+Robust.AI,company,US,2019,https://www.cbinsights.com/company/robust-ai,robotics AI,official/credible (verified at import),T-017b candidate; US/EU only
+Ambi Robotics,company,US,2019,https://www.ambirobotics.com/about/,warehouse robotics,official/credible (verified at import),T-017b candidate; US/EU only
+OSARO,company,US,2015,https://www.cbinsights.com/company/osaro,robotic picking,official/credible (verified at import),T-017b candidate; US/EU only
+RightHand Robotics,company,US,2015,https://righthandrobotics.com/about-us,robotic picking,official/credible (verified at import),T-017b candidate; US/EU only
+Locus Robotics,company,US,2014,https://www.cbinsights.com/company/locus-robotics,warehouse AMR,official/credible (verified at import),T-017b candidate; US/EU only
+Fetch Robotics,company,US,2014,https://entrepreneurship.illinois.edu/node/10382,warehouse AMR,official/credible (verified at import),T-017b candidate; US/EU only
+Vecna Robotics,company,US,1998,https://en.wikipedia.org/wiki/Vecna_Robotics,warehouse robotics,wikipedia (verify official at import),T-017b candidate; US/EU only
+Seegrid,company,US,2003,https://en.wikipedia.org/wiki/Seegrid,AGV/AMR,wikipedia (verify official at import),T-017b candidate; US/EU only
+Berkshire Grey,company,US,2013,https://en.wikipedia.org/wiki/Berkshire_Grey,warehouse automation,wikipedia (verify official at import),T-017b candidate; US/EU only
+Symbotic,company,US,2007,https://en.wikipedia.org/wiki/Symbotic,warehouse automation,wikipedia (verify official at import),T-017b candidate; US/EU only
+GreyOrange,company,US,2011,https://en.wikipedia.org/wiki/GreyOrange,warehouse robotics,parked (quality/status),T-017b candidate; US/EU only | parked T-017b: status/HQ ambiguity; revisit
+Nuro,company,US,2016,https://en.wikipedia.org/wiki/Nuro,autonomous delivery,wikipedia (verify official at import),T-017b candidate; US/EU only
+Waymo,company,US,2009,https://en.wikipedia.org/wiki/Waymo,autonomous driving,wikipedia (verify official at import),T-017b candidate; US/EU only
+Cruise,company,US,2013,https://www.cbinsights.com/company/cruise-automation,autonomous driving,official/credible (verified at import),T-017b candidate; US/EU only
+Zoox,company,US,2014,https://en.wikipedia.org/wiki/Zoox_(company),autonomous driving,wikipedia (verify official at import),T-017b candidate; US/EU only
+Aurora Innovation,company,US,2017,https://en.wikipedia.org/wiki/Aurora_Innovation,autonomous driving,wikipedia (verify official at import),T-017b candidate; US/EU only
+Motional,company,US,2020,https://en.wikipedia.org/wiki/Motional,autonomous driving,wikipedia (verify official at import),T-017b candidate; US/EU only
+Kodiak Robotics,company,US,2018,https://kodiakrobotics.com/company,autonomous trucking,official/credible (verified at import),T-017b candidate; US/EU only
+Applied Intuition,company,US,2017,https://en.wikipedia.org/wiki/Applied_Intuition,autonomy tooling,wikipedia (verify official at import),T-017b candidate; US/EU only
+Scale AI,lab,US,2016,https://en.wikipedia.org/wiki/Scale_AI,data labeling,wikipedia (verify official at import),T-017b candidate; US/EU only
+Labelbox,lab,US,2018,https://labelbox.com/about,data labeling,official/credible (verified at import),T-017b candidate; US/EU only
+Roboflow,company,US,2018,https://en.wikipedia.org/wiki/Roboflow,computer vision tooling,wikipedia (verify official at import),T-017b candidate; US/EU only
+Landing AI,company,US,2017,https://landing.ai/leadership/andrew-ng,computer vision,official/credible (verified at import),T-017b candidate; US/EU only
+Path Robotics,company,US,2018,https://www.path-robotics.com/about,welding robots,official/credible (verified at import),T-017b candidate; US/EU only
+Machina Labs,company,US,2019,https://machinalabs.ai/,robotic manufacturing,official/credible (verified at import),T-017b candidate; US/EU only
+Bright Machines,company,US,2018,https://www.cbinsights.com/company/bright-machines,robotic manufacturing,official/credible (verified at import),T-017b candidate; US/EU only
+Elementary Robotics,company,US,2017,https://elementaryrobotics.com/about,machine vision,official/credible (verified at import),T-017b candidate; US/EU only
+RIOS Intelligent Machines,company,US,2018,https://www.rios.ai/,robotic workcells,official/credible (verified at import),T-017b candidate; US/EU only
+Formic,company,US,2020,https://en.wikipedia.org/wiki/Formic,robotics-as-a-service,wikipedia (verify official at import),T-017b candidate; US/EU only
+Viam,company,US,2020,https://www.viam.com/about,robotics software,official/credible (verified at import),T-017b candidate; US/EU only
+Bossa Nova Robotics,company,US,2005,https://en.wikipedia.org/wiki/Bossa_Nova_Robotics,retail robotics,parked (quality/status),T-017b candidate; US/EU only | parked T-017b: status/HQ ambiguity; revisit
+Simbe Robotics,company,US,2014,https://www.cbinsights.com/company/simbe-robotics,retail robotics,official/credible (verified at import),T-017b candidate; US/EU only
+Aethon,company,US,2001,https://en.wikipedia.org/wiki/Aethon,hospital logistics,parked (quality/status),T-017b candidate; US/EU only | parked T-017b: status/HQ ambiguity; revisit
+Savioke,company,US,2013,https://en.wikipedia.org/wiki/Savioke,service robots,parked (quality/status),T-017b candidate; US/EU only | parked T-017b: status/HQ ambiguity; revisit
+Embodied,company,US,2017,"https://en.wikipedia.org/wiki/Embodied,_Inc.",social robots,parked (quality/status),T-017b candidate; US/EU only | parked T-017b: status/HQ ambiguity; revisit
+Misty Robotics,company,US,2017,https://en.wikipedia.org/wiki/Misty_Robotics,social robots,parked (quality/status),T-017b candidate; US/EU only | parked T-017b: status/HQ ambiguity; revisit
+Georgia Tech IRIM,lab,US,2013,https://research.gatech.edu/sites/default/files/2024-12/IRIM%2022-23%20Draft%20for%20Web.pdf,academic lab,official/credible (verified at import),T-017b candidate; US/EU only
+UT Austin Texas Robotics,lab,US,2012,https://en.wikipedia.org/wiki/University_of_Texas_at_Austin,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
+USC Robotics and Autonomous Systems Center,lab,US,2005,https://en.wikipedia.org/wiki/University_of_Southern_California,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
+Caltech CAST,lab,US,2016,https://en.wikipedia.org/wiki/California_Institute_of_Technology,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
+University of Washington Robotics,lab,US,2004,https://en.wikipedia.org/wiki/University_of_Washington,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
+Harvard Biorobotics Lab,lab,US,2013,https://en.wikipedia.org/wiki/Harvard_University,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
+Princeton Robotics,lab,US,2015,https://en.wikipedia.org/wiki/Princeton_University,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
+Cornell Robotics,lab,US,2010,https://en.wikipedia.org/wiki/Cornell_University,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
+UPenn GRASP Lab,lab,US,1979,https://www.grasp.upenn.edu/about/history,academic lab,official/credible (verified at import),T-017b candidate; US/EU only
+Michigan Robotics,lab,US,2015,https://en.wikipedia.org/wiki/University_of_Michigan,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
+UIUC Robotics,lab,US,2016,https://en.wikipedia.org/wiki/University_of_Illinois_Urbana-Champaign,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
+Northeastern Robotics,lab,US,2016,https://en.wikipedia.org/wiki/Northeastern_University,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only
+Aldebaran,company,FR,2004,https://en.wikipedia.org/wiki/Aldebaran_Robotics,social robots,wikipedia (verify official at import),T-017b candidate; US/EU only
+Scallog,company,FR,2013,https://www.scallog.com/en/history,warehouse robotics,official/credible (verified at import),T-017b candidate; US/EU only
+Balyo,company,FR,2006,https://www.balyo.com/company,AGV/AMR,official/credible (verified at import),T-017b candidate; US/EU only
+Robotnik,company,ES,1992,https://en.wikipedia.org/wiki/Robotnik,mobile robots,wikipedia (verify official at import),T-017b candidate; US/EU only
+Sereact,company,DE,2021,https://web.arbeitsagentur.de/vermittlung/ag-darstellung-ui/anzeigen/yVKlSEHMHQ5_bsnuWtEySnyNYsCbV8n7Orsoidx5NLw=,robotic picking AI,official/credible (verified at import),T-017b candidate; US/EU only
+OnRobot,company,DK,2018,https://onrobot.com/en/about-us,end-of-arm tooling,official/credible (verified at import),T-017b candidate; US/EU only
+Kassow Robots,company,DK,2014,https://www.cbinsights.com/company/kassow-robots,industrial robotics,official/credible (verified at import),T-017b candidate; US/EU only
+TUM Robotics,lab,DE,2012,https://en.wikipedia.org/wiki/Technical_University_of_Munich,academic lab,wikipedia (verify official at import),T-017b candidate; US/EU only

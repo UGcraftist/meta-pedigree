@@ -1,0 +1,2246 @@
+{
+ "orgs": [
+  {
+   "id": "da27cd5f-12ae-52f4-bb8f-afc32c483dee",
+   "name": "Tesla",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2003-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Optimus humanoid program; founded 2003"
+  },
+  {
+   "id": "2c2012a5-3ce3-5f31-aaa6-30008e652706",
+   "name": "NVIDIA",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "1993-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Isaac robotics stack; founded 1993"
+  },
+  {
+   "id": "1682051c-1838-5334-9e47-cbd1531557c7",
+   "name": "OpenAI",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2015-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Robotics research program; founded 2015"
+  },
+  {
+   "id": "b1fc4794-424d-5806-84c6-e69f3d3db7b7",
+   "name": "Meta AI",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2013-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "FAIR robotics; founded 2013"
+  },
+  {
+   "id": "18f234bf-9eb1-5084-940e-1239559fd9d7",
+   "name": "Amazon Robotics",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2012-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Formerly Kiva Systems (2003), acquired 2012"
+  },
+  {
+   "id": "940df06f-a160-5ce9-af27-2e698ade1889",
+   "name": "Persona AI",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2024-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Houston; founded 2024"
+  },
+  {
+   "id": "60e584dc-c7ac-57a4-b8f8-136c42fc228d",
+   "name": "Toyota Research Institute",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2015-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Los Altos; founded 2015"
+  },
+  {
+   "id": "191adaf9-2ea8-50da-887f-1c711bb9177b",
+   "name": "Comau",
+   "kind": "company",
+   "country_code": "IT",
+   "founded_date": "1973-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Founded 1973"
+  },
+  {
+   "id": "f19532b0-03a1-5b11-899d-cfa88aa6283b",
+   "name": "Universal Robots",
+   "kind": "company",
+   "country_code": "DK",
+   "founded_date": "2005-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Odense; founded 2005"
+  },
+  {
+   "id": "49afedee-218c-5c9d-bb2b-2b04d40cbb34",
+   "name": "Mobile Industrial Robots",
+   "kind": "company",
+   "country_code": "DK",
+   "founded_date": "2013-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Odense; founded 2013"
+  },
+  {
+   "id": "dff25d8c-e6c1-56f8-ab10-cf80f6e9759f",
+   "name": "AutoStore",
+   "kind": "company",
+   "country_code": "NO",
+   "founded_date": "1996-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Founded 1996"
+  },
+  {
+   "id": "304f12f4-d318-5eb6-85b4-031415672544",
+   "name": "Magazino",
+   "kind": "company",
+   "country_code": "DE",
+   "founded_date": "2014-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Munich; founded 2014"
+  },
+  {
+   "id": "6faf02f3-bcc6-53dc-aa6a-a6f5dcd2b09e",
+   "name": "United Robotics Group",
+   "kind": "company",
+   "country_code": "DE",
+   "founded_date": "2021-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Founded 2021"
+  },
+  {
+   "id": "16a18ec2-baca-5c74-bc31-77dd8c1ff495",
+   "name": "Wandelbots",
+   "kind": "company",
+   "country_code": "DE",
+   "founded_date": "2017-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Dresden; founded 2017"
+  },
+  {
+   "id": "405ea4b2-a519-51e3-a5ad-119da1d8e399",
+   "name": "Starship Technologies",
+   "kind": "company",
+   "country_code": "EE",
+   "founded_date": "2014-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Tallinn; founded 2014"
+  },
+  {
+   "id": "d262f6ca-1946-5027-80eb-ddc64561d0d6",
+   "name": "MIT CSAIL",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2003-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "CSAIL formed 2003 (LCS + AI Lab); Project MAC 1963 | Founded 1963"
+  },
+  {
+   "id": "3410d008-f003-5c47-8bfe-e288769d229d",
+   "name": "Stanford Robotics",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "1962-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Founded 1962"
+  },
+  {
+   "id": "998db453-1e7d-5930-874f-ae40c7034672",
+   "name": "CMU Robotics Institute",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "1979-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Founded 1979"
+  },
+  {
+   "id": "dc6fe58e-cb34-5d15-bd4b-2e372baf974a",
+   "name": "Berkeley BAIR",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2017-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "Founded 2017"
+  },
+  {
+   "id": "03ee9849-c9b3-51fb-b9a0-ccb36813d978",
+   "name": "Vicarious",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2010-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "70d4e7ca-a3a4-5105-9037-a79dc4fce76b",
+   "name": "Robust.AI",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2019-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "7c501866-5d7e-50e6-a151-f1e7ce32850c",
+   "name": "Ambi Robotics",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2019-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "d6a00c96-eb5d-5a4a-9e68-100f6d930554",
+   "name": "OSARO",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2015-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "d8514d75-5bf6-5e3f-85da-7a6e94812f25",
+   "name": "RightHand Robotics",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2015-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "5b47c866-a48e-56f4-9871-b68cb334d9ec",
+   "name": "Locus Robotics",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2014-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "c326e962-b1c4-510e-9a60-f12981a8ab7d",
+   "name": "Fetch Robotics",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2014-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "66921693-3a9a-5fb8-9b8c-af295f53eda8",
+   "name": "Vecna Robotics",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "1998-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "ebea3e25-f6a7-51f7-ab35-597dac9336b7",
+   "name": "Seegrid",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2003-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "de114e96-2083-5eb9-b2fb-675b17ff9533",
+   "name": "Berkshire Grey",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2013-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "e46d594f-5550-5b6b-baff-1d0f12fdea3f",
+   "name": "Symbotic",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2007-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "cb3a0663-c970-59a3-af3b-6d335d93db04",
+   "name": "Nuro",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2016-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "0c388b22-5704-5476-b720-0ecdc9b8deb0",
+   "name": "Waymo",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2009-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "25fecacd-8882-586f-836e-2e6484f67ae1",
+   "name": "Cruise",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2013-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "2074ce8f-3798-5482-9c41-adfc5adf8445",
+   "name": "Zoox",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2014-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "6ff7180f-63ac-531b-92b4-c3264ddbd59d",
+   "name": "Aurora Innovation",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2017-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "351b8acb-18b5-592c-ab4a-8abbbf5e8c7a",
+   "name": "Motional",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2020-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "bfe8807e-0192-596f-a543-4fe5328f8167",
+   "name": "Kodiak Robotics",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2018-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "4dc4022d-0d8a-5571-a2ca-c5bce0a6ba2e",
+   "name": "Applied Intuition",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2017-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "65db875d-c351-5b8f-a7f0-fb65eac88cb2",
+   "name": "Scale AI",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2016-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "ef52f20a-8e91-58c6-aae1-0c8426806641",
+   "name": "Labelbox",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2018-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "a605cac1-b32e-549e-8b4d-e6843f2aa1ad",
+   "name": "Roboflow",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2018-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "243036f1-e3c0-5bbd-a50e-38db96412335",
+   "name": "Landing AI",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2017-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "4168bb9e-8c56-56d5-b7d5-329260c35ada",
+   "name": "Path Robotics",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2018-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "60612540-3c6b-5f0a-8d38-4ea881bd9172",
+   "name": "Machina Labs",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2019-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "cdfcae9c-5c8e-5b90-b303-37db37ad0dea",
+   "name": "Bright Machines",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2018-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "08b9adaa-fa74-5a54-9e3f-3d2eaae2aebd",
+   "name": "Elementary Robotics",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2017-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "67a6560c-e8fd-5652-bbb7-36e02c2f5b14",
+   "name": "RIOS Intelligent Machines",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2018-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "7d338dd4-37f8-5bdf-9f93-c01768ea5871",
+   "name": "Formic",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2020-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "fa091ab6-65eb-5ae6-bd66-b369cced7e5f",
+   "name": "Viam",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2020-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "4ddf6386-5777-5f14-a6e9-f20d9c043fef",
+   "name": "Simbe Robotics",
+   "kind": "company",
+   "country_code": "US",
+   "founded_date": "2014-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "905b6d20-0873-54e6-8f8f-0b406e0afb98",
+   "name": "Georgia Tech IRIM",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2013-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "8038035b-3c80-5b3d-bcac-a886ddd359dc",
+   "name": "UT Austin Texas Robotics",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2012-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "f00c40fd-8261-5236-9254-9a895836c38a",
+   "name": "USC Robotics and Autonomous Systems Center",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2005-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "58f71158-3a8a-5c2f-8470-5a7c5e3f700f",
+   "name": "Caltech CAST",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2016-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "f6a939ba-d1d3-58a9-ab24-00e90a8680ad",
+   "name": "University of Washington Robotics",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2004-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "f57fa1b0-b506-5072-8b36-8a72a92a0789",
+   "name": "Harvard Biorobotics Lab",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2013-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "7c462500-4bcd-5c45-9282-90e059db3da0",
+   "name": "Princeton Robotics",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2015-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "231de8a9-e286-5fe6-8cae-b7dd75c175c5",
+   "name": "Cornell Robotics",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2010-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "a1ffbbfa-7d3f-5be3-a103-45e3523ebbaa",
+   "name": "UPenn GRASP Lab",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "1979-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "0cde7b5a-0efd-5d4d-9dfa-d17975a63535",
+   "name": "Michigan Robotics",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2015-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "ca9ff086-6fe7-540b-b6ff-5ad1e837c258",
+   "name": "UIUC Robotics",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2016-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "59248f27-c33e-56ae-89f4-26f5bd9af50a",
+   "name": "Northeastern Robotics",
+   "kind": "lab",
+   "country_code": "US",
+   "founded_date": "2016-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "0d60b45c-40b5-52c5-ba93-690ca3871034",
+   "name": "Aldebaran",
+   "kind": "company",
+   "country_code": "FR",
+   "founded_date": "2004-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "4b882194-2fbf-5ade-8268-59cad11792e4",
+   "name": "Scallog",
+   "kind": "company",
+   "country_code": "FR",
+   "founded_date": "2013-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "6feec1ea-92d3-5c60-bc1f-2510509f1201",
+   "name": "Balyo",
+   "kind": "company",
+   "country_code": "FR",
+   "founded_date": "2006-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "edcb7880-15f3-5f20-92d6-292a22e15171",
+   "name": "Robotnik",
+   "kind": "company",
+   "country_code": "ES",
+   "founded_date": "1992-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "50a6ef25-a66d-545c-966d-bd5e09603aa2",
+   "name": "Sereact",
+   "kind": "company",
+   "country_code": "DE",
+   "founded_date": "2021-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "343c7cd4-1ede-52fb-aa00-36c54424ff92",
+   "name": "OnRobot",
+   "kind": "company",
+   "country_code": "DK",
+   "founded_date": "2018-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "3947334e-6c30-5012-8ca4-b338ea1fb2af",
+   "name": "Kassow Robots",
+   "kind": "company",
+   "country_code": "DK",
+   "founded_date": "2014-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  },
+  {
+   "id": "a525a06a-f1b7-5477-81df-feb2388572f8",
+   "name": "TUM Robotics",
+   "kind": "lab",
+   "country_code": "DE",
+   "founded_date": "2012-01-01",
+   "founded_precision": "year",
+   "visibility": "public",
+   "notes": "T-017b candidate; US/EU only"
+  }
+ ],
+ "facts": [
+  {
+   "id": "4fcc5f95-237e-5ea6-8005-cc2339e85ddf",
+   "subject_kind": "org",
+   "subject_id": "da27cd5f-12ae-52f4-bb8f-afc32c483dee",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2003-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Tesla — official site",
+     "url": "https://www.tesla.com",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "91357b50-a486-5ed0-b4c3-1906a6eb8ac3",
+   "subject_kind": "org",
+   "subject_id": "2c2012a5-3ce3-5f31-aaa6-30008e652706",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "1993-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "NVIDIA — official site",
+     "url": "https://www.nvidia.com",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "0c68f6cc-070e-571e-86bc-4cf042b7ec85",
+   "subject_kind": "org",
+   "subject_id": "1682051c-1838-5334-9e47-cbd1531557c7",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2015-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "OpenAI — official site",
+     "url": "https://openai.com",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "e113176c-f3c2-59ed-866a-0a197b159d8f",
+   "subject_kind": "org",
+   "subject_id": "b1fc4794-424d-5806-84c6-e69f3d3db7b7",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2013-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Meta AI — official site",
+     "url": "https://ai.meta.com",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "a475f9e9-0702-59a2-923b-38afa3fa0f59",
+   "subject_kind": "org",
+   "subject_id": "18f234bf-9eb1-5084-940e-1239559fd9d7",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2012-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Amazon Robotics — official site",
+     "url": "https://www.amazonrobotics.com",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "d35b7345-48ee-5baf-abad-005652f6699c",
+   "subject_kind": "org",
+   "subject_id": "940df06f-a160-5ce9-af27-2e698ade1889",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2024-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Persona AI — official site",
+     "url": "https://www.persona.ai",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "55d9bce5-4995-5a0e-b7ff-a28e583a4f55",
+   "subject_kind": "org",
+   "subject_id": "60e584dc-c7ac-57a4-b8f8-136c42fc228d",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2015-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Toyota Research Institute — official site",
+     "url": "https://www.tri.global",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "778747aa-1b20-56a4-94e8-9e666087a20b",
+   "subject_kind": "org",
+   "subject_id": "191adaf9-2ea8-50da-887f-1c711bb9177b",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "1973-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Comau — official site",
+     "url": "https://www.comau.com",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "f40a8eb8-fbbb-5348-b29a-f021b0739b7d",
+   "subject_kind": "org",
+   "subject_id": "f19532b0-03a1-5b11-899d-cfa88aa6283b",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2005-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Universal Robots — official site",
+     "url": "https://www.universal-robots.com",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "1e46d952-0bfb-5a6f-b5c6-a19a2f2cb0d6",
+   "subject_kind": "org",
+   "subject_id": "49afedee-218c-5c9d-bb2b-2b04d40cbb34",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2013-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Mobile Industrial Robots — official site",
+     "url": "https://www.mobile-industrial-robots.com",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "86a4c0a1-d61a-5bd1-ac62-8eb60d9aed98",
+   "subject_kind": "org",
+   "subject_id": "dff25d8c-e6c1-56f8-ab10-cf80f6e9759f",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "1996-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "AutoStore — official site",
+     "url": "https://autostoresystem.com",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "e0aeceb7-6204-53ad-afb9-da2fcdd595ec",
+   "subject_kind": "org",
+   "subject_id": "304f12f4-d318-5eb6-85b4-031415672544",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2014-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Magazino — official site",
+     "url": "https://www.magazino.eu",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "97f33cdd-358f-5c41-b3a5-7bf316bb3e42",
+   "subject_kind": "org",
+   "subject_id": "6faf02f3-bcc6-53dc-aa6a-a6f5dcd2b09e",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2021-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "United Robotics Group — official site",
+     "url": "https://unitedrobotics.group",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "2eb636ee-5b63-59f9-a9f2-ba7ddb10b1d6",
+   "subject_kind": "org",
+   "subject_id": "16a18ec2-baca-5c74-bc31-77dd8c1ff495",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2017-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Wandelbots — official site",
+     "url": "https://www.wandelbots.com",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "4c064e69-b680-5bc9-8eab-d7bb1439f65c",
+   "subject_kind": "org",
+   "subject_id": "405ea4b2-a519-51e3-a5ad-119da1d8e399",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2014-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Starship Technologies — official site",
+     "url": "https://www.starship.xyz",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "70c732ec-a978-5eaa-84cd-4dbf59731933",
+   "subject_kind": "org",
+   "subject_id": "d262f6ca-1946-5027-80eb-ddc64561d0d6",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2003-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "MIT CSAIL — official site",
+     "url": "https://www.csail.mit.edu",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "26873314-7850-50a3-95b0-ed74df30daae",
+   "subject_kind": "org",
+   "subject_id": "3410d008-f003-5c47-8bfe-e288769d229d",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "1962-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Stanford Robotics — official site",
+     "url": "https://robotics.stanford.edu",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "741bd8ed-4323-5afa-b457-8757a31b0fa3",
+   "subject_kind": "org",
+   "subject_id": "998db453-1e7d-5930-874f-ae40c7034672",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "1979-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "CMU Robotics Institute — official site",
+     "url": "https://www.ri.cmu.edu",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "998825d8-4bb4-5b6f-ae4d-c2c40175802e",
+   "subject_kind": "org",
+   "subject_id": "dc6fe58e-cb34-5d15-bd4b-2e372baf974a",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2017-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Berkeley BAIR — official site",
+     "url": "https://bair.berkeley.edu",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "277e88ac-2f81-59a2-bd87-a251ed7ce1f4",
+   "subject_kind": "org",
+   "subject_id": "03ee9849-c9b3-51fb-b9a0-ccb36813d978",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2010-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Vicarious — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Vicarious_(company)",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "7c81b93c-94f8-569c-8fc7-ffafd1bfddf2",
+   "subject_kind": "org",
+   "subject_id": "70d4e7ca-a3a4-5105-9037-a79dc4fce76b",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2019-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Robust.AI — CB Insights",
+     "url": "https://www.cbinsights.com/company/robust-ai",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "1ecb01d9-dca5-56a1-b7a5-9d2f8ae19d8c",
+   "subject_kind": "org",
+   "subject_id": "7c501866-5d7e-50e6-a151-f1e7ce32850c",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2019-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Ambi Robotics — official site",
+     "url": "https://www.ambirobotics.com/about/",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "ec20bb91-0137-576d-9e68-9bb662f4d4fd",
+   "subject_kind": "org",
+   "subject_id": "d6a00c96-eb5d-5a4a-9e68-100f6d930554",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2015-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "OSARO — CB Insights",
+     "url": "https://www.cbinsights.com/company/osaro",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "0905d067-dfe8-5413-be41-40b468a80d11",
+   "subject_kind": "org",
+   "subject_id": "d8514d75-5bf6-5e3f-85da-7a6e94812f25",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2015-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "RightHand Robotics — official site",
+     "url": "https://righthandrobotics.com/about-us",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "ea19ee10-97c2-5d75-b0c8-61fc643d5666",
+   "subject_kind": "org",
+   "subject_id": "5b47c866-a48e-56f4-9871-b68cb334d9ec",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2014-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Locus Robotics — CB Insights",
+     "url": "https://www.cbinsights.com/company/locus-robotics",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "7a11a7a4-137a-5828-82bd-b42a028db651",
+   "subject_kind": "org",
+   "subject_id": "c326e962-b1c4-510e-9a60-f12981a8ab7d",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2014-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Fetch Robotics — University of Illinois",
+     "url": "https://entrepreneurship.illinois.edu/node/10382",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "0ff2f7d9-2abe-54b5-b76b-10a1af3f6981",
+   "subject_kind": "org",
+   "subject_id": "66921693-3a9a-5fb8-9b8c-af295f53eda8",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "1998-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Vecna Robotics — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Vecna_Robotics",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "a4f17cff-a636-5aab-b3d1-2a10013d365f",
+   "subject_kind": "org",
+   "subject_id": "ebea3e25-f6a7-51f7-ab35-597dac9336b7",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2003-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Seegrid — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Seegrid",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "3b1dda13-a5c4-5c3a-91c4-705603291439",
+   "subject_kind": "org",
+   "subject_id": "de114e96-2083-5eb9-b2fb-675b17ff9533",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2013-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Berkshire Grey — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Berkshire_Grey",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "88d10ed4-5b03-5899-98e5-57e174934b37",
+   "subject_kind": "org",
+   "subject_id": "e46d594f-5550-5b6b-baff-1d0f12fdea3f",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2007-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Symbotic — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Symbotic",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "64e0ac42-b9d2-5e52-b2e5-f774d1b0414c",
+   "subject_kind": "org",
+   "subject_id": "cb3a0663-c970-59a3-af3b-6d335d93db04",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2016-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Nuro — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Nuro",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "09a577f8-c897-5020-85b5-51f082224e17",
+   "subject_kind": "org",
+   "subject_id": "0c388b22-5704-5476-b720-0ecdc9b8deb0",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2009-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Waymo — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Waymo",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "19332c78-199a-5372-98e2-4d9a25e02a98",
+   "subject_kind": "org",
+   "subject_id": "25fecacd-8882-586f-836e-2e6484f67ae1",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2013-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Cruise — CB Insights",
+     "url": "https://www.cbinsights.com/company/cruise-automation",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "f718b648-b4ab-5606-a52f-d037f100abac",
+   "subject_kind": "org",
+   "subject_id": "2074ce8f-3798-5482-9c41-adfc5adf8445",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2014-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Zoox — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Zoox_(company)",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "7b0a965c-947f-52a6-9f61-25dd7b4a24e1",
+   "subject_kind": "org",
+   "subject_id": "6ff7180f-63ac-531b-92b4-c3264ddbd59d",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2017-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Aurora Innovation — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Aurora_Innovation",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "bae1c2c8-c2ca-5b54-bfb8-822129dc54ef",
+   "subject_kind": "org",
+   "subject_id": "351b8acb-18b5-592c-ab4a-8abbbf5e8c7a",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2020-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Motional — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Motional",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "059fc979-4e1a-5bbe-843e-19c3eb49b375",
+   "subject_kind": "org",
+   "subject_id": "bfe8807e-0192-596f-a543-4fe5328f8167",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2018-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Kodiak — official site",
+     "url": "https://kodiakrobotics.com/company",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "a86d68f6-81ea-5201-9260-500308f49f15",
+   "subject_kind": "org",
+   "subject_id": "4dc4022d-0d8a-5571-a2ca-c5bce0a6ba2e",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2017-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Applied Intuition — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Applied_Intuition",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "ea68e565-e3da-50ed-8927-e994308496e2",
+   "subject_kind": "org",
+   "subject_id": "65db875d-c351-5b8f-a7f0-fb65eac88cb2",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2016-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Scale AI — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Scale_AI",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "bbc466aa-82df-5cf9-bb8b-65f5dc8964c0",
+   "subject_kind": "org",
+   "subject_id": "ef52f20a-8e91-58c6-aae1-0c8426806641",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2018-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Labelbox — official site",
+     "url": "https://labelbox.com/about",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "217e6418-676e-5b4d-9eb0-4e75f37d031f",
+   "subject_kind": "org",
+   "subject_id": "a605cac1-b32e-549e-8b4d-e6843f2aa1ad",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2018-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Roboflow — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Roboflow",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "91098d93-b1d0-59a8-9208-9c95525bbbb7",
+   "subject_kind": "org",
+   "subject_id": "243036f1-e3c0-5bbd-a50e-38db96412335",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2017-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Andrew Ng — LandingAI",
+     "url": "https://landing.ai/leadership/andrew-ng",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "8e703548-e377-54e2-bfee-8c91000b387f",
+   "subject_kind": "org",
+   "subject_id": "4168bb9e-8c56-56d5-b7d5-329260c35ada",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2018-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Path Robotics — official site",
+     "url": "https://www.path-robotics.com/about",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "003cf299-79d6-5f9f-8d88-93c1f8528ab4",
+   "subject_kind": "org",
+   "subject_id": "60612540-3c6b-5f0a-8d38-4ea881bd9172",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2019-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Machina Labs — official site",
+     "url": "https://machinalabs.ai/",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "18871443-889b-5962-9334-1bd8ea83d13c",
+   "subject_kind": "org",
+   "subject_id": "cdfcae9c-5c8e-5b90-b303-37db37ad0dea",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2018-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Bright Machines — CB Insights",
+     "url": "https://www.cbinsights.com/company/bright-machines",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "e440ad0a-bccf-5dcd-a5e1-0490dd24cb89",
+   "subject_kind": "org",
+   "subject_id": "08b9adaa-fa74-5a54-9e3f-3d2eaae2aebd",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2017-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Elementary — official site",
+     "url": "https://elementaryrobotics.com/about",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "335c524a-8f4a-5867-bfb9-185320a55813",
+   "subject_kind": "org",
+   "subject_id": "67a6560c-e8fd-5652-bbb7-36e02c2f5b14",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2018-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "RIOS Intelligent Machines — official site",
+     "url": "https://www.rios.ai/",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "98f7db99-6c4a-5243-845b-421941abc20e",
+   "subject_kind": "org",
+   "subject_id": "7d338dd4-37f8-5bdf-9f93-c01768ea5871",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2020-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Formic — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Formic",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "0c3e9327-2269-5f48-bcdd-715dc5fe6afd",
+   "subject_kind": "org",
+   "subject_id": "fa091ab6-65eb-5ae6-bd66-b369cced7e5f",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2020-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Viam — official site",
+     "url": "https://www.viam.com/about",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "54b669ae-b4dc-5c43-aeac-2afcc101b9bb",
+   "subject_kind": "org",
+   "subject_id": "4ddf6386-5777-5f14-a6e9-f20d9c043fef",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2014-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Simbe Robotics — CB Insights",
+     "url": "https://www.cbinsights.com/company/simbe-robotics",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "5e9ccb18-968f-55c6-bd93-b0bcfc45a15b",
+   "subject_kind": "org",
+   "subject_id": "905b6d20-0873-54e6-8f8f-0b406e0afb98",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2013-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "IRIM 2022–23 impact report — Georgia Tech",
+     "url": "https://research.gatech.edu/sites/default/files/2024-12/IRIM%2022-23%20Draft%20for%20Web.pdf",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "42fc2d7a-165b-527e-a550-10e65428d744",
+   "subject_kind": "org",
+   "subject_id": "8038035b-3c80-5b3d-bcac-a886ddd359dc",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2012-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "UT Austin Texas Robotics — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/University_of_Texas_at_Austin",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "048449e8-3fd7-53e2-a156-f785b5767e8c",
+   "subject_kind": "org",
+   "subject_id": "f00c40fd-8261-5236-9254-9a895836c38a",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2005-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "USC Robotics and Autonomous Systems Center — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/University_of_Southern_California",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "6b71de1a-482e-50ab-931c-fcc3712f91a4",
+   "subject_kind": "org",
+   "subject_id": "58f71158-3a8a-5c2f-8470-5a7c5e3f700f",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2016-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Caltech CAST — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/California_Institute_of_Technology",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "ce70a150-ab7d-5b70-8cbe-284fd96b2bbc",
+   "subject_kind": "org",
+   "subject_id": "f6a939ba-d1d3-58a9-ab24-00e90a8680ad",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2004-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "University of Washington Robotics — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/University_of_Washington",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "f90f55b6-326e-5054-b310-6702cb6081fa",
+   "subject_kind": "org",
+   "subject_id": "f57fa1b0-b506-5072-8b36-8a72a92a0789",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2013-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Harvard Biorobotics Lab — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Harvard_University",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "2d15ba4d-9a7c-5c86-a642-ca5888a95d81",
+   "subject_kind": "org",
+   "subject_id": "7c462500-4bcd-5c45-9282-90e059db3da0",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2015-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Princeton Robotics — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Princeton_University",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "d8a6ff33-e802-5a78-8e97-667423013a22",
+   "subject_kind": "org",
+   "subject_id": "231de8a9-e286-5fe6-8cae-b7dd75c175c5",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2010-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Cornell Robotics — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cornell_University",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "d05adfbc-6da7-5e7e-ac22-c79e776cf635",
+   "subject_kind": "org",
+   "subject_id": "a1ffbbfa-7d3f-5be3-a103-45e3523ebbaa",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "1979-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "GRASP Lab history — University of Pennsylvania",
+     "url": "https://www.grasp.upenn.edu/about/history",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "42dab187-8131-54cf-8257-8b0febba953a",
+   "subject_kind": "org",
+   "subject_id": "0cde7b5a-0efd-5d4d-9dfa-d17975a63535",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2015-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Michigan Robotics — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/University_of_Michigan",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "9235471c-87e1-5ae2-8733-d08928513ca4",
+   "subject_kind": "org",
+   "subject_id": "ca9ff086-6fe7-540b-b6ff-5ad1e837c258",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2016-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "UIUC Robotics — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/University_of_Illinois_Urbana-Champaign",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "bbb49f6e-13b7-59e5-a4bd-be8a60dfb57a",
+   "subject_kind": "org",
+   "subject_id": "59248f27-c33e-56ae-89f4-26f5bd9af50a",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2016-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Northeastern Robotics — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Northeastern_University",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "88228508-1ec3-54dd-bd63-65ed1055ea95",
+   "subject_kind": "org",
+   "subject_id": "0d60b45c-40b5-52c5-ba93-690ca3871034",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2004-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Aldebaran — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Aldebaran_Robotics",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "4dca2ad0-6cd1-5e45-83f1-9300b2522bab",
+   "subject_kind": "org",
+   "subject_id": "4b882194-2fbf-5ade-8268-59cad11792e4",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2013-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Scallog history — official site",
+     "url": "https://www.scallog.com/en/history",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "42115420-1a4b-5032-b9a9-2b114c20b29a",
+   "subject_kind": "org",
+   "subject_id": "6feec1ea-92d3-5c60-bc1f-2510509f1201",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2006-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Balyo — official site",
+     "url": "https://www.balyo.com/company",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "b8fa01e8-3764-5b3d-b2b6-8c0acf8aebf6",
+   "subject_kind": "org",
+   "subject_id": "edcb7880-15f3-5f20-92d6-292a22e15171",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "1992-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Robotnik — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Robotnik",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "24adc460-6435-5219-aca3-ae351185b51c",
+   "subject_kind": "org",
+   "subject_id": "50a6ef25-a66d-545c-966d-bd5e09603aa2",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2021-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "sereact GmbH — Bundesagentur für Arbeit",
+     "url": "https://web.arbeitsagentur.de/vermittlung/ag-darstellung-ui/anzeigen/yVKlSEHMHQ5_bsnuWtEySnyNYsCbV8n7Orsoidx5NLw=",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "8b6dba20-2356-5d32-b69f-6ba77bd59632",
+   "subject_kind": "org",
+   "subject_id": "343c7cd4-1ede-52fb-aa00-36c54424ff92",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2018-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "OnRobot — official site",
+     "url": "https://onrobot.com/en/about-us",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "20049fba-ec32-5036-bc18-a5f9effdd9e5",
+   "subject_kind": "org",
+   "subject_id": "3947334e-6c30-5012-8ca4-b338ea1fb2af",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2014-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "Kassow Robots — CB Insights",
+     "url": "https://www.cbinsights.com/company/kassow-robots",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "4452af43-c176-5c8e-a403-ae2dbb6c2a57",
+   "subject_kind": "org",
+   "subject_id": "a525a06a-f1b7-5477-81df-feb2388572f8",
+   "predicate_code": "founded",
+   "object_kind": null,
+   "object_id": null,
+   "start_date": "2012-01-01",
+   "start_precision": "year",
+   "status": "published",
+   "visibility": "public",
+   "certainty": "exact",
+   "sources": [
+    {
+     "kind": "other",
+     "title": "TUM Robotics — Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Technical_University_of_Munich",
+     "licence": "reference",
+     "accessed_at": "2026-12-05T00:00:00Z"
+    }
+   ]
+  }
+ ]
+}

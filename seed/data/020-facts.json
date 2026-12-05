@@ -14,7 +14,8 @@
     {
      "kind": "other",
      "title": "Figure AI – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Figure_AI"
+     "url": "https://en.wikipedia.org/wiki/Figure_AI",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -32,7 +33,8 @@
     {
      "kind": "other",
      "title": "Physical Intelligence – Sequoia Capital company profile",
-     "url": "https://www.sequoiacap.com/companies/physical-intelligence/"
+     "url": "https://www.sequoiacap.com/companies/physical-intelligence/",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -49,8 +51,10 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Apptronik – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Apptronik"
+     "title": "Apptronik — official site",
+     "url": "https://apptronik.com/",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "licence": "official"
     }
    ]
   },
@@ -68,7 +72,8 @@
     {
      "kind": "other",
      "title": "Agility Robotics – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Agility_Robotics"
+     "url": "https://en.wikipedia.org/wiki/Agility_Robotics",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -104,7 +109,9 @@
      "locator": "paragraph 2"
     }
    ],
-   "attrs": {"note": "Two sources on one fact: exercises the per-source citation button."}
+   "attrs": {
+    "note": "Two sources on one fact: exercises the per-source citation button."
+   }
   },
   {
    "id": "d1e9f695-a375-5c2e-b4d7-e9b1262238e0",
@@ -119,8 +126,10 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Covariant – About",
-     "url": "https://covariant.ai/about-us"
+     "title": "Covariant — official site",
+     "url": "https://covariant.ai/",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "licence": "official"
     }
    ]
   },
@@ -138,7 +147,8 @@
     {
      "kind": "other",
      "title": "Diligent Robotics – About",
-     "url": "https://www.diligentrobots.com/about"
+     "url": "https://www.diligentrobots.com/about",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -156,7 +166,8 @@
     {
      "kind": "other",
      "title": "Dexterity – About",
-     "url": "https://dexterity.ai/about"
+     "url": "https://dexterity.ai/about",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -174,7 +185,8 @@
     {
      "kind": "other",
      "title": "Ghost Robotics – About",
-     "url": "https://www.ghostrobotics.io/about-us"
+     "url": "https://www.ghostrobotics.io/about-us",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -192,7 +204,8 @@
     {
      "kind": "other",
      "title": "Skild AI – Announcing our $300M Series A (founded 2023)",
-     "url": "https://www.skild.ai/blogs/announcing-our-300m-series-a"
+     "url": "https://www.skild.ai/blogs/announcing-our-300m-series-a",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -210,7 +223,8 @@
     {
      "kind": "other",
      "title": "Agile Robots – Our story",
-     "url": "https://www.agile-robots.com/en/about-us/our-story"
+     "url": "https://www.agile-robots.com/en/about-us/our-story",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -227,8 +241,10 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Franka Emika – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Franka_Emika"
+     "title": "Franka Emika — official site",
+     "url": "https://franka.de/",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "licence": "official"
     }
    ]
   },
@@ -246,7 +262,8 @@
     {
      "kind": "other",
      "title": "KUKA – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/KUKA"
+     "url": "https://en.wikipedia.org/wiki/KUKA",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -264,7 +281,8 @@
     {
      "kind": "other",
      "title": "NEURA Robotics – Company about us",
-     "url": "https://neura-robotics.com/company-about-us"
+     "url": "https://neura-robotics.com/company-about-us",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -282,7 +300,8 @@
     {
      "kind": "other",
      "title": "PAL Robotics – About us (since 2004)",
-     "url": "https://pal-robotics.com/about-us"
+     "url": "https://pal-robotics.com/about-us",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -299,8 +318,10 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Wandercraft – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Wandercraft"
+     "title": "Wandercraft — official site",
+     "url": "https://www.wandercraft.eu/about-us",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "licence": "official"
     }
    ]
   },
@@ -317,8 +338,10 @@
    "sources": [
     {
      "kind": "other",
-     "title": "Enchanted Tools – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Enchanted_Tools"
+     "title": "Enchanted Tools — official site",
+     "url": "https://enchanted.tools/about/",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "licence": "official"
     }
    ]
   },
@@ -336,7 +359,8 @@
     {
      "kind": "other",
      "title": "Exotec – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Exotec"
+     "url": "https://en.wikipedia.org/wiki/Exotec",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -354,7 +378,8 @@
     {
      "kind": "other",
      "title": "Micropsi Industries – Company",
-     "url": "https://webmigration.micropsi-industries.com/company.html"
+     "url": "https://webmigration.micropsi-industries.com/company.html",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -372,7 +397,8 @@
     {
      "kind": "other",
      "title": "1X Technologies – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/1X_Technologies"
+     "url": "https://en.wikipedia.org/wiki/1X_Technologies",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -390,7 +416,8 @@
     {
      "kind": "other",
      "title": "German Aerospace Center – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/German_Aerospace_Center"
+     "url": "https://en.wikipedia.org/wiki/German_Aerospace_Center",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -408,7 +435,8 @@
     {
      "kind": "other",
      "title": "Massachusetts Institute of Technology – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Massachusetts_Institute_of_Technology"
+     "url": "https://en.wikipedia.org/wiki/Massachusetts_Institute_of_Technology",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -426,7 +454,8 @@
     {
      "kind": "other",
      "title": "Midea Group – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Midea"
+     "url": "https://en.wikipedia.org/wiki/Midea",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -444,7 +473,8 @@
     {
      "kind": "other",
      "title": "Hyundai Motor Group – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Hyundai_Motor_Group"
+     "url": "https://en.wikipedia.org/wiki/Hyundai_Motor_Group",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -464,7 +494,8 @@
     {
      "kind": "other",
      "title": "Agile Robots AG acquires robotics specialist Franka Emika",
-     "url": "https://www.agile-robots.com/en/news/detail/agile-robots-ag-acquires-robotics-specialist-franka-emika"
+     "url": "https://www.agile-robots.com/en/news/detail/agile-robots-ag-acquires-robotics-specialist-franka-emika",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ],
    "attrs": {
@@ -485,9 +516,11 @@
    "visibility": "public",
    "sources": [
     {
-     "kind": "article",
-     "title": "Franka Emika – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Franka_Emika"
+     "kind": "other",
+     "title": "Franka Emika — official site",
+     "url": "https://franka.de/",
+     "accessed_at": "2026-12-05T00:00:00Z",
+     "licence": "official"
     }
    ],
    "attrs": {
@@ -510,7 +543,8 @@
     {
      "kind": "article",
      "title": "Boston Dynamics – Wikipedia",
-     "url": "https://en.wikipedia.org/wiki/Boston_Dynamics"
+     "url": "https://en.wikipedia.org/wiki/Boston_Dynamics",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ]
   },
@@ -530,7 +564,8 @@
     {
      "kind": "article",
      "title": "Hyundai completes Boston Dynamics purchase from SoftBank",
-     "url": "https://www.reuters.com/technology/hyundai-completes-boston-dynamics-purchase-softbank-2021-06-21"
+     "url": "https://www.reuters.com/technology/hyundai-completes-boston-dynamics-purchase-softbank-2021-06-21",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ],
    "amount": 80
@@ -551,7 +586,8 @@
     {
      "kind": "other",
      "title": "KUKA signs investor agreement with Midea",
-     "url": "https://www.kuka.com/en-de/company/press/news/2016/06/investor-agreement-midea"
+     "url": "https://www.kuka.com/en-de/company/press/news/2016/06/investor-agreement-midea",
+     "accessed_at": "2026-12-05T00:00:00Z"
     }
    ],
    "attrs": {
@@ -606,7 +642,9 @@
    "status": "disputed",
    "visibility": "public",
    "no_source": true,
-   "attrs": {"note": "Contested year kept beside the sourced values (FR-004); deliberately source-less to exercise the 无来源 + 争议 column."}
+   "attrs": {
+    "note": "Contested year kept beside the sourced values (FR-004); deliberately source-less to exercise the 无来源 + 争议 column."
+   }
   },
   {
    "id": "0191bb00-0000-7000-8000-000000000004",
@@ -634,7 +672,9 @@
      "locator": "paragraph 1"
     }
    ],
-   "attrs": {"note": "Range fixture: year precision on both ends."}
+   "attrs": {
+    "note": "Range fixture: year precision on both ends."
+   }
   }
  ]
 }

@@ -634,7 +634,9 @@ async function insertSource(u) {
     const audit = await svc(`audit_log?select=summary&entity=eq.fact&entity_id=eq.${fresh.id}&summary->>revision_of=not.is.null`);
     if ((audit.json ?? []).some((r) => r.summary?.revision_of === old.id)) ok("0013: revision audit carries revision_of");
     else fail("0013: revision audit missing revision_of");
-    for (const row of rows) await svc(`facts?id=eq.${row.id}`, { method: "DELETE" });
+    // Delete by subject, not per fetched id: a partially applied per-row delete used to
+    // leave the superseded row behind (seen in the 2026-12-05 data-quality run).
+    await svc(`facts?subject_id=eq.${created.json}`, { method: "DELETE" });
     await svc(`orgs?id=eq.${created.json}`, { method: "DELETE" });
   } else fail("0013: could not create the revision org");
 
