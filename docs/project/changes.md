@@ -827,3 +827,62 @@ owned (R-007). It was applied with
 migrations); scratch broken migration turns `sql-check` red; edited buffer,
 CRLF/BOM and pooler/ref parsing are unit-tested; the CI and `ENV=prod` guards
 are enforced in the script and verified through the CLI.
+
+**Review:** independent delta review at `071ce1d` (2026-12-06) returned **agree**;
+no blocking defect against the T-023a AC. The reviewer re-ran `make check`
+(37 pytest / 135 vitest / sql-check 14) and `make schema-drift` (clean, four
+rollback probes), reproduced the scratch `0099` grant failures
+(`authenticated` INSERT and `anon` SELECT both exit 1), and verified the `0015`
+receipt hashes/commit/time. Non-blocking should-fix items carried forward:
+the ACL query has no non-vacuity guard; the `0099` can-fail run is not a
+committed fixture; the outcome→receipt mapping and `failed_after` sqlstate are
+under-asserted. Nits: the authenticated-INSERT probe is still RLS-masked and
+should be relabelled; `replay.mjs` and `migrate.py` use different transaction
+detectors; `dirty_outside_supabase` does not count dirt under `supabase/` other
+than migrations. The reviewer's "34 pytest" note refers to the PR body; the
+gate itself is 37.
+
+## T-019a — Pages hosting + dev-backed preview (2026-12-06)
+
+**Implemented:** replaced `web/public/_headers` with `web/headers/_headers.dev` and
+`_headers.prod` (each stamped `# env:` and allowlisting one Supabase host);
+`web/scripts/generate-headers.mjs` copies the selected template to
+`web/dist/_headers` after Vite; `npm run build` is dev, `build:prod` is
+`vite build --mode prod`; `make headers-dist-check ENV=dev|prod` requires
+`ENV` and byte-compares the template; `web/scripts/check-dist-env.mjs`
+asserts the bundle's ref matches the headers and not the other env;
+`web/scripts/deploy-preview.sh` builds dev, refuses production branch
+`master`, deploys branch `preview` with pinned `wrangler@4.171.0`, verifies
+the deployed six headers, and asserts the production alias is not 200.
+`test_deploy_guard.py` tests the branch refusal; `test_security_headers.py`
+parses both templates.
+
+**Evidence:** `make check` green (46 pytest / 135 vitest / sql-check 14);
+header can-fail reproduced by adding the prod host to the dev template
+(3 tests red) and reverted; `make headers-dist-check` with no `ENV` exits 2,
+with `ENV=prod` against the dev dist exits 2; a temporary `.env.prod.local`
+built the prod variant (`check-dist-env prod` passed) and was removed;
+`make deploy-preview` deployed `https://preview.meta-pedigree.pages.dev`
+(6 headers; CSP `connect-src` only `gwjyptxnlhbzzzqbpwbg.supabase.co`) and
+left `https://meta-pedigree.pages.dev` at 404 (from 522, never 200).
+
+**Project record:** Cloudflare Pages project `meta-pedigree`, production
+branch `master`, preview alias `preview.meta-pedigree.pages.dev`. R-008 is
+narrowed to the prod build (T-019b proves the deployed prod response); R-009
+records that the preview URL is publicly reachable and the controls are the
+login gate, RLS and revoked anon grants. No prod **Supabase** credential was
+read and no production-branch deploy was made; the Cloudflare token is
+account-scoped Pages:Edit and could deploy prod, so the branch guard and the
+prod-alias tripwire are the controls.
+
+**Review:** independent review at `a5bd8d2` (2026-12-06) returned **agree**; no
+blocking finding. The reviewer re-ran `make check` (46 pytest / 135 vitest /
+sql-check 14), `headers-dist-check` (`ENV` missing / `ENV=prod` mismatch both
+exit 2), the dist-env guard, a `/tmp` copy of the header can-fail (3 red) and
+the two-artifact build, `curl -I` on preview (six headers, dev-only CSP) and
+prod (404), and the branch guard (`master` exit 2, `preview` exit 0). Should-fix
+items applied before merge: the stale README command, the "no prod credential"
+wording (the Cloudflare token is account-scoped Pages:Edit), the token export
+moved to the `wrangler` command only, the prod-alias status check made
+fail-closed, and R-009's attribution narrowed to CR-021. Nit: the verifier
+reads the branch alias, not the deployment id; every preview build is dev-backed.

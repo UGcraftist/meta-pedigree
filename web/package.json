@@ -8,7 +8,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run typecheck && vite build",
+    "build": "npm run typecheck && vite build && node scripts/generate-headers.mjs",
+    "build:prod": "npm run typecheck && vite build --mode prod && HEADERS_ENV=prod node scripts/generate-headers.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",

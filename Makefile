@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 WEB := web
 
-.PHONY: setup venv test seed seed-dry probe views-probe write-probe security-probe headers-dist-check web-dev lint typecheck web-test check web-deps migrate sql-check schema-report schema-drift
+.PHONY: setup venv test seed seed-dry probe views-probe write-probe security-probe headers-dist-check deploy-preview web-dev lint typecheck web-test check web-deps migrate sql-check schema-report schema-drift
 
 setup: venv
 	@test -f $(WEB)/package-lock.json || { echo "web/package-lock.json missing"; exit 1; }
@@ -44,9 +44,16 @@ write-probe:
 security-probe:
 	node seed/security_probe.mjs
 
-# CI runs this after `npm --prefix web run build`: the deployed copy must be byte-identical.
-headers-dist-check:
-	cmp web/public/_headers web/dist/_headers
+# CI runs this after `npm --prefix web run build`: the built copy must be byte-identical
+# to the selected committed template. ENV is mandatory so a dev/prod mix-up fails.
+headers-dist-check: web-deps
+	@test -n "$(ENV)" || { echo "ENV=dev|prod is required"; exit 2; }
+	cmp web/headers/_headers.$(ENV) web/dist/_headers
+
+# T-019a: build the dev-backed artifact, assert it is not prod, deploy to the
+# Pages preview branch, and verify the deployed headers. Never the production branch.
+deploy-preview: web-deps
+	./web/scripts/deploy-preview.sh
 
 # T-023a: apply one committed migration byte-for-byte (DR-0010).
 # ENV=prod is refused until T-023b; the URL comes from a local .env only.

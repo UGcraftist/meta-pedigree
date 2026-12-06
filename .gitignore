@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 node_modules/
 web/dist/
+.wrangler/
 *.tsbuildinfo
 .env
 .env.local

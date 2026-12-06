@@ -1,10 +1,10 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); owner chose migration route **A**; DR-0010 + CR-019 recorded; T-023a merged (PR #42), `0015` applied and `schema-drift` clean; CR-020 and CR-021 decided; T-019a (Pages hosting + dev-backed preview) is next
-Last updated: 2026-12-06 by agent (CR-020/CR-021 decided; T-019a next)
+Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); owner chose migration route **A**; DR-0010 + CR-019 recorded; T-023a merged (PR #42), `0015` applied and `schema-drift` clean; CR-020 and CR-021 decided; T-019a (Pages hosting + dev-backed preview) implemented, independent review agree, merge pending
+Last updated: 2026-12-06 by agent (T-019a review agree; merge pending)
 
 ## Control
-- **Next:** T-019a — Pages hosting, two build artifacts, per-env `_headers`, dev-backed preview deploy with deployed header proof; T-019b follows T-023b and is the one-way prod gate.
+- **Next:** merge T-019a after final CI; T-019b follows T-023b and is the one-way prod gate.
 - **Blocker:** none for T-019a. T-019b is blocked by T-023b (owner one-way prod replay); prod stays empty.
 - **Autonomy:** after the required independent review and green CI, merge the task PR and start the next unblocked task; stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`.
 
@@ -42,17 +42,19 @@ Last updated: 2026-12-06 by agent (CR-020/CR-021 decided; T-019a next)
 - T-014b **merged** (PR #24, 2026-12-04, merge commit `3d15c60`): S-10 edit half + `0013_revision_chain` (applied; `relation_edges.parent_end`, revision chain with `revision_of`, `record_merge_decision`, `upsert_stance_axis`). Prefilled org/person edit (touched save; name-only preserves fields, revision on date change), editor reads of hidden rows, same-name candidates + decision audit (no destructive merge), stance tab, global audit tab, registry labels for tree edges and `parent_end`-driven network orientation. Three review rounds: change (prefill blocked, memo deps, 0013 coupling) → agree-with-changes (source/no_source, docs) → agree; final live discriminators (bare same-date 200, changed date refused without source, source attach clears the flag) + probes green; 135 vitest. Known accepted: edge classes keep a presentational map (unknown neutral); candidates/decision/stance/audit browser paths partly RPC/probe-verified.
 - T-016 **merged** (PR #26, 2026-12-04, merge commit `f6f9d1c`): states checklist — empty tree (plain causes + 重试 refetch), zero-result filter (names `f`, 清除筛选, one empty state; timeline window panel suppressed), station **操作未完成** errors with next action and tab-scoped clearing, plain default for unmapped RPC errors. Review round 1 change (error block mislabeled load failures; false "marked fields" hint; duplicate timeline empty state) → fixed; delta agree; 135 vitest; 1024 px verified.
 - T-023a **merged** (PR #42, 2026-12-06): `supabase/migrate.py` exact-byte apply + append-only `dev.jsonl`; first real receipt `0015_role_timeout` (`wrapped=false`, both hashes equal, `pooler=true`); PGlite `sql-check` replays 14 files and diffs `schema-report.txt`; `make schema-drift` clean and real-server rollback probe recorded. `0014` remains `unproven` by hash but its catalog matches the replay. CR-020 (three DR-0010 factual corrections) decided 2026-12-06.
+
+- T-019a **review agree, merge pending** (2026-12-06, `a5bd8d2`): `web/headers/_headers.dev|prod` templates replace `web/public/_headers`; `generate-headers.mjs` writes `web/dist/_headers`; `headers-dist-check ENV=dev|prod` + `check-dist-env.mjs`; `make deploy-preview` deployed the dev-backed preview at `https://preview.meta-pedigree.pages.dev` (6 headers, dev-only CSP; prod alias 404, never 200); branch guard test and 46 pytest / 135 vitest green. R-008 narrowed, R-009 recorded.
 - 2026-12-05 **CR-017 decided / DR-0008 accepted**: dev = test environment with robot + party fixtures; prod = party dataset; **prod stays empty until T-023** replays `0001…0014`. `economic` replaces `left_right`; party rows count toward the 100-org test set; `0014_party_provenance` (org_kind `party`, `sources.licence`, `stance_sources`) is written and awaits the dev paste; A/B (quick capture / bulk import) move to R2.
 - Deploy path (CR-021): **T-019a** Pages hosting, dev-backed preview, per-env `_headers` (two-way, 0.5 d), then **T-023b** prod replay (owner one-way), then **T-019b** prod deploy/proofs/backup/runbook (one-way, 0.5 d). T-020/T-021 follow; no prod paste before T-023b.
 - Supabase dev project: `https://gwjyptxnlhbzzzqbpwbg.supabase.co` (anon key in `web/.env.local`, gitignored). Prod project `uuujfqygazlmtmiyxnkc` is the party dataset and stays **empty until T-023** replays `0001…0015` (DR-0008; `0015` is T-023a's role-timeout repair).
 
 ## Open questions (blocking the current gate)
 - R2 auth (SSO + hosted accounts) is not designed yet: tracked as risk in risks.md, must close before the R2 public site.
-- **CR-020 decided** (UGcraftist, 2026-12-06): DR-0010:33–34 measured rollback rule, :72 PGlite 0.2.17 / PG 16.4, :35–36 scoped dirty guard. No route change.
-- **CR-021 decided** (UGcraftist, 2026-12-06): T-019 split into T-019a (hosting, dev-backed preview) and T-019b (prod proofs after T-023b); `T-023b ← T-023a` only.
 - T-005/T-006 gate: CR-005 decided 2026-11-15 (T-005 AC corrected, no shade built); **CR-006 decided 2026-11-15 (staged route accepted)** — SQL editor stays for 0005/0006, CLI move becomes a new M2 task (DR-0008). 0005 now also revokes anon on the three views and normalises authenticated to SELECT-only (default-privileges drift found by `role_table_grants`). The round touches an auth-adjacent read view, so a person approved PR #4 before merge (one-way door); all PRs merged 2026-11-19.
 
 ## Resolved (recorded in stories.md, ux.md, changes.md)
+- **CR-020 decided** (UGcraftist, 2026-12-06): DR-0010:33–34 measured rollback rule, :72 PGlite 0.2.17 / PG 16.4, :35–36 scoped dirty guard. No route change.
+- **CR-021 decided** (UGcraftist, 2026-12-06): T-019 split into T-019a (hosting, dev-backed preview) and T-019b (prod proofs after T-023b); `T-023b ← T-023a` only.
 - Q1 scope: US/EU embodied-AI companies, ≤100 orgs, persons as collected; production target is political parties, so the model stays domain-neutral (US-024, FR-011/FR-024 party slots).
 - Q2 data model: deferred to stage 3; **DR-0003** now fixes it (fact-centered, registry-driven, five time precisions).
 - T-001 review: **CR-002 + DR-0004** — backend runtime is Python 3.12 + FastAPI (`api/` + `web/`); T-001 rescoped, CI = T-022 (needs remote).
