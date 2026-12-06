@@ -1,11 +1,11 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-018 merged (PR #1–#31); T-018 remediation on PR #35 (review pending); migration anti-repaste advisor verdict is **change**; T-019 blocked on credentials
-Last updated: 2026-12-06 by agent (T-018 remediation PR #35; TH-05 path A recorded in CR-018)
+Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); T-018 remediation merged; migration anti-repaste advisor verdict is **change**; T-019 blocked on credentials
+Last updated: 2026-12-06 by agent (T-018 merged after owner approval; CR-018 items 1–7 + R-007/R-008 accepted)
 
 ## Control
-- **Next:** merge PR #35 after review; then DR-0010/T-023a and T-019.
-- **Blocker:** owner approval of PR #35 (one-way: R-007/R-008 acceptance + narrowed T-018 AC, naming CR-018 items 1–7); then owner multiple-choice on the migration route — scripted exact-bytes apply (DR-0010) or keep SQL Editor with hash receipts. T-019 also needs Cloudflare/prod credentials. **Cleared:** TH-05 timeout choice is item 1 of CR-018 (path A; only `depth < 20` is enforced, no `statement_timeout`, R-007).
+- **Next:** owner picks the migration route (DR-0010), then T-023a; T-019 follows once credentials arrive.
+- **Blocker:** owner multiple-choice on the migration route — scripted exact-bytes apply (DR-0010) or keep SQL Editor with hash receipts. T-019 also needs Cloudflare/prod credentials. **Cleared:** T-018 owner approval (CR-018 items 1–7 + R-007/R-008, 2026-12-06).
 - **Autonomy:** after the required independent review and green CI, merge the task PR and start the next unblocked task; stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`.
 
 ## Gates
