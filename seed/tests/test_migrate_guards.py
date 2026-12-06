@@ -1,0 +1,60 @@
+"""T-023a guard tests: the applier refuses bytes it must not send."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from supabase import migrate
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_committed_bytes_are_accepted() -> None:
+    raw = (ROOT / "supabase/migrations/0001_init.sql").read_bytes()
+    migrate.check_bytes(raw, raw, "0001_init.sql")
+
+
+def test_edited_buffer_is_refused() -> None:
+    raw = (ROOT / "supabase/migrations/0011_search.sql").read_bytes()
+    with pytest.raises(migrate.MigrationError, match="HEAD blob"):
+        migrate.check_bytes(raw + b"\n-- edited", raw, "0011_search.sql")
+
+
+def test_crlf_and_bom_are_refused() -> None:
+    raw = (ROOT / "supabase/migrations/0011_search.sql").read_bytes()
+    with pytest.raises(migrate.MigrationError, match="CR/LF"):
+        migrate.check_bytes(raw.replace(b"\n", b"\r\n"), raw.replace(b"\n", b"\r\n"), "0011_search.sql")
+    with pytest.raises(migrate.MigrationError, match="BOM"):
+        migrate.check_bytes(b"\xef\xbb\xbf" + raw, b"\xef\xbb\xbf" + raw, "0011_search.sql")
+
+
+def test_transaction_authority_is_detected_without_splitting_the_file() -> None:
+    assert migrate.has_own_transaction(
+        (ROOT / "supabase/migrations/0001_init.sql").read_text(encoding="utf-8")
+    ) is False
+    assert migrate.has_own_transaction(
+        (ROOT / "supabase/migrations/0005_org_detail_subject.sql").read_text(encoding="utf-8")
+    ) is True
+    assert migrate.has_own_transaction("do $$ begin; perform 1; end $$;") is False
+    assert migrate.has_own_transaction("begin; select 1; commit;") is True
+
+
+def test_unbalanced_transaction_is_refused() -> None:
+    with pytest.raises(migrate.MigrationError, match="without closing"):
+        migrate.has_own_transaction("begin; select 1;")
+
+
+def test_project_ref_and_pooler_guard() -> None:
+    ref = "gwjyptxnlhbzzzqbpwbg"
+    assert migrate.project_ref_from_db_url(
+        f"postgresql://postgres.{ref}:pw@aws-0-us-east-1.pooler.supabase.com:5432/postgres"
+    ) == ref
+    assert migrate.connection_info(
+        f"postgresql://postgres.{ref}:pw@aws-0-us-east-1.pooler.supabase.com:5432/postgres"
+    ) == (ref, True)
+    with pytest.raises(migrate.MigrationError, match="transaction-mode pooler"):
+        migrate.connection_info(
+            f"postgresql://postgres.{ref}:pw@aws-0-us-east-1.pooler.supabase.com:6543/postgres"
+        )

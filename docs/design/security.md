@@ -72,7 +72,7 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
 | `GEMINI_API_KEY`（可选，仅设计稿） | 图像生成 | UGcraftist | 用户本机配置，不进仓库 |
 | `SUPABASE_DB_URL`（dev pooler；仅迁移） | `make migrate`（DR-0010）与 T-023b prod 重放 | UGcraftist | 仅本机 git-ignored `.env`；**不进仓库、CI、前端**；postgres 角色能 DDL、读 `auth` schema；吊销 = 重置 DB 密码；只用于迁移应用，不用于日常查询 |
 
-迁移默认走 `make migrate`（DR-0010）：本机 `SUPABASE_DB_URL`、文件原始字节、单次 `execute`，迁移文件自己持有事务；回执写 `supabase/receipts/<env>.jsonl`。SQL 编辑器粘贴（DR-0006）保留为 Dashboard 不可用时的回退，但必须记录 `sha256_applied`，否则标 `unproven`。CI 与前端永不读取该 URL；`ENV=prod` 在 T-023b 前拒绝。T-023b 的真实平台重放与 CLI 历史仍是终点。
+迁移默认走 `make migrate`（DR-0010）：本机 `SUPABASE_DB_URL`、文件原始字节、单次无参数 `execute`，迁移文件自己持有事务；无事务文件由脚本用独立 `BEGIN`/`COMMIT` 包裹。回执写 `supabase/receipts/<env>.jsonl`，只含 `project_ref`/`pooler`，不含 URL 或密码；`rolled_back` 记录失败是否已回滚。脚本拒绝 CI 环境变量、不是 HEAD blob 的目标、CRLF/BOM、`ENV=prod`（T-023b 前）、项目 ref 不匹配和 transaction-mode pooler。SQL 编辑器粘贴（DR-0006）保留为 Dashboard 不可用时的回退，但必须记录 `sha256_applied`，否则标 `unproven`。CI 与前端永不读取该 URL。T-023b 的真实平台重放与 CLI 历史仍是终点。
 
 ## Rules
 

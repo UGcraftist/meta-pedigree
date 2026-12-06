@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 WEB := web
 
-.PHONY: setup venv test seed seed-dry probe views-probe write-probe security-probe headers-dist-check web-dev lint typecheck web-test check web-deps
+.PHONY: setup venv test seed seed-dry probe views-probe write-probe security-probe headers-dist-check web-dev lint typecheck web-test check web-deps migrate sql-check schema-report schema-drift
 
 setup: venv
 	@test -f $(WEB)/package-lock.json || { echo "web/package-lock.json missing"; exit 1; }
@@ -9,7 +9,7 @@ setup: venv
 	@node --version
 
 venv:
-	-python3 -m venv .venv
+	@test -x $(PY) || python3 -m venv .venv
 	@.venv/bin/python -m pip --version >/dev/null 2>&1 || \
 	  (python3 -c "import urllib.request; urllib.request.urlretrieve('https://bootstrap.pypa.io/get-pip.py','/tmp/mp-get-pip.py')" && .venv/bin/python /tmp/mp-get-pip.py)
 	$(PY) -m pip install -r seed/requirements.txt
@@ -48,6 +48,25 @@ security-probe:
 headers-dist-check:
 	cmp web/public/_headers web/dist/_headers
 
+# T-023a: apply one committed migration byte-for-byte (DR-0010).
+# ENV=prod is refused until T-023b; the URL comes from a local .env only.
+migrate: venv
+	$(PY) supabase/migrate.py --file "$(FILE)" --env "$(ENV)"
+
+# T-023a: replay 0001... from an empty PGlite DB and diff the committed report.
+# Credential-free, so `make check` runs it.
+sql-check: web-deps
+	node supabase/sqlcheck/replay.mjs
+
+# Regenerate the committed report after a deliberate schema change.
+schema-report: web-deps
+	node supabase/sqlcheck/replay.mjs --write
+
+# T-023a: live dev catalog vs the report + real-server rollback semantics.
+# Needs SUPABASE_DB_URL (local .env); intentionally outside `check`.
+schema-drift: venv
+	$(PY) supabase/schema_drift.py
+
 # Fail loudly instead of silently skipping the web checks when setup was never run.
 web-deps:
 	@test -d $(WEB)/node_modules || { echo "web/node_modules missing — run 'make setup'"; exit 1; }
@@ -72,7 +91,8 @@ check:
 	$(MAKE) -s lint
 	$(MAKE) -s typecheck
 	$(MAKE) -s web-test
-	@echo "check ok: structure + pytest + eslint + tsc + vitest"
+	$(MAKE) -s sql-check
+	@echo "check ok: structure + pytest + eslint + tsc + vitest + sql-check"
 
 # Vite dev server for S-01 (needs web/.env.local; login: dev editor account).
 web-dev:

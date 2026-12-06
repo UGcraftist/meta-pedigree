@@ -4,6 +4,7 @@
 
 | ID | Raised by | Date | Description | Affects stage | Decision | Status |
 |---|---|---|---|---|---|---|
+| CR-020 | Agent (T-023a measurement) | 2026-12-06 | DR-0010:33–34 claims a mid-file failure in an unwrapped file leaves committed DDL; the dev probe shows the implicit multi-statement block (and the explicit wrap) rolls back the whole file. DR-0010:72 says PGlite is PG 17, but the pinned 0.2.17 is PG 16.4 with real `pg_trgm` 1.6. | 3 architecture | Proposed correction, owner approval pending: replace :33–34 with the measured rule (partial commit only after a file-owned `commit;`; `rolled_back` records it); replace :72 with the 0.2.17 / PG 16.4 pin. No route change. | proposed 2026-12-06 |
 | CR-019 | Agent (advisor review of DR-0010 route) | 2026-12-06 | Owner chose route A (exact-byte scripted apply); T-023 was still one row with mixed dev/prod acceptance and a 1.0 d estimate. | 3 architecture, 4 plan | **DR-0010 accepted**; split T-023 into T-023a (dev transport, 1.0 d, two-way) and T-023b (prod replay, 0.75 d, owner one-way); map the four old AC bullets; add 0.75 d capacity. | **Decided 2026-12-06 (owner chose A; advisor reviewed)** |
 | CR-018 | Agent (advisor + fresh review of PR #35) | 2026-12-06 | T-018 remediation over-claimed the log test and the probe guard; TH-05 claimed a `limit=200` the Web client does not have; prod CSP allows the dev host; AC rewrote NFR-006 clauses without a CR. | 4 plan, 5 implementation, 6 quality-review | TH-05 path A (no timeout, R-007); client/probe log scope; R-008 dual-host CSP accepted for R1; T-019 owns deployed headers/per-env CSP/12h session/1-year audit/invite record; NFR-006 link; TH erratum. | **Decided 2026-12-06 (owner approved PR #35; items 1–7 accepted)** |
 | CR-017 | Agent (advisor review of the environment + A/B plan) | 2026-12-05 | 测试集/产品目标已在需求里分开，但 DR-0005 仍写“一个项目”；prod 要提前承载政党数据；另要求“随时录入”（快速采集 + 批量导入）。 | 2 requirements, 3 architecture, 4 plan, 5 implementation | **DR-0008 accepted**（dev 双夹具 / prod 政党，prod 等 T-023）；`economic` 取代 `left_right`，china/us 保留；政党计入 100；`0014` = `org_kind` + `sources.licence` + `stance_sources`；A=发布式采集、B=批量导入，均 R2。 | **decided 2026-12-05 (UGcraftist)** |
@@ -736,3 +737,62 @@ DR-0006/DR-0009 are amended by DR-0010; the plan must name the two halves and th
 - The old four AC bullets map: CLI clause → T-023b; dev receipts → T-023a; fresh replay → T-023b;
   password/runbook → T-023b with a dev clause in T-023a.
 - Capacity: T-023 1.0 → 1.75, so Assigned 19.5 → 20.25 d; T-015 remains the Should cut if needed.
+
+
+## CR-020 — DR-0010 factual corrections after the T-023a measurement (proposed 2026-12-06)
+
+**Raised by:** agent, after the T-023a implementation measured the actual
+transaction semantics and verified the PGlite pin. Owner: UGcraftist.
+
+**Measured on dev (2026-12-06, scratch schema, dropped afterwards):**
+
+| Route | Result |
+|---|---|
+| One parameter-less `execute()` with `create …; select 1/0;` | whole string rolled back |
+| Separate `BEGIN` + file bytes + `COMMIT` | whole string rolled back |
+| File-owned `BEGIN … SELECT 1/0 … COMMIT` | whole string rolled back |
+| File-owned `BEGIN … COMMIT; SELECT 1/0` | **DDL before the commit stayed**; `rolled_back=false` |
+
+So DR-0010:33–34's "unwrapped mid-file failure leaves committed DDL" is false
+for the default route; the exception is a file that commits mid-file. The
+receipt now records `rolled_back: true|false|null` (null = connection lost),
+and `failed_after` is the server error object, not a statement ordinal.
+
+**PGlite pin:** `@electric-sql/pglite@0.2.17` is PostgreSQL 16.4 with the real
+bundled `pg_trgm` 1.6; `supabase/schema-report.txt` prints the package version,
+`select version()` and `extversion`. DR-0010:72 says PGlite is PostgreSQL 17,
+which is superseded by this pin.
+
+**Proposed text changes (owner approval pending):**
+- DR-0010:33–34 → the measured rule above; keep the explicit `BEGIN`/`COMMIT`
+  wrap for unwrapped files.
+- DR-0010:72 → `PGlite 0.2.17 是 PostgreSQL 16.4（带真实 pg_trgm 1.6），
+  目标平台也是 16；报告是模型而不是平台证明。`
+
+**Not a route change:** DR-0010's decision A, the file-as-transaction-authority
+rule, the receipts, and T-023b's real-platform replay all stay.
+
+## T-023a — exact-byte dev transport, receipts, sql-check (2026-12-06)
+
+**Implemented:** `supabase/migrate.py` (HEAD blob, dirty-target/CRLF/BOM/CI,
+`ENV=prod`, project-ref and session-pooler guards; one parameter-less
+`execute()`; separate `BEGIN`/`COMMIT` for files without their own transaction;
+append-only `supabase/receipts/dev.jsonl`; server-error `failed_after` and
+`rolled_back`); `supabase/sqlcheck/` (PGlite 0.2.17 + real `pg_trgm`, platform
+baseline, replay `0001…0015`, enum/42P07/anon-42501/authenticated-SELECT-only/
+pinned-search_path/security_invoker/ACL-preservation/default-privilege
+assertions, deterministic `schema-report.txt` diff); `supabase/schema_drift.py`
+(live `pg_catalog` diff + real-server rollback probe); Make targets and docs.
+
+**First real receipt:** `0015_role_timeout` was added because the live dev
+catalog carried `anon=3s` / `authenticated=8s` role settings that no migration
+owned (R-007). It was applied with
+`make migrate FILE=supabase/migrations/0015_role_timeout.sql ENV=dev`:
+`wrapped=false`, `sha256_file=sha256_applied`, status `ok`, `pooler=true`.
+`make schema-drift` is clean and prints the four transaction-probe results;
+`0014` remains `unproven` by hash but its live catalog matches the replay.
+
+**Evidence:** `make check` green (34 pytest / 135 vitest / `sql-check` 14
+migrations); scratch broken migration turns `sql-check` red; edited buffer,
+CRLF, BOM, CI, `ENV=prod`, wrong ref and transaction-mode pooler are refused
+by unit tests.
