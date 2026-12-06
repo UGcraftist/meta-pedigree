@@ -1,11 +1,11 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-018 merged into master (PR #1–#31); T-018 has a post-merge review **change** and is not done; T-019 deploy blocked on credentials
-Last updated: 2026-12-05 by agent (post-merge review of T-018 returned change; remediation next)
+Current stage: 5 implementation — T-001–T-018 merged (PR #1–#31); T-018 post-merge review is **change**; migration anti-repaste advisor verdict is **change**; T-019 blocked on credentials
+Last updated: 2026-12-06 by agent (migration advisor verdict change; owner route/timeout choices pending)
 
 ## Control
-- **Next:** T-018 remediation — close the post-merge review findings (tokenless 401 test, log-hygiene evidence, TH-01…TH-05 audit, CSP host/doc, header-test strength, stale status); then T-019.
-- **Blocker:** T-018 remediation is not blocked. T-019 still needs `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, Pages project name, and prod Supabase URL/anon/service_role credentials.
+- **Next:** T-018 remediation after the owner picks the timeout path; then DR-0010/T-023a and T-019.
+- **Blocker:** owner multiple-choice: (a) T-018 TH-05 — implement real `statement_timeout` as `0015` or correct the docs to `depth < 20` + client `limit=200` and defer; (b) migration route — scripted exact-bytes apply (DR-0010) or keep SQL Editor with hash receipts. T-019 also needs Cloudflare/prod credentials.
 - **Autonomy:** after the required independent review and green CI, merge the task PR and start the next unblocked task; stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`.
 
 ## Gates

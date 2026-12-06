@@ -1,9 +1,22 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- Stage 5, **T-018 post-merge review returned change**; T-018 is not done. Master has #30/#31 merged.
-- Blocking findings: no tokenless-401 test; no log-capture evidence; TH-01…TH-05 undefined and TH-05 DoS
-  claims (depth<20, no 5s timeout, limit is client-only) are false; CSP wildcard vs doc; header test is substring-only.
-- Next: T-018 remediation (docs + tests + CSP host/doc), then T-019 (blocked on Cloudflare/prod credentials).
+- 2026-12-06 advisor verdict on migration anti-repaste plan: **change**. A/B/C cover file-content
+  defects only; add a scripted exact-bytes apply with a hash receipt, generated schema report,
+  and PGlite platform baseline. Owner must pick the DR-0010 route and the T-018 timeout path.
+- Stage 5, migration-process decision before T-018 remediation / T-019 / T-023.
+- Current: manual SQL Editor pastes; recurring defects (grants, enum casts, runtime PL/pgSQL,
+  view redefinition, default privileges, multi-env drift). No migration history or local gate.
+- Proposal for review: (A) generated local schema snapshot (`make schema-snapshot`, gitignored,
+  refreshed after every apply) read before writing SQL; (B) `make sql-check` replaying
+  `0001…current` + new migration in PGlite, plus app-role/anon probes; (C) a migration checklist
+  beside the ledger in `data-model.md`, linked from `implementation/SKILL.md:57`; ledger stays the
+  only authority for numbers/receipts, with file hash + dev receipt.
+- Question: is A+B+C+ledger enough to guarantee no repaste class errors in R1, or should T-023's
+  Supabase CLI migration history move earlier and replace manual paste? What is the minimum
+  PGlite harness (auth/roles/extensions stubs) that is honest, and what must stay a manual
+  receipt? Priority/order and exact stop conditions.
+- Evidence: data-model.md Migrations, changes.md CR-006/0012/T-017a logs, 0004/0012/0014.
+- Open: avoid snapshot rot and a second source of truth; no new docs folder allowed.
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
 - 2026-12-04 T-014a decisions + merge ask → advisor: **agree** on a–c, **block** on merge until exit criteria; applied probe/audit/security fixes.
@@ -25,3 +38,7 @@
 - 2026-12-05 T-017b merged (#30); T-018 started — no advisor call needed (security headers + existing probes).
 
 - 2026-12-05 T-018 post-merge review: **change** (AC evidence, TH-05, CSP wildcard, weak header test); remediation next.
+
+- 2026-12-05 migration anti-repaste A/B/C plan → advisor: pending.
+
+- 2026-12-06 migration anti-repaste plan → advisor: **change** (transport/route missing; A snapshot should be generated report + drift; PGlite needs platform baseline; DR-0010 owner route; T-018 timeout owner choice).
