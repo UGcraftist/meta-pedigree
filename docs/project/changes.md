@@ -633,7 +633,7 @@ with `china -1`, `economic -1` and their platform source via the real browser.
   above); 27 cite Wikipedia and 43 cite an official/credible page. The party stances all have
   `stance_sources`; official-election seat evidence is **not** in this fixture and is deferred to T-021.
 
-### T-018 implementation log (in progress, 2026-12-05)
+### T-018 implementation log (merged 2026-12-05; post-merge review change)
 
 - **Response headers:** added `web/public/_headers` for Cloudflare Pages with CSP (`default-src 'self'`,
   `script-src 'self'`, Supabase HTTPS/WSS only, `frame-ancestors 'none'`), HSTS, `X-Content-Type-Options`,
@@ -645,4 +645,12 @@ with `china -1`, `economic -1` and their platform source via the real browser.
   authenticated 200; `write-probe` now asserts the audit row carries the editor `actor_id`, `actor_email`, action and
   `at` timestamp, and that anon/readonly are refused. No token/password values are logged (probe failure text names the
   env var, not its value).
-- Remaining: commit/PR, run `make check` + the two probes on the final head; then T-019 deploy.
+- **Post-merge review 2026-12-05 (fresh reviewer): change.** Findings: (1) the T-018 AC is not fully met — no
+  tokenless-request assertion (probes use the anon JWT), no log-capture test for "missing token in logs absent",
+  and no deployed-response/Auth-invite evidence; (2) the TH-05 claim is not true as documented — the walk cap is
+  `depth < 20`, there is no 5s `statement_timeout`, and `limit=200` is client/probe-only; TH IDs are undefined;
+  (3) CSP `connect-src` is a Supabase wildcard while `security.md` says "project host" — accept or generate per
+  environment; (4) the header test is substring-only and passes unindented headers, `/only`, HSTS `max-age=0`,
+  no `style-src`, and a remote script host; (5) T-017b/T-018 status prose is stale. Audit actor/timestamp is real
+  and `write-probe` green; `views-probe` green; `dist/_headers` is byte-identical to the source. Remediation is
+  the next task; T-018 is not done.

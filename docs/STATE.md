@@ -1,11 +1,11 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-018 merged into master (PR #1–#31); master gated by ruleset 28713786; T-019 deploy blocked on credentials
-Last updated: 2026-12-05 by agent (T-018 merged via PR #31; T-019 blocked on Cloudflare/prod credentials)
+Current stage: 5 implementation — T-001–T-018 merged into master (PR #1–#31); T-018 has a post-merge review **change** and is not done; T-019 deploy blocked on credentials
+Last updated: 2026-12-05 by agent (post-merge review of T-018 returned change; remediation next)
 
 ## Control
-- **Next:** T-019 deploy (Cloudflare Pages + prod Supabase + backup/restore).
-- **Blocker:** missing `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, Pages project name, and prod Supabase URL/anon/service_role credentials.
+- **Next:** T-018 remediation — close the post-merge review findings (tokenless 401 test, log-hygiene evidence, TH-01…TH-05 audit, CSP host/doc, header-test strength, stale status); then T-019.
+- **Blocker:** T-018 remediation is not blocked. T-019 still needs `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, Pages project name, and prod Supabase URL/anon/service_role credentials.
 - **Autonomy:** after the required independent review and green CI, merge the task PR and start the next unblocked task; stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`.
 
 ## Gates

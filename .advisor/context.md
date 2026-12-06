@@ -1,9 +1,9 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- Stage 5, **T-018 security in progress** on `feat/T-018-security`; T-017b merged via PR #30 (merge c363e6a).
-- T-018: `web/public/_headers` (CSP/HSTS/nosniff/frame/referrer/permissions), 3 header tests, write-probe now
-  asserts `audit_log.at`; existing anon 401/auth 200 probes cover the read/write boundary.
-- Remaining: commit/PR, final check/probes, then T-019 deploy. T-020/T-021/T-023 follow; T-023 before prod.
+- Stage 5, **T-018 post-merge review returned change**; T-018 is not done. Master has #30/#31 merged.
+- Blocking findings: no tokenless-401 test; no log-capture evidence; TH-01…TH-05 undefined and TH-05 DoS
+  claims (depth<20, no 5s timeout, limit is client-only) are false; CSP wildcard vs doc; header test is substring-only.
+- Next: T-018 remediation (docs + tests + CSP host/doc), then T-019 (blocked on Cloudflare/prod credentials).
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
 - 2026-12-04 T-014a decisions + merge ask → advisor: **agree** on a–c, **block** on merge until exit criteria; applied probe/audit/security fixes.
@@ -23,3 +23,5 @@
   wording) → fixing data/docs; no new option needed.
 
 - 2026-12-05 T-017b merged (#30); T-018 started — no advisor call needed (security headers + existing probes).
+
+- 2026-12-05 T-018 post-merge review: **change** (AC evidence, TH-05, CSP wildcard, weak header test); remediation next.
