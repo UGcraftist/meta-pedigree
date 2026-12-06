@@ -1,11 +1,11 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); owner chose migration route **A**; DR-0010 + CR-019 recorded; T-023a merged (PR #42), `0015` applied and `schema-drift` clean; CR-020 and CR-021 decided; T-019a (Pages hosting + dev-backed preview) merged (PR #45); Next is T-020 NFR validation; T-023b is the owner one-way prod gate
-Last updated: 2026-12-06 by agent (owner approved T-023b; Next T-020)
+Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); migration route A (DR-0010); T-023a merged (PR #42); T-019a merged (PR #45); **T-023b prod replay complete 2026-12-06** (14 receipts, prod schema-drift clean, data empty; merged PR #48); CR-022 approved; Next is T-020 NFR validation
+Last updated: 2026-12-06 by agent (T-023b replay + proof complete; Next T-020)
 
 ## Control
-- **Next:** T-020 — 100-org pan/zoom performance, WCAG AA contrast, target browsers. T-023b is the owner-approved one-way prod gate; T-019b follows it.
-- **Blocker:** none for T-020. T-023b is blocked only by the prod DB credential; T-019b is blocked by T-023b. prod stays empty.
+- **Next:** T-020 — 100-org pan/zoom performance, WCAG AA contrast, target browsers. T-019b (prod deploy/proofs) is unblocked by T-023b but remains an owner one-way approval gate.
+- **Blocker:** none for T-020. T-019b waits for the owner's one-way production-deploy approval. prod schema is replayed; **data** stays empty until the party dataset.
 - **Autonomy:** after the required independent review and green CI, merge the task PR and start the next unblocked task; stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`.
 
 ## Gates
@@ -44,9 +44,9 @@ Last updated: 2026-12-06 by agent (owner approved T-023b; Next T-020)
 - T-023a **merged** (PR #42, 2026-12-06): `supabase/migrate.py` exact-byte apply + append-only `dev.jsonl`; first real receipt `0015_role_timeout` (`wrapped=false`, both hashes equal, `pooler=true`); PGlite `sql-check` replays 14 files and diffs `schema-report.txt`; `make schema-drift` clean and real-server rollback probe recorded. `0014` remains `unproven` by hash but its catalog matches the replay. CR-020 (three DR-0010 factual corrections) decided 2026-12-06.
 
 - T-019a **merged** (PR #45, 2026-12-06, merge `6057557`; review agree at `a5bd8d2`, fixes `3bcd924`): `web/headers/_headers.dev|prod` templates replace `web/public/_headers`; `generate-headers.mjs` writes `web/dist/_headers`; `headers-dist-check ENV=dev|prod` + `check-dist-env.mjs`; `make deploy-preview` deployed the dev-backed preview at `https://preview.meta-pedigree.pages.dev` (6 headers, dev-only CSP; prod alias 404, never 200); branch guard test and 46 pytest / 135 vitest green. R-008 narrowed, R-009 recorded.
-- 2026-12-05 **CR-017 decided / DR-0008 accepted**: dev = test environment with robot + party fixtures; prod = party dataset; **prod stays empty until T-023** replays `0001…0014`. `economic` replaces `left_right`; party rows count toward the 100-org test set; `0014_party_provenance` (org_kind `party`, `sources.licence`, `stance_sources`) is written and awaits the dev paste; A/B (quick capture / bulk import) move to R2.
-- Deploy path (CR-021): **T-019a** Pages hosting, dev-backed preview, per-env `_headers` (two-way, 0.5 d), then **T-023b** prod replay (owner one-way), then **T-019b** prod deploy/proofs/backup/runbook (one-way, 0.5 d). T-020/T-021 follow; no prod paste before T-023b.
-- Supabase dev project: `https://gwjyptxnlhbzzzqbpwbg.supabase.co` (anon key in `web/.env.local`, gitignored). Prod project `uuujfqygazlmtmiyxnkc` is the party dataset and stays **empty until T-023** replays `0001…0015` (DR-0008; `0015` is T-023a's role-timeout repair).
+- 2026-12-05 **CR-017 decided / DR-0008 accepted**: dev = test environment with robot + party fixtures; prod = party dataset; **prod schema replayed `0001…0015` on 2026-12-06, data still empty**. `economic` replaces `left_right`; party rows count toward the 100-org test set; `0014_party_provenance` (org_kind `party`, `sources.licence`, `stance_sources`) is written and dev-applied; A/B (quick capture / bulk import) move to R2.
+- Deploy path (CR-021): **T-019a** Pages hosting, dev-backed preview, per-env `_headers` (merged PR #45), then **T-023b** prod replay (complete 2026-12-06), then **T-019b** prod deploy/proofs/backup/runbook (owner one-way). T-020/T-021 remain.
+- Supabase dev project: `https://gwjyptxnlhbzzzqbpwbg.supabase.co` (anon key in `web/.env.local`, gitignored). Prod project `uuujfqygazlmtmiyxnkc`: schema replayed `0001…0015` on 2026-12-06 (14 `ok` receipts, `schema-drift` clean); **data** stays empty until the party dataset.
 
 ## Open questions (blocking the current gate)
 - R2 auth (SSO + hosted accounts) is not designed yet: tracked as risk in risks.md, must close before the R2 public site.

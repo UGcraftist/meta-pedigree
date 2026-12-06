@@ -17,9 +17,12 @@ cd web && npm run dev         # http://127.0.0.1:5173
 
 ```bash
 make migrate FILE=supabase/migrations/0015_role_timeout.sql ENV=dev   # 文件原始字节 + 回执（DR-0010）
+make migrate FILE=... ENV=prod CONFIRM_PROD=uuujfqygazlmtmiyxnkc        # prod 重放（需 SUPABASE_PROD_DB_URL）
 make sql-check                         # PGlite 空库重放 + schema-report 差异（无凭据）
 make schema-report                     # 重放后重写 supabase/schema-report.txt
-make schema-drift                      # live dev catalog 对比报告 + 真实服务器回滚探针（需 SUPABASE_DB_URL）
+make schema-drift ENV=dev              # live dev 目录对比报告 + 真实服务器回滚探针
+make schema-drift ENV=prod             # 只读目录对比（T-023b 迁移前后）
+make prod-probe                        # T-023b：回执/空数据/真实角色/回滚搜索检查
 make seed-dry                         # 校验 seed/data/*.json，不连数据库
 make seed                             # 经 PostgREST 导入（service_role，可重复执行）
 make probe                            # 证明 RLS：anon 被拒、service_role 可写
@@ -34,9 +37,9 @@ make security-probe   # T-018：无 token 请求必须 401；需要 SUPABASE_URL
 make headers-dist-check ENV=dev   # 构建后：dist/_headers 必须与 web/headers/_headers.dev 逐字节一致
 ```
 
-从零开始：`make setup && make check`。`make sql-check` 不需要数据库或凭据，已进入 `check`；`make schema-drift` 需要本机 `.env` 的 `SUPABASE_DB_URL`，故意不在 `check` 里，并额外测量真实服务器的回滚语义。TH 探针（`make probe` / `views-probe` / `write-probe` / `security-probe`）同样需要 Supabase 凭据；`test_security_probe.py` 用本地 mock 在 `check` 内覆盖同一请求形状。
+从零开始：`make setup && make check`。`make sql-check` 不需要数据库或凭据，已进入 `check`；`make schema-drift` 需要本机 `.env` 的 `SUPABASE_DB_URL`（`ENV=dev`）或 `SUPABASE_PROD_DB_URL`（`ENV=prod`），故意不在 `check` 里；dev 额外测量真实服务器的回滚语义，prod 只做只读目录对比。TH 探针（`make probe` / `views-probe` / `write-probe` / `security-probe`）同样需要 Supabase 凭据；`test_security_probe.py` 用本地 mock 在 `check` 内覆盖同一请求形状。
 
-`make migrate` 只接受 HEAD 中、与工作区一致、无 CRLF/BOM 的 `supabase/migrations/NNNN_name.sql`；`ENV=prod` 在 T-023b 前一律拒绝。`supabase/receipts/<env>.jsonl` 只由脚本追加，`0014` 的历史 `unproven` 只在 `data-model.md` 台账里，不手工补机器回执。
+`make migrate` 只接受 HEAD 中、与工作区一致、无 CRLF/BOM 的 `supabase/migrations/NNNN_name.sql`。dev 用 `SUPABASE_DB_URL`；prod 用 `SUPABASE_PROD_DB_URL` 且必须同时给 `CONFIRM_PROD=<prod-ref>`，没有跨变量回退。`supabase/receipts/<env>.jsonl` 只由脚本追加，`0014` 的历史 `unproven` 只在 `data-model.md` 台账里，不手工补机器回执。prod 重放的停止规则：任何非 `ok` 回执立即停止，不改迁移文件；修复必须是新编号迁移，先在 dev 应用并重生成报告。
 
 ## CI
 

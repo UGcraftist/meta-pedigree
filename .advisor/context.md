@@ -1,20 +1,20 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- 2026-12-06 Stage 5. T-023a implemented on `feat/T-023a-exact-bytes-migrations` (PR #42); independent
-  review returned **change** on two blocking test gaps; both are now fixed, `make check` green.
-- Fixed B1: `sqlcheck/replay.mjs` now asserts direct `has_table_privilege` ACLs for every public
-  table/view — authenticated SELECT-only, anon no privileges — instead of relying on RLS-masked 42501.
-  Can-fail proven by a scratch `0099` migration granting `insert on orgs`; the replay exits 1.
-- Fixed B2: extracted `migrate.execute_bytes()` (one `execute` + separate BEGIN/COMMIT, server error
-  `failed_after`, `rolled_back`, nullable `sha256_applied`); `schema_drift` now exercises that exact path
-  on dev: unwrapped success (`wrapped=true`, equal hashes), unwrapped failure (rolled back + failed_after),
-  own-tx mid-file (rolled back), own-tx after commit (`rolled_back=false`, partial apply). Unit tests cover
-  `failure_details` and `rollback_state`; `sha256_applied` is null when BEGIN fails before a send.
-- First real receipt: `0015_role_timeout` (`wrapped=false`, both hashes equal, `pooler=true`); live
-  `schema-drift` clean. `0014` remains `unproven` by hash but catalog-equal.
-- Open: CR-020 owner approval (DR-0010 measured rollback + PG16 pin + scoped dirty guard);
-  CR-021 T-019a/b split; duplicate transaction detector in replay.mjs (non-blocking).
-- Ask: none right now; merge after re-review and green CI.
+- 2026-12-06 Stage 5, T-023b: owner-approved one-way prod replay (`plan.md:220-225`, DR-0010, CR-019).
+- The owner supplied `SUPABASE_PROD_DB_URL`; prod is empty and reachable. Its session-pooler host was
+  `aws-0` and returned `tenant/user not found`; corrected locally to `aws-1-us-east-1` (works, 0 tables).
+- Plan: branch `feat/T-023b-prod-replay`; `migrate.py` reads an env-specific URL (dev `SUPABASE_DB_URL`,
+  prod `SUPABASE_PROD_DB_URL`), removes the pre-T-023b prod refusal, keeps CI/bytes/ref guards; add a
+  `prod_probe.py` + `make prod-probe` (receipts, empty data, pg_trgm/search_entities, anon ACL
+  and actual 42501, authenticated grants, one rolled-back fixture); replay `0001..0015` in numeric
+  order; record `prod.jsonl`, ledger, tests, STATE and security/README notes.
+- Options: reuse `SUPABASE_DB_URL` for both (rejected: wrong-target risk) vs separate prod variable
+  (chosen). The prod probe belongs in T-023b because its AC explicitly requires anon/search proof.
+- Evidence: `docs/project/plan.md` T-023b AC, `docs/design/security.md` credentials, DR-0010, CR-019.
+- Advisor verdict: **change** (C1–C9). Applied: `schema-drift --env prod` (pre/post proof), CR-022
+  per-env variable + `--confirm-prod`, slimmed `prod-probe` to runtime roles + rolled-back search,
+  stop rule and CR-022/security/plan/README/DR amendments. Next: commit, replay, probe, review.
+- Open: none; owner approved CR-022 and the replay on 2026-12-06.
 
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
@@ -51,3 +51,4 @@
 - 2026-12-06 Cloudflare Pages next-step question → advisor: **change** (stay T-023a; split T-019a/b; direct wrangler + two builds).
 - 2026-12-06 T-023a implementation plan → advisor: **change** (C1–C9) → measured rollback probe first; no 0011 re-apply; `failed_after` object; scoped dirty guard; pooler/ref fields; pin verification; DR-0010 corrections proposed.
 - 2026-12-06 T-023a review #42 → change (ACL assertions RLS-masked; applier wrapped/failure path untested) → fixed; re-review pending.
+- 2026-12-06 T-023b prod replay plan → advisor: **change** (C1–C9); applied schema-drift prod pre/post, CR-022 per-env URL + confirm guard, slim probe, stop rule; owner approved CR-022.

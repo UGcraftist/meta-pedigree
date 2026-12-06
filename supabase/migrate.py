@@ -27,6 +27,10 @@ MIGRATIONS = ROOT / "supabase" / "migrations"
 RECEIPTS = ROOT / "supabase" / "receipts"
 ENVIRONMENTS = ROOT / "supabase" / "environments.json"
 FILENAME = re.compile(r"^(?P<version>\d{4})_(?P<name>[a-z0-9_]+)\.sql$")
+DB_URL_VARS = {
+    "dev": "SUPABASE_DB_URL",
+    "prod": "SUPABASE_PROD_DB_URL",
+}
 CI_VARS = (
     "CI",
     "GITHUB_ACTIONS",
@@ -59,6 +63,27 @@ def env_value(key: str, dotenv: dict[str, str]) -> str | None:
     return os.environ.get(key) or dotenv.get(key)
 
 
+def db_url_for_env(env: str, dotenv: dict[str, str]) -> str:
+    """Select the environment-specific URL; never fall back across environments."""
+    key = DB_URL_VARS[env]
+    url = env_value(key, dotenv)
+    if not url:
+        raise MigrationError(f"{key} is not set (local .env only)")
+    return url
+
+
+def check_prod_confirmation(env: str, confirmation: str | None, expected: dict[str, dict[str, str]]) -> None:
+    """Prod is a one-way door: require the project ref typed explicitly."""
+    if env != "prod":
+        return
+    project_ref = expected.get("prod", {}).get("project_ref")
+    if confirmation != project_ref:
+        raise MigrationError(
+            "ENV=prod requires --confirm-prod <prod project-ref> "
+            f"({project_ref}); got {confirmation!r}"
+        )
+
+
 def git(*args: str) -> bytes:
     result = subprocess.run(
         ["git", *args], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE
@@ -86,7 +111,7 @@ def project_ref_from_db_url(url: str) -> str:
     match = re.fullmatch(r"([a-z0-9]+)\.supabase\.co", host)
     if match:
         return match.group(1)
-    raise MigrationError("SUPABASE_DB_URL does not name a Supabase project ref")
+    raise MigrationError("database URL does not name a Supabase project ref")
 
 
 def connection_info(url: str) -> tuple[str, bool]:
@@ -98,7 +123,7 @@ def connection_info(url: str) -> tuple[str, bool]:
     if host.endswith(".pooler.supabase.com"):
         if port == 6543:
             raise MigrationError(
-                "SUPABASE_DB_URL is the transaction-mode pooler (port 6543); "
+                "database URL is the transaction-mode pooler (port 6543); "
                 "use the session-mode pooler or the direct connection"
             )
         return ref, True
@@ -107,7 +132,7 @@ def connection_info(url: str) -> tuple[str, bool]:
     if host in {"localhost", "127.0.0.1", "::1"}:
         return ref, False
     raise MigrationError(
-        "SUPABASE_DB_URL must use the direct Supabase host or the session-mode pooler"
+        "database URL must use the direct Supabase host or the session-mode pooler"
     )
 
 
@@ -346,20 +371,17 @@ def build_receipt(meta: dict[str, object], env: str, ref: str, pooler: bool) -> 
     }
 
 
-def apply_file(path: Path, env: str) -> int:
+def apply_file(path: Path, env: str, confirm_prod: str | None = None) -> int:
     for name in CI_VARS:
         if os.environ.get(name):
             raise MigrationError(f"refusing to apply from a CI environment ({name} is set)")
-    if env == "prod":
-        raise MigrationError("ENV=prod is refused until T-023b")
     dotenv = read_dotenv()
-    url = env_value("SUPABASE_DB_URL", dotenv)
-    if not url:
-        raise MigrationError("SUPABASE_DB_URL is not set (local .env only)")
+    url = db_url_for_env(env, dotenv)
     expected = json.loads(ENVIRONMENTS.read_text(encoding="utf-8"))
+    check_prod_confirmation(env, confirm_prod, expected)
     ref, pooler = connection_info(url)
     if env not in expected or ref != expected[env]["project_ref"]:
-        raise MigrationError(f"SUPABASE_DB_URL does not match ENV={env}")
+        raise MigrationError(f"{DB_URL_VARS[env]} does not match ENV={env}")
     meta = target_metadata(path)
     sql = meta["raw"].decode("utf-8")  # type: ignore[union-attr]
     own_transaction = has_own_transaction(sql)
@@ -399,9 +421,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--file", required=True, type=Path)
     parser.add_argument("--env", required=True, choices=["dev", "prod"])
+    parser.add_argument("--confirm-prod", default=None)
     args = parser.parse_args(argv)
     try:
-        return apply_file(args.file, args.env)
+        return apply_file(args.file, args.env, args.confirm_prod)
     except MigrationError as error:
         print(f"refused: {error}", file=sys.stderr)
         return 2

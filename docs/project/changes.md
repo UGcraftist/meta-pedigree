@@ -4,6 +4,7 @@
 
 | ID | Raised by | Date | Description | Affects stage | Decision | Status |
 |---|---|---|---|---|---|---|
+| CR-022 | Agent (advisor T-023b review; owner approved 2026-12-06) | 2026-12-06 | T-023b needs a separate prod DB URL. DR-0010:55 and `security.md:73` register only `SUPABASE_DB_URL`; `plan.md:221` says "CLI-tracked history" while T-023b uses `make migrate`. A hand-written probe would duplicate the existing catalog/ACL proof. | 3 architecture, 4 plan, 5 implementation | Per-environment credential variables: **dev `SUPABASE_DB_URL`, prod `SUPABASE_PROD_DB_URL`**, same owner-held prod postgres password (no new secret), register row with no value; add `--confirm-prod <prod-ref>`; T-023b AC reworded to **single ordered file history** replayed with `make migrate` (the Supabase CLI stays DR-0010's revisit trigger, no second migration table); `schema-drift --env prod` is the pre/post catalog proof; `prod-probe` is scoped to runtime-role and rolled-back search checks. | **Decided 2026-12-06 (UGcraftist approved CR-022; T-023b continues)** |
 | CR-021 | Agent (advisor review of the T-019a plan) | 2026-12-06 | T-019's single row/AC is circular with T-023b: its prod headers, prod security-probe, 12 h session, 1-year audit and restore rehearsal all need the prod schema T-023b creates. Direct Pages upload also cannot use per-environment dashboard variables because Vite inlines `VITE_*` at build time. | 4 plan, 5 implementation | Split **T-019a** (Pages hosting, two build artifacts, per-env `_headers`, dev-backed preview, deployed header proof; two-way, 0.5 d) and **T-019b** (prod deploy/proofs after T-023b: prod-only CSP, prod security-probe, 12 h session, 1-year audit, backup/restore, idle-pause runbook, invite actor; one-way, 0.5 d). `T-023b ← T-023a` only; `T-019b ← T-023b, T-019a`. No new DR. | **Decided 2026-12-06 (UGcraftist: "批准")** |
 | CR-020 | Agent (T-023a measurement) | 2026-12-06 | DR-0010:33–34 claims a mid-file failure in an unwrapped file leaves committed DDL; the dev probe shows the implicit multi-statement block (and the explicit wrap) rolls back the whole file. DR-0010:72 says PGlite is PG 17, but the pinned 0.2.17 is PG 16.4 with real `pg_trgm` 1.6. | 3 architecture | **Decided correction:** replace :33–34 with the measured rule (partial commit only after a file-owned `commit;`; `rolled_back` records it); replace :72 with the 0.2.17 / PG 16.4 pin; narrow :35–36's global dirty-tree refusal to the target file + `supabase/migrations/`, and record other dirt in the receipt. No route change. | **Decided 2026-12-06 (UGcraftist: "批准")** |
 | CR-019 | Agent (advisor review of DR-0010 route) | 2026-12-06 | Owner chose route A (exact-byte scripted apply); T-023 was still one row with mixed dev/prod acceptance and a 1.0 d estimate. | 3 architecture, 4 plan | **DR-0010 accepted**; split T-023 into T-023a (dev transport, 1.0 d, two-way) and T-023b (prod replay, 0.75 d, owner one-way); map the four old AC bullets; add 0.75 d capacity. | **Decided 2026-12-06 (owner chose A; advisor reviewed)** |
@@ -886,3 +887,91 @@ wording (the Cloudflare token is account-scoped Pages:Edit), the token export
 moved to the `wrangler` command only, the prod-alias status check made
 fail-closed, and R-009's attribution narrowed to CR-021. Nit: the verifier
 reads the branch alias, not the deployment id; every preview build is dev-backed.
+
+## CR-022 — per-environment DB URL and the T-023b proof (decided 2026-12-06)
+
+**Raised by:** agent, after the advisor review of the T-023b plan. **Owner:** UGcraftist
+(approved CR-022 and the prod replay on 2026-12-06).
+
+**What changes.** `SUPABASE_DB_URL` remains the dev migration URL; `SUPABASE_PROD_DB_URL` is
+the prod one. They are two local names for the same owner-held postgres credential, not a new
+secret. `security.md` registers both (name/holder/scope/revocation, no value). `make migrate`
+selects the variable by `ENV` and additionally requires
+`CONFIRM_PROD=<prod project-ref>` for `ENV=prod`; there is no cross-variable fallback, the CI
+refusal stays, and the project-ref/pooler guards remain. `plan.md` T-023b now says the
+migration directory is the **single ordered history** (numeric order, `0007` gap) replayed
+with `make migrate`; adopting the Supabase CLI remains DR-0010's revisit trigger, and no
+second migration table is created. `make schema-drift ENV=prod` is the catalog proof; the
+`prod-probe` is limited to what that report cannot carry.
+
+**Why.** The two-environment replay is a one-way door; a single URL that has to be edited
+before each prod run is one mistake away from applying dev DDL to prod. The separate name
+makes the target explicit and keeps dev commands pointing at dev. The catalog report already
+contains the file hashes and `relacl`/`proacl`, so `schema-drift` — not a second hand-written
+ACL list — is the complete structural comparison.
+
+**Stop rule (written before the first prod apply).** Any non-`ok` receipt stops the replay:
+do not re-run the file and do not edit a committed migration to make prod accept it. Report
+the receipt to the owner. A repair is a **new numbered migration applied to dev first** (with
+its dev receipt and a regenerated `schema-report.txt`), then to prod. A half-replayed prod is
+reported as a state; T-023b adds no migration file and must leave `schema-report.txt` and
+`sql-check` untouched.
+
+## T-023b — prod empty-DB replay (2026-12-06)
+
+**Implemented:** `migrate.py` chooses `SUPABASE_DB_URL`/`SUPABASE_PROD_DB_URL` by `ENV`, never
+falls back across environments, and requires `CONFIRM_PROD=<prod-ref>` for `ENV=prod`.
+`schema_drift.py` gained `--env dev|prod`; prod runs the read-only catalog comparison and skips
+the dev-only write/rollback probe. `prod_probe.py` + `make prod-probe` cover only what the
+report cannot carry: 14 receipts, empty data/`auth.users`, real `anon`/`authenticated` SQL
+roles, and a rolled-back search fixture that asserts both the ILIKE and trigram paths.
+`schema-report.txt` and the migration files were not touched.
+
+**Replay evidence:** 14 files, numeric order, `0001_init` through `0015_role_timeout`; every
+receipt `status=ok`, `env=prod`, `sha256_file=sha256_applied`, `project_ref=uuujfqygazlmtmiyxnkc`;
+`wrapped=true` only for the four files without their own transaction. The stop rule was not
+triggered. `prod.jsonl` has 14 lines and no `failed_after`.
+
+**Catalog proof:** `make schema-drift ENV=prod` before the replay exited non-zero with a
+4,167-line diff against the empty database (canary); after the replay it printed
+`schema-drift: clean (prod project uuujfqygazlmtmiyxnkc, pooler=true)` and skipped the
+transaction probe as intended. This is the first server to run `0012`/`0014` as committed; it
+closes `0014`'s schema-level question, not its data/trigger behaviour (still PGlite-only).
+
+Verbatim boundaries (the full command log is 4,178 lines including pip/make output; the diff
+body after the `--- schema-report.txt` marker is 4,167 lines):
+
+```text
+# before
+--- schema-report.txt
++++ live-prod
+@@ -1,4160 +1,35 @@
+...
+-                "statement_timeout=5s"
++                "statement_timeout=8s"
+
+# after
+schema-drift: clean (prod project uuujfqygazlmtmiyxnkc, pooler=true)
+transaction-probe: skipped on prod (read-only catalog comparison)
+```
+
+**Runtime proof:** `make prod-probe` printed 14 receipts ok, 11 tables / 5 views, `pg_trgm`
+1.6, 0 data rows, 0 `auth.users`, anon denied on all 5 views and both RPCs, authenticated
+SELECT ok, authenticated/anon `INSERT` on `orgs` denied with 42501 (catalog grant absent), the ILIKE + trigram
+search hit from a rolled-back transaction, and a **post-scratch** re-check that all 11 tables
+and `auth.users` are still 0 rows. It also prints what it cannot test: the
+PostgREST/JWT-level anon 401 needs a prod anon key/Auth user, which is T-019b.
+
+**Pooler correction (no values):** the owner-supplied prod session-pooler host used
+`aws-0-us-east-1`, which returned `tenant/user not found`; `aws-1-us-east-1` is the working
+region for this project. Tenant routing is by the `postgres.<ref>` username, so the
+project-ref guard still protects a host edit. Port 5432 was confirmed; 6543 is still refused.
+
+**Post-conditions:** prod public has 11 tables, 5 views, all data tables 0, `auth.users` 0.
+No prod seed was run. `docs/design/data-model.md` records all 14 prod rows and the pre/post
+drift counts; `security.md` registers the per-env credential. **Review:** independent review at
+`be376d5` returned **change** (B1 wrong README ref; B2 conflicting drift count; N1–N7); both
+blocking items and the non-blocking items were fixed at `8c56645`. The delta review at `8c56645`
+returned **change** on the CI-env test and the dynamic view-count proof; the test was fixed at
+`a20fa1f` (verified with `CI=1 make check`) and the view count at `75ee9ef`. The final delta at
+`75ee9ef` returned **agree** with no blocking findings. CI `check` green at `75ee9ef`.

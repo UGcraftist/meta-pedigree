@@ -2,12 +2,12 @@
 
 Status: accepted（owner 2026-12-06 选择 A；Security/Operations 条件见下）
 Date: 2026-12-06
-Amended: 2026-12-06 by CR-020（部分应用规则、dirty guard 范围、PGlite 版本）
+Amended: 2026-12-06 by CR-020（部分应用规则、dirty guard 范围、PGlite 版本）and CR-022（按环境拆分 DB URL 变量）
 Category: operations, security, migration
 Reversibility: easy（回退到 DR-0006 的粘贴路线只需改 `make migrate` 与文档）
 Decided by: UGcraftist（2026-12-06，选择 A）
 Related: DR-0006, DR-0009, CR-019, T-023a, T-023b, security.md
-Amends: DR-0006 §Decision 的“迁移应用”路由；DR-0009 §Decision 的“默认路线不变”与“脚本/CI/前端永不读取 `SUPABASE_DB_URL`”
+Amends: DR-0006 §Decision 的“迁移应用”路由；DR-0009 §Decision 的“默认路线不变”与“脚本/CI/前端永不读取 `SUPABASE_DB_URL`”（CR-022：按环境拆成 dev `SUPABASE_DB_URL` / prod `SUPABASE_PROD_DB_URL`，同一把 owner-held 密码）
 
 ## Context
 
@@ -52,8 +52,10 @@ one-way，必须先把 dev 的传输路线变成可检查的。
   `sha256_applied` 的“已贴”不再算回执。
 - **环境**：T-023a 只做 dev（两向）；T-023b 才做 prod 空库重放与恢复 runbook（owner，one-way）。
   T-023b 之前 prod 不贴任何迁移（DR-0008 不变）。
-- **凭据**：不新增；仍只用 DR-0009 登记的 `SUPABASE_DB_URL`。CI 与前端永不读取；脚本在检测到
-  CI 环境变量时拒绝运行。该路线是 **T-023b 前的临时路线**，不是 CLI 历史的替代品。
+- **凭据**：不新增秘密；同一把 owner-held postgres 密码按环境登记为 dev `SUPABASE_DB_URL` /
+  prod `SUPABASE_PROD_DB_URL`（CR-022）。`ENV=prod` 另要求 `CONFIRM_PROD=<prod-ref>`，没有跨变量回退。
+  CI 与前端永不读取；脚本在检测到 CI 环境变量时拒绝运行。该路线是 **T-023b 前的临时路线**，
+  不是 CLI 历史的替代品；`supabase/migrations` 是唯一有序历史，不建第二张迁移表。
 - **不建第二套迁移表**：脚本不创建 `schema_migrations` 或自己的版本表；版本与顺序仍以
   `supabase/migrations/` 文件名（数字排序，允许 0007 这样的历史空号）为唯一来源。
 
