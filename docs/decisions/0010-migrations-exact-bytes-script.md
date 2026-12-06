@@ -26,15 +26,22 @@ one-way，必须先把 dev 的传输路线变成可检查的。
 - **默认路线**：`make migrate FILE=supabase/migrations/NNNN_*.sql ENV=dev|prod`。脚本用本机
   `SUPABASE_DB_URL`，`autocommit=True`，把文件**原始字节**放进一次无参数的 `execute()` 发送；
   **迁移文件本身是事务权威**，脚本绝不编辑、重排或拆分它。文件自带 `begin/commit` 时按原文执行；
-  文件没有事务控制时，脚本外加事务并在回执记 `wrapped: true`，绝不在回执里伪装成文件自带的。
+  文件没有事务控制时，脚本用**同一连接上的独立 `BEGIN`/`COMMIT` 语句**开事务，文件的原始字节仍是
+  一次无参数 `execute()`；`sha256_applied` 只覆盖这段字节，回执记 `wrapped: true` 且两个 hash
+  **相等**。绝不把 `begin;`/`commit;` 拼进执行字符串，也绝不按拼接后的文本计算摘要——那正是
+  `0014` 的成因而非修复。
+- **部分应用**：`autocommit` 下，没有自带事务的文件若中途失败，已执行的 DDL 会保持提交。回执记
+  `failed_after`，脚本不自动重试；`0001`–`0004` 是这条规则的四个文件，T-023b 在 prod 首先重放它们。
 - **前置条件**：文件必须已在 git 中且与 HEAD 一致（记录 `git_blob_sha` + `git_commit`）；拒绝
   CRLF/BOM、未提交修改、未跟踪文件。`ENV=prod` 在 T-023b 完成前一律拒绝；`ENV` 必须与
   `SUPABASE_DB_URL` 指向的项目 ref 相符。
 - **回执**：追加式 `supabase/receipts/<env>.jsonl`（脚本写）+ `data-model.md` 台账行（人读摘要）。
   字段：`version`、`name`、`hash`、`git_blob_sha`、`git_commit`、`sha256_file`、`sha256_applied`、
   `wrapped`、`env`、`project_ref`、`applied_at`、`actor`、`route`、`status`、`failed_after`、`drift`。
-  `sha256_file` 是 HEAD 中的文件摘要，`sha256_applied` 是实际送进连接的字节摘要；两者不同即拒绝
-  记成功。回执永不包含 URL 或密码。
+  `sha256_file` 是 HEAD 中的文件摘要，`sha256_applied` 是实际送进连接的字节摘要；`sha256_applied`
+  可为 null，`status` 为 `ok|failed|unproven`，两者不同只允许记 `failed`，不允许记 `ok`。回执永不
+  包含 URL 或密码。`0014` 的 `unproven` 补记只进 `data-model.md` 台账；`dev.jsonl` 从第一次脚本
+  应用开始，不手工补写。
 - **SQL 编辑器**：保留为 Dashboard 不可用时的回退，但必须按同一字段记录；没有
   `sha256_applied` 的“已贴”不再算回执。
 - **环境**：T-023a 只做 dev（两向）；T-023b 才做 prod 空库重放与恢复 runbook（owner，one-way）。
