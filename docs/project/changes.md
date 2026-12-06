@@ -4,6 +4,7 @@
 
 | ID | Raised by | Date | Description | Affects stage | Decision | Status |
 |---|---|---|---|---|---|---|
+| CR-024 | Agent (T-019b editor provisioning) | 2026-12-06 | T-019b's AC says "invite actor/date", but the actual Auth account is a directly-created confirmed email user: `invited_at` and `confirmation_sent_at` are null, and no mail was sent. Calling it an invite would be false. | 4 plan, 5 implementation | Record the actual route as **provisioning actor/date**, not invite. Prod editor `editor@meta-pedigree.dev` was provisioned by owner UGcraftist on 2026-12-06T23:23:37Z (18:23:37 EST), confirmed 28 ms later; the agent set `app_metadata.role='editor'`. Reword the T-019b row and its AC bullet; no auth-model, code or permission change. No mailbox is required. | **Decided 2026-12-06 (UGcraftist: "操作人是我", matching the account timestamp)** |
 | CR-023 | Agent (T-019b backup choice; owner chose B) | 2026-12-06 | Supabase Free has **no automatic daily backups**; the T-019b AC requires a configured daily backup. | 4 plan, 5 implementation | **Owner chose B**: keep Free, accept the manual-backup residual (R-010), provide `make backup-prod` (dockerized `pg_dump` 17), document the daily operator run + restore + idle-pause runbook, and amend T-019b's backup bullet. No automatic-backup claim. | **Decided 2026-12-06 (UGcraftist: "B")** |
 | CR-022 | Agent (advisor T-023b review; owner approved 2026-12-06) | 2026-12-06 | T-023b needs a separate prod DB URL. DR-0010:55 and `security.md:73` register only `SUPABASE_DB_URL`; `plan.md:221` says "CLI-tracked history" while T-023b uses `make migrate`. A hand-written probe would duplicate the existing catalog/ACL proof. | 3 architecture, 4 plan, 5 implementation | Per-environment credential variables: **dev `SUPABASE_DB_URL`, prod `SUPABASE_PROD_DB_URL`**, same owner-held prod postgres password (no new secret), register row with no value; add `--confirm-prod <prod-ref>`; T-023b AC reworded to **single ordered file history** replayed with `make migrate` (the Supabase CLI stays DR-0010's revisit trigger, no second migration table); `schema-drift --env prod` is the pre/post catalog proof; `prod-probe` is scoped to runtime-role and rolled-back search checks. | **Decided 2026-12-06 (UGcraftist approved CR-022; T-023b continues)** |
 | CR-021 | Agent (advisor review of the T-019a plan) | 2026-12-06 | T-019's single row/AC is circular with T-023b: its prod headers, prod security-probe, 12 h session, 1-year audit and restore rehearsal all need the prod schema T-023b creates. Direct Pages upload also cannot use per-environment dashboard variables because Vite inlines `VITE_*` at build time. | 4 plan, 5 implementation | Split **T-019a** (Pages hosting, two build artifacts, per-env `_headers`, dev-backed preview, deployed header proof; two-way, 0.5 d) and **T-019b** (prod deploy/proofs after T-023b: prod-only CSP, prod security-probe, 12 h session, 1-year audit, backup/restore, idle-pause runbook, invite actor; one-way, 0.5 d). `T-023b ← T-023a` only; `T-019b ← T-023b, T-019a`. No new DR. | **Decided 2026-12-06 (UGcraftist: "批准")** |
@@ -977,6 +978,29 @@ returned **change** on the CI-env test and the dynamic view-count proof; the tes
 `a20fa1f` (verified with `CI=1 make check`) and the view count at `75ee9ef`. The final delta at
 `75ee9ef` returned **agree** with no blocking findings. CI `check` green at `75ee9ef`.
 
+## CR-024 — prod editor provisioning, not invite (decided 2026-12-06)
+
+**Raised by:** agent at T-019b closeout. **Owner:** UGcraftist.
+
+**Why.** T-019b's AC says "invite actor/date", but the prod Auth account was created as an
+already-confirmed email user. The Auth admin view shows:
+
+- one user, `app_metadata.role='editor'`;
+- created `2026-12-06T23:23:37.838Z`, `email_confirmed_at` `2026-12-06T23:23:37.866Z` (+28 ms);
+- `invited_at = null`, `confirmation_sent_at = null`, provider `email`.
+
+That is the same mechanism dev used. It is not an Auth invite: no mail is sent, and the account
+can sign in immediately. The owner reported "operator is me" at `2026-12-06 18:23:37 EST`, which
+matches the creation timestamp exactly.
+
+**Decision.**
+- Record **provisioning actor/date** in T-019b: UGcraftist, 2026-12-06.
+- Keep one editor and the same auth model; no code or permission change.
+- `make security-probe ENV=prod` re-run: all four tokenless/invalid-token checks 401, auth
+  inventory `1 user(s), 1 editor(s)` — green.
+- Operational note: a future password recovery needs a real inbox; this account has none. That
+  is acceptable for R1 and does not block the deploy.
+
 ## CR-023 — Free-plan manual backup residual (decided 2026-12-06)
 
 **Raised by:** agent at the T-019b backup decision. **Owner:** UGcraftist.
@@ -1011,10 +1035,12 @@ build to Pages project `meta-pedigree`, branch `master`. The production alias
 `https://meta-pedigree.pages.dev` went **404 → 200**, and `verify-deployed-headers.mjs` accepted
 all six headers. Deployed CSP `connect-src` contains only the prod Supabase host (no dev host).
 
-**Probes:** tokenless GET/POST, anon-without-Bearer and invalid-Bearer are all 401. The prod auth
-inventory is **0 users / 0 editors**; `make security-probe ENV=prod` therefore fails only its
-"exactly one editor" assertion, which is the expected state before the owner's invite.
+**Probes:** tokenless GET/POST, anon-without-Bearer and invalid-Bearer are all 401. After the
+owner provisioned `editor@meta-pedigree.dev` on 2026-12-06T23:23:37Z, the agent set
+`app_metadata.role='editor'` and re-ran `make security-probe ENV=prod`: all four 401 checks pass,
+auth inventory is **1 user / 1 editor**. No invite mail was sent (`invited_at=null`); CR-024
+records this as **provisioning actor/date** instead of an invite.
 
-**Remaining:** owner invites one editor (record actor/date), sets Auth session/JWT expiry to
-12 h, and decides whether "1-year audit" means the `audit_log` table (indefinite) or the Supabase
-platform logs (Free retains ~1 day). Then rerun the security probe and finish the task PR.
+**Remaining:** Auth session/JWT expiry must be set to 12 h, and the owner must decide whether
+"1-year audit" means the `audit_log` table (indefinite) or the Supabase platform logs (Free
+retains ~1 day). Then finish the task PR.

@@ -109,9 +109,9 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
   credential is actually presented**, asserts the response body does not echo it. `make security-probe` is the live run; `test_security_probe.py`
   runs the same script against a local mock inside `make check`.
 - **Auth inventory:** with `SUPABASE_SERVICE_ROLE_KEY`, the probe lists users and requires exactly one
-  `app_metadata.role='editor'`. It prints counts only, never emails or ids. The invite event itself is an owner action
-  in the Supabase dashboard and is not auditable from this repository; its actor/date is **not yet recorded** and
-  T-019b must add both to `changes.md`.
+  `app_metadata.role='editor'`. It prints counts only, never emails or ids. The provisioning event itself is an owner
+  action in the Supabase dashboard and is not auditable from this repository; its actor/date is recorded in
+  `changes.md` (CR-024: UGcraftist provisioned the prod editor on 2026-12-06; no invite mail was sent).
 - **Positive control:** a refusal-only probe would also pass against a paused project, so T-018 pairs
   `security-probe` with `views-probe`'s authenticated 200. The mock test also runs an allow-everything mode that
   must make the probe exit non-zero.

@@ -1,11 +1,11 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); migration route A (DR-0010); T-023a merged (PR #42); T-019a merged (PR #45); **T-023b prod replay complete 2026-12-06** (14 receipts, prod schema-drift clean, data empty; merged PR #48); CR-022 approved; CR-023 backup option **B** (manual residual) recorded; **T-019b prod deploy live 2026-12-06** (`https://meta-pedigree.pages.dev`, 6 headers, prod-only CSP; tokenless probes 401; still blocked on prod editor invite/session+audit)
-Last updated: 2026-12-06 by agent (T-019b prod deploy + backup; blocked on prod editor invite/session+audit)
+Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); migration route A (DR-0010); T-023a merged (PR #42); T-019a merged (PR #45); **T-023b prod replay complete 2026-12-06** (14 receipts, prod schema-drift clean, data empty; merged PR #48); CR-022 approved; CR-023 backup option **B** (manual residual) recorded; **T-019b prod deploy live 2026-12-06** (`https://meta-pedigree.pages.dev`, 6 headers, prod-only CSP; tokenless probes 401; prod editor provisioned per CR-024; still blocked on session+audit)
+Last updated: 2026-12-06 by agent (T-019b prod editor provisioning + security probe; blocked on session+audit)
 
 ## Control
-- **Next:** T-019b — finish prod proofs. Deployment is live at `https://meta-pedigree.pages.dev` (prod-backed build, alias 404→200, 6 headers); remaining: one editor invite, 12 h session, audit retention.
-- **Blocker:** T-019b still needs (1) one prod editor invite (owner dashboard action; record actor/date), (2) Auth session 12 h, and (3) audit-retention decision (`audit_log` table is indefinite; Supabase Free platform logs are ~1 day). Prod keys are present and anon keys match; deployment and backup are done. Backup is **B** — Free plan, manual `make backup-prod`, R-010 accepted; restore rehearsal 1 s on the empty schema. T-020 remains unblocked but is paused behind this approved task.
+- **Next:** T-019b — finish prod proofs. Deployment is live at `https://meta-pedigree.pages.dev` (prod-backed build, alias 404→200, 6 headers); editor is provisioned (CR-024; `security-probe` sees 1 user / 1 editor); remaining: Auth session 12 h, audit-retention decision.
+- **Blocker:** T-019b still needs (1) Auth session/JWT expiry set to 12 h and (2) the owner's audit-retention decision (`audit_log` table is indefinite; Supabase Free platform logs are ~1 day). Prod keys are present and anon keys match; deployment, editor and backup are done. Backup is **B** — Free plan, manual `make backup-prod`, R-010 accepted; restore rehearsal 1 s on the empty schema. T-020 remains unblocked but is paused behind this approved task.
 - **Autonomy:** after the required independent review and green CI, merge the task PR and start the next unblocked task; stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`.
 
 ## Gates
