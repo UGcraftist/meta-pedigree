@@ -1,0 +1,4179 @@
+# meta-pedigree schema report
+# pglite=0.2.17 postgres=16.4 pg_trgm=1.6
+# source=empty-database replay of supabase/migrations
+# scope=public tables/views/columns/constraints/indexes/functions/policies/triggers/enums + pg_trgm
+# 0001_init.sql sha256=46814048a90ee35887a0fe6163d2c29f5a7e331ce38facfbeffd5b418d3b7a96
+# 0002_read_model.sql sha256=9cfa12299d960914646add5f9460feb264019c277e857de0f54ddc7595c7002f
+# 0003_tree_direction.sql sha256=88e54630c2ddc17f82198510a9c2d8d1b4ff27c163de789ab581dff35bb6d1be
+# 0004_tree_nodes_dedup.sql sha256=6e6da023b3d8a1389cd0348f3c7f4ff87293079496feebdf26def9195fe76157
+# 0005_org_detail_subject.sql sha256=cee39dbbde6116e5b2b94a497a82e8eeec4a5a497a79f1a5e4661d4cb3622d43
+# 0006_write_rpc.sql sha256=5cbe0c4c7dd68aec8094b40fff53dbcd43b7ed125fdfaad9dee224575429ae45
+# 0008_detail_contract.sql sha256=cd7ff91bd62924769ed49ed30f58dd2feededcc1e2aa247b4b7a3352478a5a2e
+# 0009_person_detail.sql sha256=d8958f4be9eab6a91c372662c89bd74eaba3e0b5927f2bde3402e5f333ea0eb2
+# 0010_relation_edges.sql sha256=b783459e200f5233da3f6926ad7813ba8cb787cf4574a3dfab556d8973644efe
+# 0011_search.sql sha256=978f1d4ad309b61961d30f7dcf49c1edfa0f9b902608fc9a9efab425ab8cc551
+# 0012_entry_rpc.sql sha256=68a143809407b2a449d0b0f4f265fe1002ee5f09e93925e3c1bb0fc606e0b4a1
+# 0013_revision_chain.sql sha256=23aba20b1f9fc1bc98bbbb8308a77aa48ce1852d73196597eab4d65070889787
+# 0014_party_provenance.sql sha256=a56d8d00f3198653ca23eb9c0a49b360ad4c698ec478dd9d5ae305a0b7d6d261
+# 0015_role_timeout.sql sha256=c23e94df51f7210e285c1656b272aebc089ce2a1bc278d01cc48720f1113002d
+{
+    "enums": [
+        {
+            "name": "audit_action",
+            "sort": 1,
+            "label": "create"
+        },
+        {
+            "name": "audit_action",
+            "sort": 2,
+            "label": "update"
+        },
+        {
+            "name": "audit_action",
+            "sort": 3,
+            "label": "submit"
+        },
+        {
+            "name": "audit_action",
+            "sort": 4,
+            "label": "publish"
+        },
+        {
+            "name": "audit_action",
+            "sort": 5,
+            "label": "retire"
+        },
+        {
+            "name": "audit_action",
+            "sort": 6,
+            "label": "merge"
+        },
+        {
+            "name": "audit_action",
+            "sort": 7,
+            "label": "seed"
+        },
+        {
+            "name": "certainty",
+            "sort": 1,
+            "label": "exact"
+        },
+        {
+            "name": "certainty",
+            "sort": 2,
+            "label": "circa"
+        },
+        {
+            "name": "certainty",
+            "sort": 3,
+            "label": "before"
+        },
+        {
+            "name": "certainty",
+            "sort": 4,
+            "label": "after"
+        },
+        {
+            "name": "certainty",
+            "sort": 5,
+            "label": "between"
+        },
+        {
+            "name": "certainty",
+            "sort": 6,
+            "label": "unknown"
+        },
+        {
+            "name": "date_precision",
+            "sort": 1,
+            "label": "day"
+        },
+        {
+            "name": "date_precision",
+            "sort": 2,
+            "label": "month"
+        },
+        {
+            "name": "date_precision",
+            "sort": 3,
+            "label": "year"
+        },
+        {
+            "name": "date_precision",
+            "sort": 4,
+            "label": "unknown"
+        },
+        {
+            "name": "fact_status",
+            "sort": 1,
+            "label": "draft"
+        },
+        {
+            "name": "fact_status",
+            "sort": 2,
+            "label": "in_review"
+        },
+        {
+            "name": "fact_status",
+            "sort": 3,
+            "label": "published"
+        },
+        {
+            "name": "fact_status",
+            "sort": 4,
+            "label": "disputed"
+        },
+        {
+            "name": "fact_status",
+            "sort": 5,
+            "label": "superseded"
+        },
+        {
+            "name": "org_kind",
+            "sort": 1,
+            "label": "company"
+        },
+        {
+            "name": "org_kind",
+            "sort": 2,
+            "label": "lab"
+        },
+        {
+            "name": "org_kind",
+            "sort": 3,
+            "label": "program"
+        },
+        {
+            "name": "org_kind",
+            "sort": 4,
+            "label": "team"
+        },
+        {
+            "name": "org_kind",
+            "sort": 5,
+            "label": "government"
+        },
+        {
+            "name": "org_kind",
+            "sort": 6,
+            "label": "other"
+        },
+        {
+            "name": "org_kind",
+            "sort": 7,
+            "label": "party"
+        },
+        {
+            "name": "source_kind",
+            "sort": 1,
+            "label": "article"
+        },
+        {
+            "name": "source_kind",
+            "sort": 2,
+            "label": "interview"
+        },
+        {
+            "name": "source_kind",
+            "sort": 3,
+            "label": "book"
+        },
+        {
+            "name": "source_kind",
+            "sort": 4,
+            "label": "filing"
+        },
+        {
+            "name": "source_kind",
+            "sort": 5,
+            "label": "dataset"
+        },
+        {
+            "name": "source_kind",
+            "sort": 6,
+            "label": "video"
+        },
+        {
+            "name": "source_kind",
+            "sort": 7,
+            "label": "other"
+        },
+        {
+            "name": "visibility",
+            "sort": 1,
+            "label": "public"
+        },
+        {
+            "name": "visibility",
+            "sort": 2,
+            "label": "hidden"
+        }
+    ],
+    "views": [
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "name": "org_detail",
+            "options": [
+                "security_invoker=true"
+            ],
+            "definition": " SELECT id, name, kind, country_code, founded_date, founded_precision, notes, facts_for(id) AS facts FROM orgs o WHERE visibility = 'public'::visibility;"
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "name": "person_detail",
+            "options": [
+                "security_invoker=true"
+            ],
+            "definition": " SELECT id, name, aliases, country_code, birth_date, birth_precision, death_date, death_precision, notes, facts_for(id) AS facts FROM persons p WHERE visibility = 'public'::visibility;"
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "name": "relation_edges",
+            "options": [
+                "security_invoker=true"
+            ],
+            "definition": " SELECT f.id AS fact_id, f.subject_kind, f.subject_id, f.object_kind, f.object_id, f.predicate_code, rt.label_zh, rt.label_en, rt.implied_parent, rt.parent_end, f.start_date AS relation_date, f.start_precision, f.end_date, f.end_precision, f.qualifier, f.amount FROM facts f JOIN relation_types rt ON rt.code = f.predicate_code WHERE f.subject_kind = 'org'::text AND f.object_kind = 'org'::text AND f.status = 'published'::fact_status AND f.visibility = 'public'::visibility AND rt.is_active;"
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "name": "tree_edges",
+            "options": [
+                "security_invoker=true"
+            ],
+            "definition": " SELECT f.id AS fact_id, CASE WHEN rt.parent_end = 'object'::text THEN f.object_id ELSE f.subject_id END AS parent_org_id, CASE WHEN rt.parent_end = 'object'::text THEN f.subject_id ELSE f.object_id END AS child_org_id, f.predicate_code, f.start_date AS relation_date, f.start_precision, f.end_date, f.end_precision, f.qualifier, f.amount FROM facts f JOIN relation_types rt ON rt.code = f.predicate_code WHERE f.subject_kind = 'org'::text AND f.object_kind = 'org'::text AND f.status = 'published'::fact_status AND f.visibility = 'public'::visibility AND rt.implied_parent AND rt.is_active;"
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "name": "tree_nodes",
+            "options": [
+                "security_invoker=true"
+            ],
+            "definition": " WITH RECURSIVE walk(id, depth) AS ( SELECT o_1.id, 0 AS \"?column?\" FROM orgs o_1 WHERE NOT (EXISTS ( SELECT 1 FROM tree_edges e WHERE e.child_org_id = o_1.id)) UNION ALL SELECT e.child_org_id, walk.depth + 1 FROM walk JOIN tree_edges e ON e.parent_org_id = walk.id WHERE walk.depth < 20 ), best_depth AS ( SELECT walk.id, min(walk.depth) AS depth FROM walk GROUP BY walk.id ) SELECT o.id, o.name, o.kind, o.country_code, o.founded_date, o.founded_precision, bd.depth, bd.depth = 0 AS is_root, ( SELECT count(*) AS count FROM tree_edges e WHERE e.parent_org_id = o.id) AS child_count, ( SELECT count(*) AS count FROM tree_edges e WHERE e.child_org_id = o.id) AS parent_count FROM orgs o LEFT JOIN best_depth bd ON bd.id = o.id WHERE o.visibility = 'public'::visibility;"
+        }
+    ],
+    "tables": [
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "rls": true,
+            "name": "app_users",
+            "force_rls": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "rls": true,
+            "name": "audit_log",
+            "force_rls": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "rls": true,
+            "name": "fact_sources",
+            "force_rls": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "rls": true,
+            "name": "facts",
+            "force_rls": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "rls": true,
+            "name": "orgs",
+            "force_rls": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "rls": true,
+            "name": "persons",
+            "force_rls": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "rls": true,
+            "name": "relation_types",
+            "force_rls": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "rls": true,
+            "name": "sources",
+            "force_rls": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "rls": true,
+            "name": "stance_axes",
+            "force_rls": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "rls": true,
+            "name": "stance_sources",
+            "force_rls": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "DELETE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "INSERT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "REFERENCES"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "SELECT"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRIGGER"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "TRUNCATE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "UPDATE"
+                }
+            ],
+            "rls": true,
+            "name": "stances",
+            "force_rls": false
+        }
+    ],
+    "columns": [
+        {
+            "name": "id",
+            "type": "uuid",
+            "table": "app_users",
+            "default": null,
+            "not_null": true,
+            "position": 1
+        },
+        {
+            "name": "email",
+            "type": "text",
+            "table": "app_users",
+            "default": null,
+            "not_null": false,
+            "position": 2
+        },
+        {
+            "name": "display_name",
+            "type": "text",
+            "table": "app_users",
+            "default": null,
+            "not_null": false,
+            "position": 3
+        },
+        {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "table": "app_users",
+            "default": "now()",
+            "not_null": true,
+            "position": 4
+        },
+        {
+            "name": "id",
+            "type": "bigint",
+            "table": "audit_log",
+            "default": null,
+            "not_null": true,
+            "position": 1
+        },
+        {
+            "name": "actor_id",
+            "type": "uuid",
+            "table": "audit_log",
+            "default": null,
+            "not_null": false,
+            "position": 2
+        },
+        {
+            "name": "actor_email",
+            "type": "text",
+            "table": "audit_log",
+            "default": null,
+            "not_null": false,
+            "position": 3
+        },
+        {
+            "name": "entity",
+            "type": "text",
+            "table": "audit_log",
+            "default": null,
+            "not_null": true,
+            "position": 4
+        },
+        {
+            "name": "entity_id",
+            "type": "uuid",
+            "table": "audit_log",
+            "default": null,
+            "not_null": false,
+            "position": 5
+        },
+        {
+            "name": "action",
+            "type": "audit_action",
+            "table": "audit_log",
+            "default": null,
+            "not_null": true,
+            "position": 6
+        },
+        {
+            "name": "summary",
+            "type": "jsonb",
+            "table": "audit_log",
+            "default": "'{}'::jsonb",
+            "not_null": true,
+            "position": 7
+        },
+        {
+            "name": "at",
+            "type": "timestamp with time zone",
+            "table": "audit_log",
+            "default": "now()",
+            "not_null": true,
+            "position": 8
+        },
+        {
+            "name": "fact_id",
+            "type": "uuid",
+            "table": "fact_sources",
+            "default": null,
+            "not_null": true,
+            "position": 1
+        },
+        {
+            "name": "source_id",
+            "type": "uuid",
+            "table": "fact_sources",
+            "default": null,
+            "not_null": true,
+            "position": 2
+        },
+        {
+            "name": "locator",
+            "type": "text",
+            "table": "fact_sources",
+            "default": null,
+            "not_null": false,
+            "position": 3
+        },
+        {
+            "name": "id",
+            "type": "uuid",
+            "table": "facts",
+            "default": "uuidv7()",
+            "not_null": true,
+            "position": 1
+        },
+        {
+            "name": "subject_kind",
+            "type": "text",
+            "table": "facts",
+            "default": null,
+            "not_null": true,
+            "position": 2
+        },
+        {
+            "name": "subject_id",
+            "type": "uuid",
+            "table": "facts",
+            "default": null,
+            "not_null": true,
+            "position": 3
+        },
+        {
+            "name": "predicate_code",
+            "type": "text",
+            "table": "facts",
+            "default": null,
+            "not_null": true,
+            "position": 4
+        },
+        {
+            "name": "object_kind",
+            "type": "text",
+            "table": "facts",
+            "default": null,
+            "not_null": false,
+            "position": 5
+        },
+        {
+            "name": "object_id",
+            "type": "uuid",
+            "table": "facts",
+            "default": null,
+            "not_null": false,
+            "position": 6
+        },
+        {
+            "name": "start_date",
+            "type": "date",
+            "table": "facts",
+            "default": null,
+            "not_null": false,
+            "position": 7
+        },
+        {
+            "name": "start_precision",
+            "type": "date_precision",
+            "table": "facts",
+            "default": "'unknown'::date_precision",
+            "not_null": true,
+            "position": 8
+        },
+        {
+            "name": "end_date",
+            "type": "date",
+            "table": "facts",
+            "default": null,
+            "not_null": false,
+            "position": 9
+        },
+        {
+            "name": "end_precision",
+            "type": "date_precision",
+            "table": "facts",
+            "default": "'unknown'::date_precision",
+            "not_null": true,
+            "position": 10
+        },
+        {
+            "name": "qualifier",
+            "type": "certainty",
+            "table": "facts",
+            "default": "'exact'::certainty",
+            "not_null": true,
+            "position": 11
+        },
+        {
+            "name": "amount",
+            "type": "numeric(6,2)",
+            "table": "facts",
+            "default": null,
+            "not_null": false,
+            "position": 12
+        },
+        {
+            "name": "attrs",
+            "type": "jsonb",
+            "table": "facts",
+            "default": "'{}'::jsonb",
+            "not_null": true,
+            "position": 13
+        },
+        {
+            "name": "certainty",
+            "type": "certainty",
+            "table": "facts",
+            "default": "'exact'::certainty",
+            "not_null": true,
+            "position": 14
+        },
+        {
+            "name": "status",
+            "type": "fact_status",
+            "table": "facts",
+            "default": "'draft'::fact_status",
+            "not_null": true,
+            "position": 15
+        },
+        {
+            "name": "visibility",
+            "type": "visibility",
+            "table": "facts",
+            "default": "'public'::visibility",
+            "not_null": true,
+            "position": 16
+        },
+        {
+            "name": "revision_of",
+            "type": "uuid",
+            "table": "facts",
+            "default": null,
+            "not_null": false,
+            "position": 17
+        },
+        {
+            "name": "no_source",
+            "type": "boolean",
+            "table": "facts",
+            "default": "false",
+            "not_null": true,
+            "position": 18
+        },
+        {
+            "name": "created_by",
+            "type": "uuid",
+            "table": "facts",
+            "default": null,
+            "not_null": false,
+            "position": 19
+        },
+        {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "table": "facts",
+            "default": "now()",
+            "not_null": true,
+            "position": 20
+        },
+        {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "table": "facts",
+            "default": "now()",
+            "not_null": true,
+            "position": 21
+        },
+        {
+            "name": "id",
+            "type": "uuid",
+            "table": "org_detail",
+            "default": null,
+            "not_null": false,
+            "position": 1
+        },
+        {
+            "name": "name",
+            "type": "text",
+            "table": "org_detail",
+            "default": null,
+            "not_null": false,
+            "position": 2
+        },
+        {
+            "name": "kind",
+            "type": "org_kind",
+            "table": "org_detail",
+            "default": null,
+            "not_null": false,
+            "position": 3
+        },
+        {
+            "name": "country_code",
+            "type": "text",
+            "table": "org_detail",
+            "default": null,
+            "not_null": false,
+            "position": 4
+        },
+        {
+            "name": "founded_date",
+            "type": "date",
+            "table": "org_detail",
+            "default": null,
+            "not_null": false,
+            "position": 5
+        },
+        {
+            "name": "founded_precision",
+            "type": "date_precision",
+            "table": "org_detail",
+            "default": null,
+            "not_null": false,
+            "position": 6
+        },
+        {
+            "name": "notes",
+            "type": "text",
+            "table": "org_detail",
+            "default": null,
+            "not_null": false,
+            "position": 7
+        },
+        {
+            "name": "facts",
+            "type": "jsonb",
+            "table": "org_detail",
+            "default": null,
+            "not_null": false,
+            "position": 8
+        },
+        {
+            "name": "id",
+            "type": "uuid",
+            "table": "orgs",
+            "default": "uuidv7()",
+            "not_null": true,
+            "position": 1
+        },
+        {
+            "name": "name",
+            "type": "text",
+            "table": "orgs",
+            "default": null,
+            "not_null": true,
+            "position": 2
+        },
+        {
+            "name": "kind",
+            "type": "org_kind",
+            "table": "orgs",
+            "default": "'company'::org_kind",
+            "not_null": true,
+            "position": 3
+        },
+        {
+            "name": "country_code",
+            "type": "text",
+            "table": "orgs",
+            "default": null,
+            "not_null": false,
+            "position": 4
+        },
+        {
+            "name": "founded_date",
+            "type": "date",
+            "table": "orgs",
+            "default": null,
+            "not_null": false,
+            "position": 5
+        },
+        {
+            "name": "founded_precision",
+            "type": "date_precision",
+            "table": "orgs",
+            "default": "'unknown'::date_precision",
+            "not_null": true,
+            "position": 6
+        },
+        {
+            "name": "dissolved_date",
+            "type": "date",
+            "table": "orgs",
+            "default": null,
+            "not_null": false,
+            "position": 7
+        },
+        {
+            "name": "dissolved_precision",
+            "type": "date_precision",
+            "table": "orgs",
+            "default": "'unknown'::date_precision",
+            "not_null": true,
+            "position": 8
+        },
+        {
+            "name": "visibility",
+            "type": "visibility",
+            "table": "orgs",
+            "default": "'public'::visibility",
+            "not_null": true,
+            "position": 9
+        },
+        {
+            "name": "notes",
+            "type": "text",
+            "table": "orgs",
+            "default": null,
+            "not_null": false,
+            "position": 10
+        },
+        {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "table": "orgs",
+            "default": "now()",
+            "not_null": true,
+            "position": 11
+        },
+        {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "table": "orgs",
+            "default": "now()",
+            "not_null": true,
+            "position": 12
+        },
+        {
+            "name": "id",
+            "type": "uuid",
+            "table": "person_detail",
+            "default": null,
+            "not_null": false,
+            "position": 1
+        },
+        {
+            "name": "name",
+            "type": "text",
+            "table": "person_detail",
+            "default": null,
+            "not_null": false,
+            "position": 2
+        },
+        {
+            "name": "aliases",
+            "type": "text[]",
+            "table": "person_detail",
+            "default": null,
+            "not_null": false,
+            "position": 3
+        },
+        {
+            "name": "country_code",
+            "type": "text",
+            "table": "person_detail",
+            "default": null,
+            "not_null": false,
+            "position": 4
+        },
+        {
+            "name": "birth_date",
+            "type": "date",
+            "table": "person_detail",
+            "default": null,
+            "not_null": false,
+            "position": 5
+        },
+        {
+            "name": "birth_precision",
+            "type": "date_precision",
+            "table": "person_detail",
+            "default": null,
+            "not_null": false,
+            "position": 6
+        },
+        {
+            "name": "death_date",
+            "type": "date",
+            "table": "person_detail",
+            "default": null,
+            "not_null": false,
+            "position": 7
+        },
+        {
+            "name": "death_precision",
+            "type": "date_precision",
+            "table": "person_detail",
+            "default": null,
+            "not_null": false,
+            "position": 8
+        },
+        {
+            "name": "notes",
+            "type": "text",
+            "table": "person_detail",
+            "default": null,
+            "not_null": false,
+            "position": 9
+        },
+        {
+            "name": "facts",
+            "type": "jsonb",
+            "table": "person_detail",
+            "default": null,
+            "not_null": false,
+            "position": 10
+        },
+        {
+            "name": "id",
+            "type": "uuid",
+            "table": "persons",
+            "default": "uuidv7()",
+            "not_null": true,
+            "position": 1
+        },
+        {
+            "name": "name",
+            "type": "text",
+            "table": "persons",
+            "default": null,
+            "not_null": true,
+            "position": 2
+        },
+        {
+            "name": "aliases",
+            "type": "text[]",
+            "table": "persons",
+            "default": "'{}'::text[]",
+            "not_null": true,
+            "position": 3
+        },
+        {
+            "name": "country_code",
+            "type": "text",
+            "table": "persons",
+            "default": null,
+            "not_null": false,
+            "position": 4
+        },
+        {
+            "name": "birth_date",
+            "type": "date",
+            "table": "persons",
+            "default": null,
+            "not_null": false,
+            "position": 5
+        },
+        {
+            "name": "birth_precision",
+            "type": "date_precision",
+            "table": "persons",
+            "default": "'unknown'::date_precision",
+            "not_null": true,
+            "position": 6
+        },
+        {
+            "name": "death_date",
+            "type": "date",
+            "table": "persons",
+            "default": null,
+            "not_null": false,
+            "position": 7
+        },
+        {
+            "name": "death_precision",
+            "type": "date_precision",
+            "table": "persons",
+            "default": "'unknown'::date_precision",
+            "not_null": true,
+            "position": 8
+        },
+        {
+            "name": "visibility",
+            "type": "visibility",
+            "table": "persons",
+            "default": "'public'::visibility",
+            "not_null": true,
+            "position": 9
+        },
+        {
+            "name": "notes",
+            "type": "text",
+            "table": "persons",
+            "default": null,
+            "not_null": false,
+            "position": 10
+        },
+        {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "table": "persons",
+            "default": "now()",
+            "not_null": true,
+            "position": 11
+        },
+        {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "table": "persons",
+            "default": "now()",
+            "not_null": true,
+            "position": 12
+        },
+        {
+            "name": "fact_id",
+            "type": "uuid",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 1
+        },
+        {
+            "name": "subject_kind",
+            "type": "text",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 2
+        },
+        {
+            "name": "subject_id",
+            "type": "uuid",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 3
+        },
+        {
+            "name": "object_kind",
+            "type": "text",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 4
+        },
+        {
+            "name": "object_id",
+            "type": "uuid",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 5
+        },
+        {
+            "name": "predicate_code",
+            "type": "text",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 6
+        },
+        {
+            "name": "label_zh",
+            "type": "text",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 7
+        },
+        {
+            "name": "label_en",
+            "type": "text",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 8
+        },
+        {
+            "name": "implied_parent",
+            "type": "boolean",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 9
+        },
+        {
+            "name": "parent_end",
+            "type": "text",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 10
+        },
+        {
+            "name": "relation_date",
+            "type": "date",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 11
+        },
+        {
+            "name": "start_precision",
+            "type": "date_precision",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 12
+        },
+        {
+            "name": "end_date",
+            "type": "date",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 13
+        },
+        {
+            "name": "end_precision",
+            "type": "date_precision",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 14
+        },
+        {
+            "name": "qualifier",
+            "type": "certainty",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 15
+        },
+        {
+            "name": "amount",
+            "type": "numeric(6,2)",
+            "table": "relation_edges",
+            "default": null,
+            "not_null": false,
+            "position": 16
+        },
+        {
+            "name": "code",
+            "type": "text",
+            "table": "relation_types",
+            "default": null,
+            "not_null": true,
+            "position": 1
+        },
+        {
+            "name": "label_zh",
+            "type": "text",
+            "table": "relation_types",
+            "default": null,
+            "not_null": true,
+            "position": 2
+        },
+        {
+            "name": "label_en",
+            "type": "text",
+            "table": "relation_types",
+            "default": null,
+            "not_null": true,
+            "position": 3
+        },
+        {
+            "name": "subject_kinds",
+            "type": "text[]",
+            "table": "relation_types",
+            "default": "'{}'::text[]",
+            "not_null": true,
+            "position": 4
+        },
+        {
+            "name": "object_kinds",
+            "type": "text[]",
+            "table": "relation_types",
+            "default": "'{}'::text[]",
+            "not_null": true,
+            "position": 5
+        },
+        {
+            "name": "implied_parent",
+            "type": "boolean",
+            "table": "relation_types",
+            "default": "false",
+            "not_null": true,
+            "position": 6
+        },
+        {
+            "name": "attrs_schema",
+            "type": "jsonb",
+            "table": "relation_types",
+            "default": "'{}'::jsonb",
+            "not_null": true,
+            "position": 7
+        },
+        {
+            "name": "is_active",
+            "type": "boolean",
+            "table": "relation_types",
+            "default": "true",
+            "not_null": true,
+            "position": 8
+        },
+        {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "table": "relation_types",
+            "default": "now()",
+            "not_null": true,
+            "position": 9
+        },
+        {
+            "name": "parent_end",
+            "type": "text",
+            "table": "relation_types",
+            "default": "'subject'::text",
+            "not_null": true,
+            "position": 10
+        },
+        {
+            "name": "id",
+            "type": "uuid",
+            "table": "sources",
+            "default": "uuidv7()",
+            "not_null": true,
+            "position": 1
+        },
+        {
+            "name": "kind",
+            "type": "source_kind",
+            "table": "sources",
+            "default": "'article'::source_kind",
+            "not_null": true,
+            "position": 2
+        },
+        {
+            "name": "title",
+            "type": "text",
+            "table": "sources",
+            "default": null,
+            "not_null": true,
+            "position": 3
+        },
+        {
+            "name": "author",
+            "type": "text",
+            "table": "sources",
+            "default": null,
+            "not_null": false,
+            "position": 4
+        },
+        {
+            "name": "url",
+            "type": "text",
+            "table": "sources",
+            "default": null,
+            "not_null": false,
+            "position": 5
+        },
+        {
+            "name": "page",
+            "type": "text",
+            "table": "sources",
+            "default": null,
+            "not_null": false,
+            "position": 6
+        },
+        {
+            "name": "quote",
+            "type": "text",
+            "table": "sources",
+            "default": null,
+            "not_null": false,
+            "position": 7
+        },
+        {
+            "name": "published_at",
+            "type": "date",
+            "table": "sources",
+            "default": null,
+            "not_null": false,
+            "position": 8
+        },
+        {
+            "name": "accessed_at",
+            "type": "timestamp with time zone",
+            "table": "sources",
+            "default": null,
+            "not_null": false,
+            "position": 9
+        },
+        {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "table": "sources",
+            "default": "now()",
+            "not_null": true,
+            "position": 10
+        },
+        {
+            "name": "licence",
+            "type": "text",
+            "table": "sources",
+            "default": null,
+            "not_null": false,
+            "position": 11
+        },
+        {
+            "name": "code",
+            "type": "text",
+            "table": "stance_axes",
+            "default": null,
+            "not_null": true,
+            "position": 1
+        },
+        {
+            "name": "label_zh",
+            "type": "text",
+            "table": "stance_axes",
+            "default": null,
+            "not_null": true,
+            "position": 2
+        },
+        {
+            "name": "label_en",
+            "type": "text",
+            "table": "stance_axes",
+            "default": null,
+            "not_null": true,
+            "position": 3
+        },
+        {
+            "name": "scale_min",
+            "type": "numeric(4,2)",
+            "table": "stance_axes",
+            "default": null,
+            "not_null": true,
+            "position": 4
+        },
+        {
+            "name": "scale_max",
+            "type": "numeric(4,2)",
+            "table": "stance_axes",
+            "default": null,
+            "not_null": true,
+            "position": 5
+        },
+        {
+            "name": "anchors",
+            "type": "jsonb",
+            "table": "stance_axes",
+            "default": "'{}'::jsonb",
+            "not_null": true,
+            "position": 6
+        },
+        {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "table": "stance_axes",
+            "default": "now()",
+            "not_null": true,
+            "position": 7
+        },
+        {
+            "name": "stance_id",
+            "type": "uuid",
+            "table": "stance_sources",
+            "default": null,
+            "not_null": true,
+            "position": 1
+        },
+        {
+            "name": "source_id",
+            "type": "uuid",
+            "table": "stance_sources",
+            "default": null,
+            "not_null": true,
+            "position": 2
+        },
+        {
+            "name": "locator",
+            "type": "text",
+            "table": "stance_sources",
+            "default": null,
+            "not_null": false,
+            "position": 3
+        },
+        {
+            "name": "id",
+            "type": "uuid",
+            "table": "stances",
+            "default": "uuidv7()",
+            "not_null": true,
+            "position": 1
+        },
+        {
+            "name": "party_org_id",
+            "type": "uuid",
+            "table": "stances",
+            "default": null,
+            "not_null": true,
+            "position": 2
+        },
+        {
+            "name": "axis_code",
+            "type": "text",
+            "table": "stances",
+            "default": null,
+            "not_null": true,
+            "position": 3
+        },
+        {
+            "name": "value",
+            "type": "numeric(4,2)",
+            "table": "stances",
+            "default": null,
+            "not_null": true,
+            "position": 4
+        },
+        {
+            "name": "target_org_id",
+            "type": "uuid",
+            "table": "stances",
+            "default": null,
+            "not_null": false,
+            "position": 5
+        },
+        {
+            "name": "start_date",
+            "type": "date",
+            "table": "stances",
+            "default": null,
+            "not_null": false,
+            "position": 6
+        },
+        {
+            "name": "start_precision",
+            "type": "date_precision",
+            "table": "stances",
+            "default": "'unknown'::date_precision",
+            "not_null": true,
+            "position": 7
+        },
+        {
+            "name": "end_date",
+            "type": "date",
+            "table": "stances",
+            "default": null,
+            "not_null": false,
+            "position": 8
+        },
+        {
+            "name": "end_precision",
+            "type": "date_precision",
+            "table": "stances",
+            "default": "'unknown'::date_precision",
+            "not_null": true,
+            "position": 9
+        },
+        {
+            "name": "status",
+            "type": "fact_status",
+            "table": "stances",
+            "default": "'draft'::fact_status",
+            "not_null": true,
+            "position": 10
+        },
+        {
+            "name": "visibility",
+            "type": "visibility",
+            "table": "stances",
+            "default": "'public'::visibility",
+            "not_null": true,
+            "position": 11
+        },
+        {
+            "name": "notes",
+            "type": "text",
+            "table": "stances",
+            "default": null,
+            "not_null": false,
+            "position": 12
+        },
+        {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "table": "stances",
+            "default": "now()",
+            "not_null": true,
+            "position": 13
+        },
+        {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "table": "stances",
+            "default": "now()",
+            "not_null": true,
+            "position": 14
+        },
+        {
+            "name": "fact_id",
+            "type": "uuid",
+            "table": "tree_edges",
+            "default": null,
+            "not_null": false,
+            "position": 1
+        },
+        {
+            "name": "parent_org_id",
+            "type": "uuid",
+            "table": "tree_edges",
+            "default": null,
+            "not_null": false,
+            "position": 2
+        },
+        {
+            "name": "child_org_id",
+            "type": "uuid",
+            "table": "tree_edges",
+            "default": null,
+            "not_null": false,
+            "position": 3
+        },
+        {
+            "name": "predicate_code",
+            "type": "text",
+            "table": "tree_edges",
+            "default": null,
+            "not_null": false,
+            "position": 4
+        },
+        {
+            "name": "relation_date",
+            "type": "date",
+            "table": "tree_edges",
+            "default": null,
+            "not_null": false,
+            "position": 5
+        },
+        {
+            "name": "start_precision",
+            "type": "date_precision",
+            "table": "tree_edges",
+            "default": null,
+            "not_null": false,
+            "position": 6
+        },
+        {
+            "name": "end_date",
+            "type": "date",
+            "table": "tree_edges",
+            "default": null,
+            "not_null": false,
+            "position": 7
+        },
+        {
+            "name": "end_precision",
+            "type": "date_precision",
+            "table": "tree_edges",
+            "default": null,
+            "not_null": false,
+            "position": 8
+        },
+        {
+            "name": "qualifier",
+            "type": "certainty",
+            "table": "tree_edges",
+            "default": null,
+            "not_null": false,
+            "position": 9
+        },
+        {
+            "name": "amount",
+            "type": "numeric(6,2)",
+            "table": "tree_edges",
+            "default": null,
+            "not_null": false,
+            "position": 10
+        },
+        {
+            "name": "id",
+            "type": "uuid",
+            "table": "tree_nodes",
+            "default": null,
+            "not_null": false,
+            "position": 1
+        },
+        {
+            "name": "name",
+            "type": "text",
+            "table": "tree_nodes",
+            "default": null,
+            "not_null": false,
+            "position": 2
+        },
+        {
+            "name": "kind",
+            "type": "org_kind",
+            "table": "tree_nodes",
+            "default": null,
+            "not_null": false,
+            "position": 3
+        },
+        {
+            "name": "country_code",
+            "type": "text",
+            "table": "tree_nodes",
+            "default": null,
+            "not_null": false,
+            "position": 4
+        },
+        {
+            "name": "founded_date",
+            "type": "date",
+            "table": "tree_nodes",
+            "default": null,
+            "not_null": false,
+            "position": 5
+        },
+        {
+            "name": "founded_precision",
+            "type": "date_precision",
+            "table": "tree_nodes",
+            "default": null,
+            "not_null": false,
+            "position": 6
+        },
+        {
+            "name": "depth",
+            "type": "integer",
+            "table": "tree_nodes",
+            "default": null,
+            "not_null": false,
+            "position": 7
+        },
+        {
+            "name": "is_root",
+            "type": "boolean",
+            "table": "tree_nodes",
+            "default": null,
+            "not_null": false,
+            "position": 8
+        },
+        {
+            "name": "child_count",
+            "type": "bigint",
+            "table": "tree_nodes",
+            "default": null,
+            "not_null": false,
+            "position": 9
+        },
+        {
+            "name": "parent_count",
+            "type": "bigint",
+            "table": "tree_nodes",
+            "default": null,
+            "not_null": false,
+            "position": 10
+        }
+    ],
+    "indexes": [
+        {
+            "name": "app_users_pkey",
+            "table": "app_users",
+            "unique": true,
+            "primary": true,
+            "definition": "CREATE UNIQUE INDEX app_users_pkey ON app_users USING btree (id)"
+        },
+        {
+            "name": "audit_entity_idx",
+            "table": "audit_log",
+            "unique": false,
+            "primary": false,
+            "definition": "CREATE INDEX audit_entity_idx ON audit_log USING btree (entity, entity_id, at DESC)"
+        },
+        {
+            "name": "audit_log_pkey",
+            "table": "audit_log",
+            "unique": true,
+            "primary": true,
+            "definition": "CREATE UNIQUE INDEX audit_log_pkey ON audit_log USING btree (id)"
+        },
+        {
+            "name": "fact_sources_pkey",
+            "table": "fact_sources",
+            "unique": true,
+            "primary": true,
+            "definition": "CREATE UNIQUE INDEX fact_sources_pkey ON fact_sources USING btree (fact_id, source_id)"
+        },
+        {
+            "name": "facts_alias_trgm_idx",
+            "table": "facts",
+            "unique": false,
+            "primary": false,
+            "definition": "CREATE INDEX facts_alias_trgm_idx ON facts USING gin ((attrs ->> 'alias'::text) gin_trgm_ops) WHERE predicate_code = 'also_known_as'::text"
+        },
+        {
+            "name": "facts_object_idx",
+            "table": "facts",
+            "unique": false,
+            "primary": false,
+            "definition": "CREATE INDEX facts_object_idx ON facts USING btree (object_id) WHERE object_id IS NOT NULL"
+        },
+        {
+            "name": "facts_pkey",
+            "table": "facts",
+            "unique": true,
+            "primary": true,
+            "definition": "CREATE UNIQUE INDEX facts_pkey ON facts USING btree (id)"
+        },
+        {
+            "name": "facts_published_idx",
+            "table": "facts",
+            "unique": false,
+            "primary": false,
+            "definition": "CREATE INDEX facts_published_idx ON facts USING btree (subject_id) WHERE status = 'published'::fact_status"
+        },
+        {
+            "name": "facts_status_idx",
+            "table": "facts",
+            "unique": false,
+            "primary": false,
+            "definition": "CREATE INDEX facts_status_idx ON facts USING btree (status)"
+        },
+        {
+            "name": "facts_subject_idx",
+            "table": "facts",
+            "unique": false,
+            "primary": false,
+            "definition": "CREATE INDEX facts_subject_idx ON facts USING btree (subject_id, predicate_code)"
+        },
+        {
+            "name": "orgs_name_idx",
+            "table": "orgs",
+            "unique": false,
+            "primary": false,
+            "definition": "CREATE INDEX orgs_name_idx ON orgs USING btree (name)"
+        },
+        {
+            "name": "orgs_name_trgm_idx",
+            "table": "orgs",
+            "unique": false,
+            "primary": false,
+            "definition": "CREATE INDEX orgs_name_trgm_idx ON orgs USING gin (name gin_trgm_ops)"
+        },
+        {
+            "name": "orgs_pkey",
+            "table": "orgs",
+            "unique": true,
+            "primary": true,
+            "definition": "CREATE UNIQUE INDEX orgs_pkey ON orgs USING btree (id)"
+        },
+        {
+            "name": "orgs_visibility_kind_idx",
+            "table": "orgs",
+            "unique": false,
+            "primary": false,
+            "definition": "CREATE INDEX orgs_visibility_kind_idx ON orgs USING btree (visibility, kind)"
+        },
+        {
+            "name": "persons_name_trgm_idx",
+            "table": "persons",
+            "unique": false,
+            "primary": false,
+            "definition": "CREATE INDEX persons_name_trgm_idx ON persons USING gin (name gin_trgm_ops)"
+        },
+        {
+            "name": "persons_pkey",
+            "table": "persons",
+            "unique": true,
+            "primary": true,
+            "definition": "CREATE UNIQUE INDEX persons_pkey ON persons USING btree (id)"
+        },
+        {
+            "name": "relation_types_pkey",
+            "table": "relation_types",
+            "unique": true,
+            "primary": true,
+            "definition": "CREATE UNIQUE INDEX relation_types_pkey ON relation_types USING btree (code)"
+        },
+        {
+            "name": "sources_pkey",
+            "table": "sources",
+            "unique": true,
+            "primary": true,
+            "definition": "CREATE UNIQUE INDEX sources_pkey ON sources USING btree (id)"
+        },
+        {
+            "name": "sources_url_idx",
+            "table": "sources",
+            "unique": false,
+            "primary": false,
+            "definition": "CREATE INDEX sources_url_idx ON sources USING btree (url) WHERE url IS NOT NULL"
+        },
+        {
+            "name": "stance_axes_pkey",
+            "table": "stance_axes",
+            "unique": true,
+            "primary": true,
+            "definition": "CREATE UNIQUE INDEX stance_axes_pkey ON stance_axes USING btree (code)"
+        },
+        {
+            "name": "stance_sources_pkey",
+            "table": "stance_sources",
+            "unique": true,
+            "primary": true,
+            "definition": "CREATE UNIQUE INDEX stance_sources_pkey ON stance_sources USING btree (stance_id, source_id)"
+        },
+        {
+            "name": "stances_party_axis_idx",
+            "table": "stances",
+            "unique": false,
+            "primary": false,
+            "definition": "CREATE INDEX stances_party_axis_idx ON stances USING btree (party_org_id, axis_code)"
+        },
+        {
+            "name": "stances_pkey",
+            "table": "stances",
+            "unique": true,
+            "primary": true,
+            "definition": "CREATE UNIQUE INDEX stances_pkey ON stances USING btree (id)"
+        }
+    ],
+    "policies": [
+        {
+            "name": "app_users_editor_read",
+            "check": null,
+            "roles": [
+                "authenticated"
+            ],
+            "table": "app_users",
+            "using": "is_editor()",
+            "command": "SELECT"
+        },
+        {
+            "name": "audit_log_editor_read",
+            "check": null,
+            "roles": [
+                "authenticated"
+            ],
+            "table": "audit_log",
+            "using": "is_editor()",
+            "command": "SELECT"
+        },
+        {
+            "name": "fact_sources_editor_read",
+            "check": null,
+            "roles": [
+                "authenticated"
+            ],
+            "table": "fact_sources",
+            "using": "is_editor()",
+            "command": "SELECT"
+        },
+        {
+            "name": "facts_editor_read",
+            "check": null,
+            "roles": [
+                "authenticated"
+            ],
+            "table": "facts",
+            "using": "is_editor()",
+            "command": "SELECT"
+        },
+        {
+            "name": "orgs_editor_read",
+            "check": null,
+            "roles": [
+                "authenticated"
+            ],
+            "table": "orgs",
+            "using": "is_editor()",
+            "command": "SELECT"
+        },
+        {
+            "name": "persons_editor_read",
+            "check": null,
+            "roles": [
+                "authenticated"
+            ],
+            "table": "persons",
+            "using": "is_editor()",
+            "command": "SELECT"
+        },
+        {
+            "name": "relation_types_editor_read",
+            "check": null,
+            "roles": [
+                "authenticated"
+            ],
+            "table": "relation_types",
+            "using": "is_editor()",
+            "command": "SELECT"
+        },
+        {
+            "name": "sources_editor_read",
+            "check": null,
+            "roles": [
+                "authenticated"
+            ],
+            "table": "sources",
+            "using": "is_editor()",
+            "command": "SELECT"
+        },
+        {
+            "name": "stance_axes_editor_read",
+            "check": null,
+            "roles": [
+                "authenticated"
+            ],
+            "table": "stance_axes",
+            "using": "is_editor()",
+            "command": "SELECT"
+        },
+        {
+            "name": "stance_sources_editor_read",
+            "check": null,
+            "roles": [
+                "authenticated"
+            ],
+            "table": "stance_sources",
+            "using": "is_editor()",
+            "command": "SELECT"
+        },
+        {
+            "name": "stances_editor_read",
+            "check": null,
+            "roles": [
+                "authenticated"
+            ],
+            "table": "stances",
+            "using": "is_editor()",
+            "command": "SELECT"
+        }
+    ],
+    "triggers": [
+        {
+            "name": "audit_log_no_update",
+            "table": "audit_log",
+            "definition": "CREATE TRIGGER audit_log_no_update BEFORE DELETE OR UPDATE ON audit_log FOR EACH ROW EXECUTE FUNCTION audit_log_append_only()"
+        },
+        {
+            "name": "facts_audit",
+            "table": "facts",
+            "definition": "CREATE TRIGGER facts_audit AFTER INSERT OR UPDATE ON facts FOR EACH ROW EXECUTE FUNCTION facts_audit()"
+        },
+        {
+            "name": "facts_touch",
+            "table": "facts",
+            "definition": "CREATE TRIGGER facts_touch BEFORE UPDATE ON facts FOR EACH ROW EXECUTE FUNCTION touch_updated_at()"
+        },
+        {
+            "name": "orgs_touch",
+            "table": "orgs",
+            "definition": "CREATE TRIGGER orgs_touch BEFORE UPDATE ON orgs FOR EACH ROW EXECUTE FUNCTION touch_updated_at()"
+        },
+        {
+            "name": "persons_touch",
+            "table": "persons",
+            "definition": "CREATE TRIGGER persons_touch BEFORE UPDATE ON persons FOR EACH ROW EXECUTE FUNCTION touch_updated_at()"
+        },
+        {
+            "name": "stance_sources_keep_one",
+            "table": "stance_sources",
+            "definition": "CREATE CONSTRAINT TRIGGER stance_sources_keep_one AFTER DELETE ON stance_sources DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION guard_stance_source_delete()"
+        },
+        {
+            "name": "stances_check_value",
+            "table": "stances",
+            "definition": "CREATE TRIGGER stances_check_value BEFORE INSERT OR UPDATE ON stances FOR EACH ROW EXECUTE FUNCTION check_stance_value()"
+        },
+        {
+            "name": "stances_require_source",
+            "table": "stances",
+            "definition": "CREATE CONSTRAINT TRIGGER stances_require_source AFTER INSERT OR UPDATE ON stances DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION require_stance_source()"
+        },
+        {
+            "name": "stances_touch",
+            "table": "stances",
+            "definition": "CREATE TRIGGER stances_touch BEFORE UPDATE ON stances FOR EACH ROW EXECUTE FUNCTION touch_updated_at()"
+        }
+    ],
+    "functions": [
+        {
+            "acl": [
+                {
+                    "grantee": "PUBLIC",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "anon",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "",
+            "name": "audit_log_append_only",
+            "config": [
+            ],
+            "result": "trigger",
+            "volatility": "v",
+            "security_definer": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "PUBLIC",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "anon",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "",
+            "name": "check_stance_value",
+            "config": [
+            ],
+            "result": "trigger",
+            "volatility": "v",
+            "security_definer": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "",
+            "name": "ensure_app_user",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "void",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "p_fact uuid, p_sources jsonb, p_no_source boolean",
+            "name": "entry_sources",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "void",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "",
+            "name": "facts_audit",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "trigger",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "p_object_id uuid",
+            "name": "facts_for",
+            "config": [
+                "search_path=public"
+            ],
+            "result": "jsonb",
+            "volatility": "s",
+            "security_definer": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "PUBLIC",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "anon",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "",
+            "name": "guard_stance_source_delete",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "trigger",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "PUBLIC",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "anon",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "",
+            "name": "is_editor",
+            "config": [
+            ],
+            "result": "boolean",
+            "volatility": "s",
+            "security_definer": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "p_from uuid, p_into uuid",
+            "name": "merge_source",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "void",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "p_url text",
+            "name": "normalize_url",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "text",
+            "volatility": "i",
+            "security_definer": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "p_candidates uuid[], p_source_id uuid, p_decision text",
+            "name": "record_merge_decision",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "bigint",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "PUBLIC",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "anon",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "",
+            "name": "require_stance_source",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "trigger",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "p_q text",
+            "name": "search_entities",
+            "config": [
+                "search_path=public, extensions, pg_temp"
+            ],
+            "result": "TABLE(entity_kind text, entity_id uuid, name text, matched_alias text, rank real)",
+            "volatility": "s",
+            "security_definer": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "p_fact uuid, p_status text, p_reason text",
+            "name": "set_fact_status",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "void",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "p_stance uuid",
+            "name": "stance_has_source",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "boolean",
+            "volatility": "s",
+            "security_definer": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "p_fact uuid",
+            "name": "submit_fact",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "void",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "PUBLIC",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "anon",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "",
+            "name": "touch_updated_at",
+            "config": [
+            ],
+            "result": "trigger",
+            "volatility": "v",
+            "security_definer": false
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "payload jsonb",
+            "name": "upsert_fact",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "uuid",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "payload jsonb",
+            "name": "upsert_org",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "uuid",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "payload jsonb",
+            "name": "upsert_person",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "uuid",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "payload jsonb",
+            "name": "upsert_relation_type",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "text",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "payload jsonb",
+            "name": "upsert_source",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "uuid",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "payload jsonb",
+            "name": "upsert_stance",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "uuid",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "payload jsonb",
+            "name": "upsert_stance_axis",
+            "config": [
+                "search_path=pg_catalog, public, pg_temp"
+            ],
+            "result": "text",
+            "volatility": "v",
+            "security_definer": true
+        },
+        {
+            "acl": [
+                {
+                    "grantee": "PUBLIC",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "anon",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "authenticated",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "postgres",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                },
+                {
+                    "grantee": "service_role",
+                    "grantable": false,
+                    "privilege": "EXECUTE"
+                }
+            ],
+            "args": "",
+            "name": "uuidv7",
+            "config": [
+            ],
+            "result": "uuid",
+            "volatility": "v",
+            "security_definer": false
+        }
+    ],
+    "extensions": [
+        {
+            "name": "pg_trgm",
+            "schema": "extensions",
+            "version": "1.6"
+        }
+    ],
+    "constraints": [
+        {
+            "name": "app_users_id_fkey",
+            "type": "f",
+            "table": "app_users",
+            "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+            "name": "app_users_pkey",
+            "type": "p",
+            "table": "app_users",
+            "definition": "PRIMARY KEY (id)"
+        },
+        {
+            "name": "audit_log_actor_id_fkey",
+            "type": "f",
+            "table": "audit_log",
+            "definition": "FOREIGN KEY (actor_id) REFERENCES app_users(id)"
+        },
+        {
+            "name": "audit_log_pkey",
+            "type": "p",
+            "table": "audit_log",
+            "definition": "PRIMARY KEY (id)"
+        },
+        {
+            "name": "fact_sources_fact_id_fkey",
+            "type": "f",
+            "table": "fact_sources",
+            "definition": "FOREIGN KEY (fact_id) REFERENCES facts(id) ON DELETE CASCADE"
+        },
+        {
+            "name": "fact_sources_pkey",
+            "type": "p",
+            "table": "fact_sources",
+            "definition": "PRIMARY KEY (fact_id, source_id)"
+        },
+        {
+            "name": "fact_sources_source_id_fkey",
+            "type": "f",
+            "table": "fact_sources",
+            "definition": "FOREIGN KEY (source_id) REFERENCES sources(id) ON DELETE RESTRICT"
+        },
+        {
+            "name": "facts_amount_check",
+            "type": "c",
+            "table": "facts",
+            "definition": "CHECK (amount IS NULL OR amount >= 0::numeric AND amount <= 100::numeric)"
+        },
+        {
+            "name": "facts_amount_scope",
+            "type": "c",
+            "table": "facts",
+            "definition": "CHECK (amount IS NULL OR predicate_code = 'controlled_by'::text)"
+        },
+        {
+            "name": "facts_created_by_fkey",
+            "type": "f",
+            "table": "facts",
+            "definition": "FOREIGN KEY (created_by) REFERENCES app_users(id)"
+        },
+        {
+            "name": "facts_end_precision",
+            "type": "c",
+            "table": "facts",
+            "definition": "CHECK (end_precision = 'unknown'::date_precision AND end_date IS NULL OR end_precision <> 'unknown'::date_precision AND end_date IS NOT NULL)"
+        },
+        {
+            "name": "facts_object_kind_check",
+            "type": "c",
+            "table": "facts",
+            "definition": "CHECK (object_kind = ANY (ARRAY['org'::text, 'person'::text]))"
+        },
+        {
+            "name": "facts_object_pair",
+            "type": "c",
+            "table": "facts",
+            "definition": "CHECK (object_kind IS NULL AND object_id IS NULL OR object_kind IS NOT NULL AND object_id IS NOT NULL)"
+        },
+        {
+            "name": "facts_period_order",
+            "type": "c",
+            "table": "facts",
+            "definition": "CHECK (start_date IS NULL OR end_date IS NULL OR start_date < end_date)"
+        },
+        {
+            "name": "facts_pkey",
+            "type": "p",
+            "table": "facts",
+            "definition": "PRIMARY KEY (id)"
+        },
+        {
+            "name": "facts_predicate_code_fkey",
+            "type": "f",
+            "table": "facts",
+            "definition": "FOREIGN KEY (predicate_code) REFERENCES relation_types(code)"
+        },
+        {
+            "name": "facts_qualifier_needs_unknown",
+            "type": "c",
+            "table": "facts",
+            "definition": "CHECK (qualifier <> 'unknown'::certainty OR start_date IS NULL AND end_date IS NULL)"
+        },
+        {
+            "name": "facts_revision_of_fkey",
+            "type": "f",
+            "table": "facts",
+            "definition": "FOREIGN KEY (revision_of) REFERENCES facts(id)"
+        },
+        {
+            "name": "facts_start_precision",
+            "type": "c",
+            "table": "facts",
+            "definition": "CHECK (start_precision = 'unknown'::date_precision AND start_date IS NULL OR start_precision <> 'unknown'::date_precision AND start_date IS NOT NULL)"
+        },
+        {
+            "name": "facts_subject_kind_check",
+            "type": "c",
+            "table": "facts",
+            "definition": "CHECK (subject_kind = ANY (ARRAY['org'::text, 'person'::text]))"
+        },
+        {
+            "name": "orgs_country_code_check",
+            "type": "c",
+            "table": "orgs",
+            "definition": "CHECK (country_code ~ '^[A-Z]{2}$'::text)"
+        },
+        {
+            "name": "orgs_dissolved_precision",
+            "type": "c",
+            "table": "orgs",
+            "definition": "CHECK (dissolved_precision = 'unknown'::date_precision AND dissolved_date IS NULL OR dissolved_precision <> 'unknown'::date_precision AND dissolved_date IS NOT NULL)"
+        },
+        {
+            "name": "orgs_founded_precision",
+            "type": "c",
+            "table": "orgs",
+            "definition": "CHECK (founded_precision = 'unknown'::date_precision AND founded_date IS NULL OR founded_precision <> 'unknown'::date_precision AND founded_date IS NOT NULL)"
+        },
+        {
+            "name": "orgs_name_check",
+            "type": "c",
+            "table": "orgs",
+            "definition": "CHECK (btrim(name) <> ''::text)"
+        },
+        {
+            "name": "orgs_pkey",
+            "type": "p",
+            "table": "orgs",
+            "definition": "PRIMARY KEY (id)"
+        },
+        {
+            "name": "persons_birth_precision",
+            "type": "c",
+            "table": "persons",
+            "definition": "CHECK (birth_precision = 'unknown'::date_precision AND birth_date IS NULL OR birth_precision <> 'unknown'::date_precision AND birth_date IS NOT NULL)"
+        },
+        {
+            "name": "persons_country_code_check",
+            "type": "c",
+            "table": "persons",
+            "definition": "CHECK (country_code ~ '^[A-Z]{2}$'::text)"
+        },
+        {
+            "name": "persons_death_precision",
+            "type": "c",
+            "table": "persons",
+            "definition": "CHECK (death_precision = 'unknown'::date_precision AND death_date IS NULL OR death_precision <> 'unknown'::date_precision AND death_date IS NOT NULL)"
+        },
+        {
+            "name": "persons_name_check",
+            "type": "c",
+            "table": "persons",
+            "definition": "CHECK (btrim(name) <> ''::text)"
+        },
+        {
+            "name": "persons_pkey",
+            "type": "p",
+            "table": "persons",
+            "definition": "PRIMARY KEY (id)"
+        },
+        {
+            "name": "relation_types_code_check",
+            "type": "c",
+            "table": "relation_types",
+            "definition": "CHECK (code ~ '^[a-z][a-z0-9_]*$'::text)"
+        },
+        {
+            "name": "relation_types_parent_end_check",
+            "type": "c",
+            "table": "relation_types",
+            "definition": "CHECK (parent_end = ANY (ARRAY['subject'::text, 'object'::text]))"
+        },
+        {
+            "name": "relation_types_pkey",
+            "type": "p",
+            "table": "relation_types",
+            "definition": "PRIMARY KEY (code)"
+        },
+        {
+            "name": "sources_pkey",
+            "type": "p",
+            "table": "sources",
+            "definition": "PRIMARY KEY (id)"
+        },
+        {
+            "name": "sources_title_check",
+            "type": "c",
+            "table": "sources",
+            "definition": "CHECK (btrim(title) <> ''::text)"
+        },
+        {
+            "name": "sources_url_check",
+            "type": "c",
+            "table": "sources",
+            "definition": "CHECK (url IS NULL OR url ~ '^https?://'::text)"
+        },
+        {
+            "name": "stance_axes_code_check",
+            "type": "c",
+            "table": "stance_axes",
+            "definition": "CHECK (code ~ '^[a-z][a-z0-9_]*$'::text)"
+        },
+        {
+            "name": "stance_axes_pkey",
+            "type": "p",
+            "table": "stance_axes",
+            "definition": "PRIMARY KEY (code)"
+        },
+        {
+            "name": "stance_axes_scale",
+            "type": "c",
+            "table": "stance_axes",
+            "definition": "CHECK (scale_min < scale_max)"
+        },
+        {
+            "name": "stance_sources_keep_one",
+            "type": "t",
+            "table": "stance_sources",
+            "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+            "name": "stance_sources_pkey",
+            "type": "p",
+            "table": "stance_sources",
+            "definition": "PRIMARY KEY (stance_id, source_id)"
+        },
+        {
+            "name": "stance_sources_source_id_fkey",
+            "type": "f",
+            "table": "stance_sources",
+            "definition": "FOREIGN KEY (source_id) REFERENCES sources(id)"
+        },
+        {
+            "name": "stance_sources_stance_id_fkey",
+            "type": "f",
+            "table": "stance_sources",
+            "definition": "FOREIGN KEY (stance_id) REFERENCES stances(id) ON DELETE CASCADE"
+        },
+        {
+            "name": "stances_axis_code_fkey",
+            "type": "f",
+            "table": "stances",
+            "definition": "FOREIGN KEY (axis_code) REFERENCES stance_axes(code)"
+        },
+        {
+            "name": "stances_end_precision",
+            "type": "c",
+            "table": "stances",
+            "definition": "CHECK (end_precision = 'unknown'::date_precision AND end_date IS NULL OR end_precision <> 'unknown'::date_precision AND end_date IS NOT NULL)"
+        },
+        {
+            "name": "stances_party_org_id_fkey",
+            "type": "f",
+            "table": "stances",
+            "definition": "FOREIGN KEY (party_org_id) REFERENCES orgs(id)"
+        },
+        {
+            "name": "stances_pkey",
+            "type": "p",
+            "table": "stances",
+            "definition": "PRIMARY KEY (id)"
+        },
+        {
+            "name": "stances_require_source",
+            "type": "t",
+            "table": "stances",
+            "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+            "name": "stances_start_precision",
+            "type": "c",
+            "table": "stances",
+            "definition": "CHECK (start_precision = 'unknown'::date_precision AND start_date IS NULL OR start_precision <> 'unknown'::date_precision AND start_date IS NOT NULL)"
+        },
+        {
+            "name": "stances_target_org_id_fkey",
+            "type": "f",
+            "table": "stances",
+            "definition": "FOREIGN KEY (target_org_id) REFERENCES orgs(id)"
+        }
+    ],
+    "role_settings": [
+        {
+            "role": "anon",
+            "settings": [
+                "statement_timeout=5s"
+            ]
+        },
+        {
+            "role": "authenticated",
+            "settings": [
+                "statement_timeout=5s"
+            ]
+        }
+    ]
+}

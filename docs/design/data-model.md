@@ -99,17 +99,21 @@ stateDiagram-v2
 `make migrate FILE=... ENV=dev|prod`（[DR-0010](../decisions/0010-migrations-exact-bytes-script.md)）：脚本把
 **文件原始字节**放进一次无参数 `execute()`，由迁移文件自己持有 `begin/commit`；无事务控制的旧文件由脚本
 用**同一连接上的独立 `BEGIN`/`COMMIT` 语句**包裹，文件字节仍只执行一次，`sha256_applied` 只覆盖该字节，
-回执记 `wrapped: true` 且两个 hash 相等；部分应用记 `failed_after`，不自动重试。脚本拒绝未提交/未跟踪/CRLF/BOM
-文件，`ENV=prod` 在 T-023b 前拒绝。
+回执记 `wrapped: true` 且两个 hash 相等。2026-12-06 在 dev 实测：无事务文件、显式包裹、自带事务中途失败都整段回滚；
+只有自带事务在 `commit;` 之后失败才会留下已提交部分（回执 `rolled_back=false`）。失败记 `failed_after`，不自动重试。
+脚本硬拒绝目标文件不是 HEAD blob、`supabase/migrations/` 有未提交/未跟踪文件、CRLF/BOM；其余仓库改动只记入回执，`ENV=prod` 在 T-023b 前拒绝。
 SQL 编辑器粘贴 + 命名查询 `meta-pedigree-dev:000N_<name>` 保留为 Dashboard 不可用时的回退，必须按同一
 字段记录；没有 `sha256_applied` 的“已贴”不是回执。CI 与前端永不读取 `SUPABASE_DB_URL`。种子数据由
 `seed/importer.py` 校验后经 PostgREST + service_role 导入，校验规则与本节 CHECK 一一对应
 （`make seed-dry` 不需要网络）。
 
-**回执字段（T-023a）**：`version`、`name`、`hash`、`git_blob_sha`、`git_commit`、`sha256_file`、
-`sha256_applied`、`wrapped`、`env`、`project_ref`、`applied_at`、`actor`、`route`、`status`、
-`failed_after`、`drift`。`sha256_applied` 可为 null，`status` 为 `ok|failed|unproven`；两者不同只允许
-`failed`。机器记录在 `supabase/receipts/<env>.jsonl`（追加式），本表只留人读摘要；`sha256_file` 与
+**回执字段（T-023a）**：`version`、`name`、`hash`（= `sha256_file`）、`git_blob_sha`、`git_commit`、
+`sha256_file`、`sha256_applied`、`wrapped`、`env`、`project_ref`、`pooler`、`applied_at`、`actor`、
+`route`、`status`、`failed_after`、`rolled_back`、`tree_dirty`、`dirty_outside_supabase`、`drift`。
+`sha256_applied` 可为 null，`status` 为 `ok|failed|unproven`；两者不同只允许 `failed`。`failed_after`
+是服务端错误对象（`sqlstate`、`position_chars`、`position_bytes`、`line`、`column`、`message`），不是语句序号；
+`rolled_back` 为 `true|false|null`（null=未知，连接已断）。`tree_dirty` 只记录仓库其余改动，硬拒绝范围是
+目标文件与 HEAD 一致、`supabase/migrations/` 无未提交/未跟踪文件，不再因 `.advisor/` 等无关文件阻塞。机器记录在 `supabase/receipts/<env>.jsonl`（追加式），本表只留人读摘要；`sha256_file` 与
 `sha256_applied` 不同即不是成功回执。2026-12-06 以前的 dev 行按当时的命名查询回执或显式 `unproven`
 记录，不追溯补 hash；`0014` 的 `unproven` 只进本表，`dev.jsonl` 从第一次脚本应用开始，不手工补写。
 
@@ -129,7 +133,8 @@ SQL 编辑器粘贴 + 命名查询 `meta-pedigree-dev:000N_<name>` 保留为 Das
 | `0008_detail_contract` | T-010 | `facts_for(uuid)`（一次成型的 fact JSON：status、conflict_key、两端可见性门禁、来源 author/page/published_at/accessed_at/locator）+ `org_detail` 改为调用它；同时收 `disputed` | 否，新增函数 + 视图重定义（已应用 2026-11-25） | SQL editor | `meta-pedigree-dev:0008_detail_contract`（已贴；`role_table_grants`：authenticated 对三视图均仅 SELECT，anon 0 行） | — | drop/create 视图与函数授权：revoke anon、authenticated SELECT-only；函数 execute 只给 authenticated/service_role；`views-probe` 继续断言 anon 401 |
 | `0009_person_detail` | T-024 | `facts_for(uuid)` 增出 `attrs`（注册表类型字段，角色职位在 `attrs.role`）；`person_detail` 视图 = 1 个公开人物 + published/disputed fact JSON（与 `org_detail` 同一成型表达式） | 否，函数替换 + 新增视图（CR-012） | SQL editor | `meta-pedigree-dev:0009_person_detail`（已贴 2026-12-04；重复执行报 `42P07`，事务回滚，状态不变；`role_table_grants`：authenticated 对 `person_detail` 仅 SELECT、anon 0 行、两视图 `security_invoker=true`；`facts_for` ACL = postgres/authenticated/service_role，无 anon/PUBLIC） | — | `create or replace function` 保留 execute 授权（不得 drop）；新视图触发 default privileges → revoke anon、authenticated SELECT-only；`views-probe` 断言 anon 401 + authenticated 200，并断言非空 `attrs.role` 与 ≥2 条有日期的 `worked_at` |
 | `0010_relation_edges` | T-012 | 全部已发布、public 的 org→org 关系（含非谱系类型），保留原始 subject/object、注册表 `label_zh`/`label_en`/`implied_parent` 与日期（CR-014 路线 A） | 否，新增视图 | SQL editor | `meta-pedigree-dev:0010_relation_edges`（已贴 2026-12-04；`role_table_grants`：authenticated 仅 SELECT、anon 0 行、视图 `security_invoker=true`；postgres/service_role 为 owner/服务角色权限） | — | 新视图触发 default privileges → 同文件 revoke anon、authenticated SELECT-only；`views-probe` 断言 anon 401 / authenticated 200、形状、行数 ≥ `tree_edges`、无重复 `fact_id`、至少一条非谱系行（当前种子 7 行）；`security_invoker` 保留基表 RLS |
-| `0014_party_provenance`（文件已写 2026-12-05；dev 已应用但 `unproven`） | T-017a | `org_kind` 增 `party`；`sources.licence`（NFR-008/BUG-004，backfill `unknown`）；`stance_sources`（唯一约束 + RLS + 仅 authenticated SELECT）；deferred constraint“published stance 必须有来源”+ 删除最后来源的保护；`upsert_stance` 保持 `(jsonb)` 并同事务写 `sources[]`；`upsert_source` 接受 `licence`；`left_right` 无引用时删除 | 是（enum + 列 + 新表 + 触发器 + 函数替换） | psycopg one-off（dev）/ T-023b 全量重放（prod） | `unproven`：应用时 `begin/commit` 被剥，无干净回执（`changes.md` T-017a） | — | 只能做 DDL，**不得在同一事务里使用新 enum 值**；新表 revoke anon/authenticated 后仅 grant authenticated SELECT；`stance_has_source` 只给 authenticated；函数 revoke public/anon 后 grant authenticated；`role_table_grants` 回执 + anon 401 + “无来源 published 立场被拒”可失败断言 |
+| `0014_party_provenance`（文件已写 2026-12-05；dev 已应用但 `unproven`） | T-017a | `org_kind` 增 `party`；`sources.licence`（NFR-008/BUG-004，backfill `unknown`）；`stance_sources`（唯一约束 + RLS + 仅 authenticated SELECT）；deferred constraint“published stance 必须有来源”+ 删除最后来源的保护；`upsert_stance` 保持 `(jsonb)` 并同事务写 `sources[]`；`upsert_source` 接受 `licence`；`left_right` 无引用时删除 | 是（enum + 列 + 新表 + 触发器 + 函数替换） | psycopg one-off（dev）/ T-023b 全量重放（prod） | `unproven`：应用时 `begin/commit` 被剥，无干净回执（`changes.md` T-017a）；2026-12-06 的 live catalog 与 0001…0015 空库重放报告一致（目录等价，**不等于** hash 回执） | — | 只能做 DDL，**不得在同一事务里使用新 enum 值**；新表 revoke anon/authenticated 后仅 grant authenticated SELECT；`stance_has_source` 只给 authenticated；函数 revoke public/anon 后 grant authenticated；`role_table_grants` 回执 + anon 401 + “无来源 published 立场被拒”可失败断言 |
+| `0015_role_timeout`（T-023a） | T-023a | `anon`/`authenticated` 的 `statement_timeout=5s`；dev 原有平台值 3s/8s 无迁移文件拥有（R-007），由本文件显式化 | 否（角色级设置） | `make migrate`（DR-0010；T-023a 首个真实回执） | `ok` 2026-12-06：`wrapped=false`，两 hash 相等，`pooler=true`，`drift=clean`（separate `make schema-drift` run） | — | 只改角色级设置；无表/视图/函数 ACL |
 
 **2026-11-15 漂移核查（CR-006）**：`role_table_grants` 显示 `anon` 对三个视图都有 SELECT 及写权限、
 `authenticated` 对视图是 ALL——来源是 Supabase default privileges（`public` 新建对象默认全授权），
@@ -138,8 +143,9 @@ SQL 编辑器粘贴 + 命名查询 `meta-pedigree-dev:000N_<name>` 保留为 Das
 
 **迁移编号只在本台账分配**；其他文档按名字引用（`write_rpc`、`search`），不写数字。
 PGlite 的 `make sql-check` 从空库重放并生成提交版 `supabase/schema-report.txt`；`make schema-drift`
-把线上 `pg_catalog` 与报告比对。PGlite 版本必须精确 pin 并在报告头打印；0.2.x 是 PostgreSQL 16，
-0.3.x 是 17，优先选带真实 `pg_trgm` 的 16 线，否则在 DR-0010 记录选 17 的理由。报告是模型而不是平台证明。
+把线上 `pg_catalog` 与报告比对。已 pin `@electric-sql/pglite@0.2.17`（PostgreSQL 16.4，真实 `pg_trgm` 1.6），
+报告头打印包版本、`select version()` 与 `pg_trgm.extversion`。报告是模型而不是平台证明；PG 17 的 `MAINTAIN`
+与 `extensions.` 限定已在报告查询中归一化。
 复核触发条件以 DR-0006 §Revisit triggers 为准；本文件不复述。
 
 ## Keys

@@ -1,20 +1,21 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- 2026-12-06 Stage 5. Owner chose route **A**; DR-0010 + CR-019 merged (PR #39); T-018 merged (#35).
-  T-023a is Next; no code/DDL applied.
-- `.advisor/sql-lessons.md` first review returned **change** (D1–D12). This delta applies all twelve:
-  incident 3 re-sourced to T-014a reviews + probes (PGlite claim marked unreproducible); wrap defined
-  as a separate `BEGIN`/`COMMIT` statement with equal hashes; count corrected to 4 unwrapped files
-  (`0001`–`0004`); double hash limited to editor/history with `git_blob_sha` + drift as script-route
-  evidence; non-clean drift → numbered repair migration; deps pinned; three grant mechanisms; PG
-  version pinned in the report header; overclaims softened; `0014` backfill only in the ledger;
-  migration-number collision added as incident 8; ADVISOR.md now names this file.
-- T-023a AC in `plan.md` updated for wrap, partial apply, receipt schema, deps, ACL preservation,
-  drift outcome and PG pin. T-023a remains Next, not implemented.
-- Evidence: `.advisor/log.md` 2026-12-06 SQL-lessons entry (D1–D12); `docs/decisions/0010`;
-  `docs/project/plan.md` T-023a; `docs/design/data-model.md` migrations.
-- Open questions: PGlite line choice (PG 16 with `pg_trgm` vs 17), `0015` first real customer.
-- Ask: none right now; delta is docs-only and T-023a starts after merge.
+- 2026-12-06 Stage 5. T-023a implemented on `feat/T-023a-exact-bytes-migrations` (PR #42); independent
+  review returned **change** on two blocking test gaps; both are now fixed, `make check` green.
+- Fixed B1: `sqlcheck/replay.mjs` now asserts direct `has_table_privilege` ACLs for every public
+  table/view — authenticated SELECT-only, anon no privileges — instead of relying on RLS-masked 42501.
+  Can-fail proven by a scratch `0099` migration granting `insert on orgs`; the replay exits 1.
+- Fixed B2: extracted `migrate.execute_bytes()` (one `execute` + separate BEGIN/COMMIT, server error
+  `failed_after`, `rolled_back`, nullable `sha256_applied`); `schema_drift` now exercises that exact path
+  on dev: unwrapped success (`wrapped=true`, equal hashes), unwrapped failure (rolled back + failed_after),
+  own-tx mid-file (rolled back), own-tx after commit (`rolled_back=false`, partial apply). Unit tests cover
+  `failure_details` and `rollback_state`; `sha256_applied` is null when BEGIN fails before a send.
+- First real receipt: `0015_role_timeout` (`wrapped=false`, both hashes equal, `pooler=true`); live
+  `schema-drift` clean. `0014` remains `unproven` by hash but catalog-equal.
+- Open: CR-020 owner approval (DR-0010 measured rollback + PG16 pin + scoped dirty guard);
+  CR-021 T-019a/b split; duplicate transaction detector in replay.mjs (non-blocking).
+- Ask: none right now; merge after re-review and green CI.
+
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
 - 2026-12-04 T-014a decisions + merge ask → advisor: **agree** on a–c, **block** on merge until exit criteria; applied probe/audit/security fixes.
@@ -47,3 +48,6 @@
 - 2026-12-06 DR-0010/T-023a plan → advisor: **change** (C1 transaction authority; C2 security/ops + CI ban; C3 receipt fields; C4 unproven 0014; C5 gate wiring; C6 PG17/PG16 + pg_trgm; C7 CR-019 split; C8 deps; C9 prod guard + 0015) → correcting docs.
 - 2026-12-06 DR-0010 + CR-019 merged (#39); T-018 merged (#35). Added `.advisor/sql-lessons.md` as the consolidated SQL-defect summary for advisor review before T-023a.
 - 2026-12-06 SQL-lessons delta → advisor **change** (D1–D12) → applied all twelve to `.advisor/sql-lessons.md`, DR-0010, plan T-023a, data-model and ADVISOR.md.
+- 2026-12-06 Cloudflare Pages next-step question → advisor: **change** (stay T-023a; split T-019a/b; direct wrangler + two builds).
+- 2026-12-06 T-023a implementation plan → advisor: **change** (C1–C9) → measured rollback probe first; no 0011 re-apply; `failed_after` object; scoped dirty guard; pooler/ref fields; pin verification; DR-0010 corrections proposed.
+- 2026-12-06 T-023a review #42 → change (ACL assertions RLS-masked; applier wrapped/failure path untested) → fixed; re-review pending.
