@@ -90,7 +90,8 @@ R1 前迁移默认不经网络直连：`supabase/migrations/*.sql` 由人在控�
 - R-001 单人持有全部凭据与知识 → 已记入 risks.md，接受直到 R2 扩员。
 - 本地 R1 无 TLS（跑在 localhost）→ 不对外暴露；部署时强制 HTTPS（stage 7 检查项）。
 - R-007：TH-05 无数据库 `statement_timeout`，且 Web 端 `tree_nodes` 读取无 `.limit()`；当前只靠 `depth < 20`。
-- R-008：单一 `_headers` 同时允许 dev/prod host；T-019 生成 per-environment headers。
+  2026-12-06 owner accepted（CR-018 item 1）。
+- R-008：单一 `_headers` 同时允许 dev/prod host；T-019 生成 per-environment headers。2026-12-06 owner accepted（CR-018 item 4）。
 
 ## Auth boundary evidence (T-018)
 

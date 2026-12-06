@@ -4,7 +4,7 @@
 
 | ID | Raised by | Date | Description | Affects stage | Decision | Status |
 |---|---|---|---|---|---|---|
-| CR-018 | Agent (advisor + fresh review of PR #35) | 2026-12-06 | T-018 remediation over-claimed the log test and the probe guard; TH-05 claimed a `limit=200` the Web client does not have; prod CSP allows the dev host; AC rewrote NFR-006 clauses without a CR. | 4 plan, 5 implementation, 6 quality-review | TH-05 path A (no timeout, R-007); client/probe log scope; R-008 dual-host CSP accepted for R1; T-019 owns deployed headers/per-env CSP/12h session/1-year audit/invite record; NFR-006 link; TH erratum. | **Item 1 decided 2026-12-06; items 2–7 pending owner approval on PR #35** |
+| CR-018 | Agent (advisor + fresh review of PR #35) | 2026-12-06 | T-018 remediation over-claimed the log test and the probe guard; TH-05 claimed a `limit=200` the Web client does not have; prod CSP allows the dev host; AC rewrote NFR-006 clauses without a CR. | 4 plan, 5 implementation, 6 quality-review | TH-05 path A (no timeout, R-007); client/probe log scope; R-008 dual-host CSP accepted for R1; T-019 owns deployed headers/per-env CSP/12h session/1-year audit/invite record; NFR-006 link; TH erratum. | **Decided 2026-12-06 (owner approved PR #35; items 1–7 accepted)** |
 | CR-017 | Agent (advisor review of the environment + A/B plan) | 2026-12-05 | 测试集/产品目标已在需求里分开，但 DR-0005 仍写“一个项目”；prod 要提前承载政党数据；另要求“随时录入”（快速采集 + 批量导入）。 | 2 requirements, 3 architecture, 4 plan, 5 implementation | **DR-0008 accepted**（dev 双夹具 / prod 政党，prod 等 T-023）；`economic` 取代 `left_right`，china/us 保留；政党计入 100；`0014` = `org_kind` + `sources.licence` + `stance_sources`；A=发布式采集、B=批量导入，均 R2。 | **decided 2026-12-05 (UGcraftist)** |
 | CR-002 | UGcraftist (from T-001 round-1 review) | 2026-11-14 | T-001 implemented Python/FastAPI in `api/` while DR-0002 fixed Node 22 + Fastify + `apps/` monorepo; T-001 also dropped `db/`, `seed/` and CI from its acceptance criteria. | 3 architecture, 4 plan, 5 implementation | **DR-0004 supersedes DR-0002's runtime and repo layout (Python 3.12 + FastAPI, `api/` + `web/`); T-001 rescoped: `db/`+`seed/` move to T-002, CI becomes T-022 (blocked on a git remote).** | decided 2026-11-14 |
 | CR-001 | UGcraftist | 2026-11-14 | Solo developer with fixed dates (preview 2026-11-18, R1 2026-11-22/23). The stage-1 Must scope (20 FRs, 12 screens, incl. curation UI and three graph views) is roughly twice the realistic single-developer effort, so R1 must be re-cut. | 2 requirements, 4 plan | **B — keep the full Must scope; R1 target moves to ≈ 2026-12-13** (preview stays internal) | decided 2026-11-14 |
@@ -657,8 +657,8 @@ with `china -1`, `economic -1` and their platform source via the real browser.
   the next task; T-018 is not done.
 
 - **T-018 remediation 2026-12-06 (branch `feat/T-018-remediation`).** CR-018 item 1 records the owner decision:
-  TH-05 path A (no new migration, no false `statement_timeout` claim; the gap is R-007). Items 2–7 await owner
-  confirmation on PR #35.
+  TH-05 path A (no new migration, no false `statement_timeout` claim; the gap is R-007). Owner approved
+  items 1–7 on PR #35 (2026-12-06).
   - `seed/security_probe.mjs` + `make security-probe`: no `apikey`/`Authorization` → 401 on `tree_nodes` and
     `rpc/facts_for`; anon-key-without-Bearer → 401; invalid Bearer → 401; where a credential is presented, the
     response does not echo it. Live dev run: 4/4 401, auth inventory `2 user(s), 1 editor(s)`; paired positive
@@ -683,21 +683,19 @@ with `china -1`, `economic -1` and their platform source via the real browser.
     (owner dashboard action; the probe only proves one editor account exists; T-019 must record it). `make check`
     green (26 pytest, 135 vitest); `npm run build` + `headers-dist-check` green.
 
-## CR-018 — T-018 remediation scope: TH-05 path A, evidence boundaries, dual-host CSP (owner decision pending)
+## CR-018 — T-018 remediation scope: TH-05 path A, evidence boundaries, dual-host CSP (decided 2026-12-06)
 
 **Raised by:** agent, after the advisor's review of PR #35. Owner: UGcraftist.
 
-**Status.** Item 1 is owner-decided by the 2026-12-06 instruction "按你的顺序来" (it answered the TH-05
-A/B question). Items 2–7 are agent-recorded and **pending owner confirmation with PR #35 approval**; items 2, 3, 4
-and 7 are owner acts (narrowing the AC, accepting R-008, relying on the invite as an owner action, and
-routing the NFR-006 clauses).
+**Status.** Owner-approved 2026-12-06 on PR #35: items 1–7 are accepted. Item 1 was answered by the
+instruction "按你的顺序来"; the PR approval covers items 2–7.
 
 **Why it cannot land silently.** T-018's original AC (`plan.md:173`) said "TH-01…TH-05 mitigations present",
 but TH-05 (DoS) claimed a 5 s `statement_timeout` that does not exist. The remediation also had to decide
 what "missing token in logs absent" means when the repo holds no Supabase Management API token, and how a
 single static `_headers` file can serve both dev and prod.
 
-**Decision (item 1 owner, 2026-12-06; items 2–7 pending owner confirmation):**
+**Decision (owner, 2026-12-06; items 1–7 accepted):**
 
 1. **TH-05 = path A.** Do not add a migration. The only enforced bound is recursion (`depth < 20`);
    `limit=200` is a probe convention, and the Web tree read is unbounded. The absent database
