@@ -1,11 +1,11 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-018 merged (PR #1–#31); T-018 post-merge review is **change**; migration anti-repaste advisor verdict is **change**; T-019 blocked on credentials
-Last updated: 2026-12-06 by agent (migration advisor verdict change; owner route/timeout choices pending)
+Current stage: 5 implementation — T-001–T-018 merged (PR #1–#31); T-018 remediation on PR #35 (review pending); migration anti-repaste advisor verdict is **change**; T-019 blocked on credentials
+Last updated: 2026-12-06 by agent (T-018 remediation PR #35; TH-05 path A recorded in CR-018)
 
 ## Control
-- **Next:** T-018 remediation after the owner picks the timeout path; then DR-0010/T-023a and T-019.
-- **Blocker:** owner multiple-choice: (a) T-018 TH-05 — implement real `statement_timeout` as `0015` or correct the docs to `depth < 20` + client `limit=200` and defer; (b) migration route — scripted exact-bytes apply (DR-0010) or keep SQL Editor with hash receipts. T-019 also needs Cloudflare/prod credentials.
+- **Next:** merge PR #35 after review; then DR-0010/T-023a and T-019.
+- **Blocker:** owner approval of PR #35 (one-way: R-007/R-008 acceptance + narrowed T-018 AC, naming CR-018 items 1–7); then owner multiple-choice on the migration route — scripted exact-bytes apply (DR-0010) or keep SQL Editor with hash receipts. T-019 also needs Cloudflare/prod credentials. **Cleared:** TH-05 timeout choice is item 1 of CR-018 (path A; only `depth < 20` is enforced, no `statement_timeout`, R-007).
 - **Autonomy:** after the required independent review and green CI, merge the task PR and start the next unblocked task; stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`.
 
 ## Gates
@@ -42,7 +42,7 @@ Last updated: 2026-12-06 by agent (migration advisor verdict change; owner route
 - T-014b **merged** (PR #24, 2026-12-04, merge commit `3d15c60`): S-10 edit half + `0013_revision_chain` (applied; `relation_edges.parent_end`, revision chain with `revision_of`, `record_merge_decision`, `upsert_stance_axis`). Prefilled org/person edit (touched save; name-only preserves fields, revision on date change), editor reads of hidden rows, same-name candidates + decision audit (no destructive merge), stance tab, global audit tab, registry labels for tree edges and `parent_end`-driven network orientation. Three review rounds: change (prefill blocked, memo deps, 0013 coupling) → agree-with-changes (source/no_source, docs) → agree; final live discriminators (bare same-date 200, changed date refused without source, source attach clears the flag) + probes green; 135 vitest. Known accepted: edge classes keep a presentational map (unknown neutral); candidates/decision/stance/audit browser paths partly RPC/probe-verified.
 - T-016 **merged** (PR #26, 2026-12-04, merge commit `f6f9d1c`): states checklist — empty tree (plain causes + 重试 refetch), zero-result filter (names `f`, 清除筛选, one empty state; timeline window panel suppressed), station **操作未完成** errors with next action and tab-scoped clearing, plain default for unmapped RPC errors. Review round 1 change (error block mislabeled load failures; false "marked fields" hint; duplicate timeline empty state) → fixed; delta agree; 135 vitest; 1024 px verified.
 - 2026-12-05 **CR-017 decided / DR-0008 accepted**: dev = test environment with robot + party fixtures; prod = party dataset; **prod stays empty until T-023** replays `0001…0014`. `economic` replaces `left_right`; party rows count toward the 100-org test set; `0014_party_provenance` (org_kind `party`, `sources.licence`, `stance_sources`) is written and awaits the dev paste; A/B (quick capture / bulk import) move to R2.
-- Next action: **T-019** deploy — blocked on the Cloudflare/prod credentials named in Control; T-020/T-021/T-023 follow (T-023 before any prod paste).
+- Deploy path: **T-019** — blocked on the Cloudflare/prod credentials named in Control; T-020/T-021/T-023 follow (T-023 before any prod paste).
 - Supabase dev project: `https://gwjyptxnlhbzzzqbpwbg.supabase.co` (anon key in `web/.env.local`, gitignored). Prod project `uuujfqygazlmtmiyxnkc` is the party dataset and stays **empty until T-023** replays `0001…0014` (DR-0008).
 
 ## Open questions (blocking the current gate)
