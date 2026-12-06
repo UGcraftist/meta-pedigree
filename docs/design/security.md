@@ -94,7 +94,7 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
 - R-007：TH-05 无数据库 `statement_timeout`，且 Web 端 `tree_nodes` 读取无 `.limit()`；当前只靠 `depth < 20`。
   2026-12-06 owner accepted（CR-018 item 1）。
 - R-008：单一 `_headers` 同时允许 dev/prod host。**T-019a** 已改为 per-environment 模板（dev 产物只允许 dev host）；风险缩窄到 prod 构建，直到 **T-019b** 用部署响应证明 prod-only `connect-src`。2026-12-06 owner accepted（CR-018 item 4）。
-- R-009（T-019a 预览暴露面）：`https://preview.meta-pedigree.pages.dev` 对任何拿到 URL 的人可达；R1 仍是登录工具，控制是登录门 + RLS + anon 权限已收回，不把“URL 不公开”当控制。2026-12-06 owner approved T-019a；未加 Cloudflare Access，R2 公开站前重评。
+- R-009（T-019a 预览暴露面）：`https://preview.meta-pedigree.pages.dev` 对任何拿到 URL 的人可达；R1 仍是登录工具，控制是登录门 + RLS + anon 权限已收回，不把“URL 不公开”当控制。记录于 CR-021 的 T-019a（owner 2026-12-06 批准拆分；公开预览暴露面随两向预览一起记录）；未加 Cloudflare Access，R2 公开站前重评。
 
 ## Auth boundary evidence (T-018)
 

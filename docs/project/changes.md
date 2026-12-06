@@ -870,4 +870,19 @@ left `https://meta-pedigree.pages.dev` at 404 (from 522, never 200).
 branch `master`, preview alias `preview.meta-pedigree.pages.dev`. R-008 is
 narrowed to the prod build (T-019b proves the deployed prod response); R-009
 records that the preview URL is publicly reachable and the controls are the
-login gate, RLS and revoked anon grants. No prod credential was read.
+login gate, RLS and revoked anon grants. No prod **Supabase** credential was
+read and no production-branch deploy was made; the Cloudflare token is
+account-scoped Pages:Edit and could deploy prod, so the branch guard and the
+prod-alias tripwire are the controls.
+
+**Review:** independent review at `a5bd8d2` (2026-12-06) returned **agree**; no
+blocking finding. The reviewer re-ran `make check` (46 pytest / 135 vitest /
+sql-check 14), `headers-dist-check` (`ENV` missing / `ENV=prod` mismatch both
+exit 2), the dist-env guard, a `/tmp` copy of the header can-fail (3 red) and
+the two-artifact build, `curl -I` on preview (six headers, dev-only CSP) and
+prod (404), and the branch guard (`master` exit 2, `preview` exit 0). Should-fix
+items applied before merge: the stale README command, the "no prod credential"
+wording (the Cloudflare token is account-scoped Pages:Edit), the token export
+moved to the `wrangler` command only, the prod-alias status check made
+fail-closed, and R-009's attribution narrowed to CR-021. Nit: the verifier
+reads the branch alias, not the deployment id; every preview build is dev-backed.

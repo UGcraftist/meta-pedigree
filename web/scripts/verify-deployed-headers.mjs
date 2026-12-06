@@ -2,6 +2,10 @@
 /*
  * Verify the deployed Pages response against the committed template. This is
  * the deployed-response evidence T-018 deliberately left to T-019a/b.
+ *
+ * Scope: this reads the branch alias, not the deployment id printed by
+ * wrangler. Every preview build is dev-backed, so a stale preview deployment
+ * would still have to serve the dev-only CSP; T-019b will pin the prod proof.
  */
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'

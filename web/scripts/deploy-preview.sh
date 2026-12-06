@@ -49,7 +49,6 @@ assert_preview_branch "$BRANCH"
 
 CLOUDFLARE_API_TOKEN="${CLOUDFLARE_API_TOKEN:-$(read_env CLOUDFLARE_API_TOKEN)}"
 CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-$(read_env CLOUDFLARE_ACCOUNT_ID)}"
-export CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
 
 : "${CLOUDFLARE_API_TOKEN:?CLOUDFLARE_API_TOKEN is not set in the environment or local .env}"
 : "${CLOUDFLARE_ACCOUNT_ID:?CLOUDFLARE_ACCOUNT_ID is not set in the environment or local .env}"
@@ -69,19 +68,34 @@ make -s headers-dist-check ENV=dev
 node web/scripts/check-dist-env.mjs dev
 
 PROD_URL="https://${PROJECT}.pages.dev"
-PROD_STATUS_BEFORE="$(curl -sS -o /dev/null -w '%{http_code}' "$PROD_URL" || true)"
+PROD_STATUS_BEFORE="$(curl -sS -o /dev/null -w '%{http_code}' "$PROD_URL")" || {
+  echo "could not determine $PROD_URL status; refusing to deploy" >&2
+  exit 2
+}
+case "$PROD_STATUS_BEFORE" in
+  [0-9][0-9][0-9]) ;;
+  *) echo "unexpected $PROD_URL status: $PROD_STATUS_BEFORE" >&2; exit 2 ;;
+esac
 if [ "$PROD_STATUS_BEFORE" = "200" ]; then
   echo "$PROD_URL is already serving 200; refuse to touch it from the preview task" >&2
   exit 2
 fi
 
 echo "deploying dev-backed preview branch '$BRANCH' to Pages project '$PROJECT'"
+export CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
 npx --yes wrangler@4.171.0 pages deploy web/dist \
   --project-name "$PROJECT" \
   --branch "$BRANCH" \
   --commit-dirty=true
 
-PROD_STATUS_AFTER="$(curl -sS -o /dev/null -w '%{http_code}' "$PROD_URL" || true)"
+PROD_STATUS_AFTER="$(curl -sS -o /dev/null -w '%{http_code}' "$PROD_URL")" || {
+  echo "could not determine $PROD_URL status after deploy" >&2
+  exit 2
+}
+case "$PROD_STATUS_AFTER" in
+  [0-9][0-9][0-9]) ;;
+  *) echo "unexpected $PROD_URL status after deploy: $PROD_STATUS_AFTER" >&2; exit 2 ;;
+esac
 if [ "$PROD_STATUS_AFTER" = "200" ]; then
   echo "$PROD_URL started serving 200 during the preview deploy; T-019b must own production" >&2
   exit 2
