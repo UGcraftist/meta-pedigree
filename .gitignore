@@ -14,6 +14,9 @@ web/dist/
 build/*
 !build/.gitkeep
 
+# Local logical backups (never commit prod data)
+backups/
+
 # Local reference material (external example projects), not part of this repo
 ref/
 

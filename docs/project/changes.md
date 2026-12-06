@@ -4,6 +4,9 @@
 
 | ID | Raised by | Date | Description | Affects stage | Decision | Status |
 |---|---|---|---|---|---|---|
+| CR-024 | Agent (T-019b editor provisioning) | 2026-12-06 | T-019b's AC says "invite actor/date", but the actual Auth account is a directly-created confirmed email user: `invited_at` and `confirmation_sent_at` are null, and no mail was sent. Calling it an invite would be false. | 4 plan, 5 implementation | Record the actual route as **provisioning actor/date**, not invite. Prod editor `editor@meta-pedigree.dev` was provisioned by owner UGcraftist on 2026-12-06T23:23:37Z (18:23:37 EST), confirmed 28 ms later; the agent set `app_metadata.role='editor'`. Reword the T-019b row and its AC bullet; no auth-model, code or permission change. No mailbox is required. | **Decided 2026-12-06 (UGcraftist: "操作人是我", matching the account timestamp)** |
+| CR-025 | Agent (T-019b audit interpretation) | 2026-12-06 | T-019b requires "1-year audit" but does not say whether that means the `audit_log` table or Supabase platform logs; Free platform logs retain only ~1 day. | 4 plan, 5 implementation | **Owner chose A**: "1-year audit" means the `audit_log` table, not platform logs. The table is append-only with no TTL/purge job; retention is indefinite (≥1 year). Correct `data-model.md` from "2 年" to "≥1 年（无自动删除）"; do not claim platform-log retention. No Pro upgrade or residual. | **Decided 2026-12-06 (UGcraftist: "A")** |
+| CR-023 | Agent (T-019b backup choice; owner chose B) | 2026-12-06 | Supabase Free has **no automatic daily backups**; the T-019b AC requires a configured daily backup. | 4 plan, 5 implementation | **Owner chose B**: keep Free, accept the manual-backup residual (R-010), provide `make backup-prod` (dockerized `pg_dump` 17), document the daily operator run + restore + idle-pause runbook, and amend T-019b's backup bullet. No automatic-backup claim. | **Decided 2026-12-06 (UGcraftist: "B")** |
 | CR-022 | Agent (advisor T-023b review; owner approved 2026-12-06) | 2026-12-06 | T-023b needs a separate prod DB URL. DR-0010:55 and `security.md:73` register only `SUPABASE_DB_URL`; `plan.md:221` says "CLI-tracked history" while T-023b uses `make migrate`. A hand-written probe would duplicate the existing catalog/ACL proof. | 3 architecture, 4 plan, 5 implementation | Per-environment credential variables: **dev `SUPABASE_DB_URL`, prod `SUPABASE_PROD_DB_URL`**, same owner-held prod postgres password (no new secret), register row with no value; add `--confirm-prod <prod-ref>`; T-023b AC reworded to **single ordered file history** replayed with `make migrate` (the Supabase CLI stays DR-0010's revisit trigger, no second migration table); `schema-drift --env prod` is the pre/post catalog proof; `prod-probe` is scoped to runtime-role and rolled-back search checks. | **Decided 2026-12-06 (UGcraftist approved CR-022; T-023b continues)** |
 | CR-021 | Agent (advisor review of the T-019a plan) | 2026-12-06 | T-019's single row/AC is circular with T-023b: its prod headers, prod security-probe, 12 h session, 1-year audit and restore rehearsal all need the prod schema T-023b creates. Direct Pages upload also cannot use per-environment dashboard variables because Vite inlines `VITE_*` at build time. | 4 plan, 5 implementation | Split **T-019a** (Pages hosting, two build artifacts, per-env `_headers`, dev-backed preview, deployed header proof; two-way, 0.5 d) and **T-019b** (prod deploy/proofs after T-023b: prod-only CSP, prod security-probe, 12 h session, 1-year audit, backup/restore, idle-pause runbook, invite actor; one-way, 0.5 d). `T-023b ← T-023a` only; `T-019b ← T-023b, T-019a`. No new DR. | **Decided 2026-12-06 (UGcraftist: "批准")** |
 | CR-020 | Agent (T-023a measurement) | 2026-12-06 | DR-0010:33–34 claims a mid-file failure in an unwrapped file leaves committed DDL; the dev probe shows the implicit multi-statement block (and the explicit wrap) rolls back the whole file. DR-0010:72 says PGlite is PG 17, but the pinned 0.2.17 is PG 16.4 with real `pg_trgm` 1.6. | 3 architecture | **Decided correction:** replace :33–34 with the measured rule (partial commit only after a file-owned `commit;`; `rolled_back` records it); replace :72 with the 0.2.17 / PG 16.4 pin; narrow :35–36's global dirty-tree refusal to the target file + `supabase/migrations/`, and record other dirt in the receipt. No route change. | **Decided 2026-12-06 (UGcraftist: "批准")** |
@@ -975,3 +978,108 @@ blocking items and the non-blocking items were fixed at `8c56645`. The delta rev
 returned **change** on the CI-env test and the dynamic view-count proof; the test was fixed at
 `a20fa1f` (verified with `CI=1 make check`) and the view count at `75ee9ef`. The final delta at
 `75ee9ef` returned **agree** with no blocking findings. CI `check` green at `75ee9ef`.
+
+## CR-024 — prod editor provisioning, not invite (decided 2026-12-06)
+
+**Raised by:** agent at T-019b closeout. **Owner:** UGcraftist.
+
+**Why.** T-019b's AC says "invite actor/date", but the prod Auth account was created as an
+already-confirmed email user. The Auth admin view shows:
+
+- one user, `app_metadata.role='editor'`;
+- created `2026-12-06T23:23:37.838Z`, `email_confirmed_at` `2026-12-06T23:23:37.866Z` (+28 ms);
+- `invited_at = null`, `confirmation_sent_at = null`, provider `email`.
+
+That is the same mechanism dev used. It is not an Auth invite: no mail is sent, and the account
+can sign in immediately. The owner reported "operator is me" at `2026-12-06 18:23:37 EST`, which
+matches the creation timestamp exactly.
+
+**Decision.**
+- Record **provisioning actor/date** in T-019b: UGcraftist, 2026-12-06.
+- Keep one editor and the same auth model; no code or permission change.
+- `make security-probe ENV=prod` re-run: all four tokenless/invalid-token checks 401, auth
+  inventory `1 user(s), 1 editor(s)` — green.
+- Operational note: a future password recovery needs a real inbox; this account has none. That
+  is acceptable for R1 and does not block the deploy.
+
+## CR-025 — "1-year audit" means the `audit_log` table (decided 2026-12-06)
+
+**Raised by:** agent at T-019b closeout. **Owner:** UGcraftist.
+
+**Why.** T-019b's NFR-006 clause says "audit log retained 1 year", but "audit" could mean the
+append-only `audit_log` table or the Supabase platform logs. The Free plan retains platform logs
+for only about one day, so the two interpretations have very different evidence and cost.
+
+**Decision (owner, 2026-12-06: "A").**
+- **A = the `audit_log` table**, not Supabase platform logs.
+- The table is append-only (`audit_log_no_update` trigger → `audit_log_append_only()`), has RLS
+  with editor-only SELECT, and has no TTL, purge or truncate job in the schema. Prod catalog check
+  on 2026-12-06: 0 rows, trigger enabled, `pg_cron` absent, no procedure deleting/truncating it.
+- Retention is therefore **indefinite (≥1 year)**; the requirement is met by non-deletion, not by
+  a timed expiry. This is structural evidence, not a one-year elapsed test.
+- `data-model.md`'s "2 年" row is corrected to "≥1 年（无自动删除）"; the 2-year number was never a
+  requirement.
+- Supabase platform-log retention is **not claimed**. No Pro upgrade and no residual are needed.
+
+## CR-023 — Free-plan manual backup residual (decided 2026-12-06)
+
+**Raised by:** agent at the T-019b backup decision. **Owner:** UGcraftist.
+
+**Why.** Supabase Free has no automatic daily backups. The T-019b AC as approved required a
+configured daily backup, so keeping Free needs an explicit owner residual, not an implicit
+silence.
+
+**Decision (owner, 2026-12-06: "B").**
+- Keep the prod project on Free.
+- Add `make backup-prod` (`supabase/backup_prod.sh`): a dockerized `pg_dump` 17 custom-format
+  backup of `SUPABASE_PROD_DB_URL`, written to the git-ignored `backups/` directory, 0600.
+- The operator runs it at least daily while prod holds data; RPO is **24 h only if the manual
+  run happens**, so this is recorded as accepted residual R-010, not as "daily backup configured".
+- Backup run on 2026-12-06: `make backup-prod` wrote a 523,543-byte custom-format dump of prod
+  (schema; 0 data rows) to the git-ignored `backups/` directory.
+- Restore rehearsal on 2026-12-06: the empty prod dump restored to a scratch PostgreSQL 17
+  container in **1 s** (11 public tables / 5 views / 0 rows), using `--no-owner --no-privileges
+  --schema=public`; the full dump's Vault/auth objects are platform-owned and are not restored
+  into the scratch container. The rehearsal is repeated once real party data exists.
+- The runbook (README) covers the manual schedule, the restore command, and Free-tier idle-pause
+  recovery (R-004).
+
+## T-019b — prod deployment and closeout (2026-12-06)
+
+**Owner approval:** UGcraftist approved T-019b on 2026-12-06 ("批准19"); this is the one-way
+prod-deploy gate.
+
+**Deployed:** `make deploy-prod` built from `web/.env.prod.local` (prod ref
+`uuujfqygazlmtmiyxnkc`), `check-dist-env` passed, and `wrangler@4.171.0 pages deploy` uploaded the
+build to Pages project `meta-pedigree`, branch `master`. The production alias
+`https://meta-pedigree.pages.dev` went **404 → 200**, and `verify-deployed-headers.mjs` accepted
+all six headers. Deployed CSP `connect-src` contains only the prod Supabase host (no dev host).
+
+**Probes:** tokenless GET/POST, anon-without-Bearer and invalid-Bearer are all 401. After the
+owner provisioned `editor@meta-pedigree.dev` on 2026-12-06T23:23:37Z, the agent set
+`app_metadata.role='editor'` and re-ran `make security-probe ENV=prod`: all four 401 checks pass,
+auth inventory is **1 user / 1 editor**. No invite mail was sent (`invited_at=null`); CR-024
+records this as **provisioning actor/date** instead of an invite.
+
+**Session proof (2026-12-06):** the agent used the Admin API to generate a magic link for the
+editor (no email sent), verified the returned token, and observed `expires_in=43200` and a JWT
+`exp-iat=43200`, `role=authenticated`. A `tree_nodes` read with that token returned **200 / 0
+rows** (positive control), then logout returned 204. This proves the 12 h session without a
+password or mailbox.
+
+**Audit decision (2026-12-06):** the owner chose **A**, the `audit_log` table (CR-025). Prod
+catalog check: 0 rows, append-only trigger `audit_log_no_update` enabled, `pg_cron` absent, no
+procedure deleting/truncating `audit_log`; retention is indefinite (≥1 year). Supabase platform
+logs are not claimed.
+
+**Closeout:** all T-019b proofs are green (deploy + headers, prod probe, 12 h session, audit
+interpretation, provisioning actor/date, backup residual B + 1 s restore rehearsal); PR #49.
+
+**Review (2026-12-06, `6a1fae1`):** independent review returned **agree-with-changes**, no
+blocking findings. Fixes applied: R-008 is now closed in `risks.md` (not only in `security.md`);
+`deploy-prod.sh` refuses a non-`master` branch and a dirty tree (with guard tests); the prod probe
+requires the prod ref host in prod mode (loopback is gated by `PROBE_ALLOW_LOOPBACK=1` and used
+only by the mock); probe tests clear inherited
+`SUPABASE_*` variables and assert the mock was actually called; T-020 is marked paused and the
+T-019b section/STATE wording is current. The review separately reproduced the green `make check`,
+prod headers, prod probe, audit catalog state, and backup/list metadata.

@@ -24,7 +24,7 @@ SQL 表名用复数（PostgREST 约定）：`orgs`、`persons`、`facts`、`sour
 | stance_axis | code, label, scale_min/max, anchors | api/registry | public | 永久 | FR-016, US-024 |
 | stance | id, party_org_id, axis_code, value, target_*, period_*, status, visibility | api/stances | public/hidden | 永久 | US-024 |
 | stance_source | stance_id, source_id, locator | api/stances | public/hidden | 永久 | FR-001, FR-002 (0014) |
-| audit_log | id, actor_id, entity, entity_id, action, summary, at | api/audit | private | 2 年 | US-021, NFR |
+| audit_log | id, actor_id, entity, entity_id, action, summary, at | api/audit | private | ≥1 年（无自动删除；实际无限期） | US-021, NFR |
 | app_user | id (= auth.users.id), email, display_name；**role 在 Auth JWT `app_metadata.role`**（DR-0005），表里不重复存 | Supabase Auth | private | 在职期间 | security.md |
 
 **人物数据只收公开职业记录（NFR-007）**：`persons` 存的是公开人物在公开来源里的机构、职位与任期，

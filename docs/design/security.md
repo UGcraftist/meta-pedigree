@@ -72,6 +72,8 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
 | `GEMINI_API_KEY`（可选，仅设计稿） | 图像生成 | UGcraftist | 用户本机配置，不进仓库 |
 | `SUPABASE_DB_URL`（dev pooler；仅迁移） | `make migrate ENV=dev`（DR-0010）、`make schema-drift ENV=dev` | UGcraftist | 仅本机 git-ignored `.env`；**不进仓库、CI、前端**；postgres 角色能 DDL、读 `auth` schema；吊销 = 重置 dev DB 密码；只用于迁移应用，不用于日常查询 |
 | `SUPABASE_PROD_DB_URL`（prod session pooler；仅迁移/探针） | `make migrate ENV=prod CONFIRM_PROD=uuujfqygazlmtmiyxnkc`、`make schema-drift ENV=prod`、`make prod-probe` | UGcraftist | 同一把 owner-held prod postgres 密码的独立本机变量；仅本机 git-ignored `.env`；**不进仓库、CI、前端**；吊销 = 重置 prod DB 密码；只用于 T-023b 重放和只读目录/回滚夹具证明 |
+| `SUPABASE_PROD_ANON_KEY` | prod Vite build、`make security-probe ENV=prod` | UGcraftist | `web/.env.prod.local` 与 root `.env`；**可公开**，安全靠 RLS；不进 CI；值不进聊天/仓库 |
+| `SUPABASE_PROD_SERVICE_ROLE_KEY` | `make security-probe ENV=prod` 的 Auth 用户计数（只打印数量） | UGcraftist | 仅本机 git-ignored `.env`；**绝不进前端、CI、仓库**；绕过 RLS，但不能改 schema；只用于 T-019b 的 editor 计数 |
 | `CLOUDFLARE_API_TOKEN` | `make deploy-preview`（T-019a）、T-019b prod deploy | UGcraftist | 仅本机 git-ignored `.env`；账户级 token，scope = 该账户 **Cloudflare Pages: Edit**；不进仓库、CI、前端；在 Cloudflare Dashboard 轮换/吊销 |
 | `CLOUDFLARE_ACCOUNT_ID` | `make deploy-preview`（T-019a）、T-019b prod deploy | UGcraftist | 仅本机 git-ignored `.env`；账户标识，不是秘密，但仍不写死进仓库或前端 |
 
@@ -96,8 +98,9 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
 - 本地 R1 无 TLS（跑在 localhost）→ 不对外暴露；部署时强制 HTTPS（stage 7 检查项）。
 - R-007：TH-05 无数据库 `statement_timeout`，且 Web 端 `tree_nodes` 读取无 `.limit()`；当前只靠 `depth < 20`。
   2026-12-06 owner accepted（CR-018 item 1）。
-- R-008：单一 `_headers` 同时允许 dev/prod host。**T-019a** 已改为 per-environment 模板（dev 产物只允许 dev host）；风险缩窄到 prod 构建，直到 **T-019b** 用部署响应证明 prod-only `connect-src`。2026-12-06 owner accepted（CR-018 item 4）。
+- R-008：单一 `_headers` 同时允许 dev/prod host。**T-019a** 改为 per-environment 模板；**T-019b** 2026-12-06 用部署响应证明 prod `connect-src` 只含 prod host（dev 预览只含 dev host），且 `check-dist-env` 拒绝交叉构建。**R-008 closed for R1**；2026-12-06 owner accepted（CR-018 item 4）。
 - R-009（T-019a 预览暴露面）：`https://preview.meta-pedigree.pages.dev` 对任何拿到 URL 的人可达；R1 仍是登录工具，控制是登录门 + RLS + anon 权限已收回，不把“URL 不公开”当控制。记录于 CR-021 的 T-019a（owner 2026-12-06 批准拆分；公开预览暴露面随两向预览一起记录）；未加 Cloudflare Access，R2 公开站前重评。
+- R-010（CR-023，Free 计划备份）：Supabase Free **没有自动每日备份**；owner 2026-12-06 选择 B，接受“手动备份”残余。操作者至少每日跑 `make backup-prod`（dockerized `pg_dump` 17，输出到 git-ignored `backups/`，0600）；RPO 24 h 仅在手动运行发生时成立。2026-12-06 的恢复演练从该备份恢复到临时 PostgreSQL 17 容器耗时 1 s（public schema 11 表 / 5 视图 / 0 行）；真实政党数据导入后必须重演。运行步骤在 `README.md` 的 Production 段。
 
 ## Auth boundary evidence (T-018)
 
@@ -106,9 +109,17 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
   credential is actually presented**, asserts the response body does not echo it. `make security-probe` is the live run; `test_security_probe.py`
   runs the same script against a local mock inside `make check`.
 - **Auth inventory:** with `SUPABASE_SERVICE_ROLE_KEY`, the probe lists users and requires exactly one
-  `app_metadata.role='editor'`. It prints counts only, never emails or ids. The invite event itself is an owner action
-  in the Supabase dashboard and is not auditable from this repository; its actor/date is **not yet recorded** and
-  T-019b must add both to `changes.md`.
+  `app_metadata.role='editor'`. It prints counts only, never emails or ids. The provisioning event itself is an owner
+  action in the Supabase dashboard and is not auditable from this repository; its actor/date is recorded in
+  `changes.md` (CR-024: UGcraftist provisioned the prod editor on 2026-12-06; no invite mail was sent).
+- **Audit retention (NFR-006, CR-025):** the owner chose the `audit_log` table, not Supabase
+  platform logs. The table is append-only (`audit_log_no_update` trigger and
+  `audit_log_append_only()`, `0001_init.sql:282,290`), RLS restricts reads to editors, and there
+  is no TTL/purge/truncate job: prod catalog check on 2026-12-06 found 0 rows, the trigger
+  enabled, `pg_cron` absent, and no procedure deleting/truncating it. Retention is therefore
+  **indefinite (≥1 year)** by non-deletion; a direct platform-superuser action is outside this
+  control. This is structural evidence, not a one-year elapsed test. Free platform logs retain
+  ~1 day and are **not** claimed as the 1-year control.
 - **Positive control:** a refusal-only probe would also pass against a paused project, so T-018 pairs
   `security-probe` with `views-probe`'s authenticated 200. The mock test also runs an allow-everything mode that
   must make the probe exit non-zero.
@@ -134,9 +145,10 @@ Cloudflare, so this is a deployment control, not a client-side claim.
 CSP deliberately does **not** allow `unsafe-eval`; `style-src 'unsafe-inline'` is retained because `TimelineScreen`
 uses inline React styles (the tree/network use SVG attributes). `connect-src` names only the environment's project
 (dev `gwjyptxnlhbzzzqbpwbg`, prod `uuujfqygazlmtmiyxnkc`), HTTPS and WSS; there is **no** `*.supabase.co` wildcard.
-The dev preview artifact cannot connect to prod and vice versa. **R-008 is narrowed, not closed:** a prod build
-could still carry the dev URL, so `web/scripts/check-dist-env.mjs` asserts the JS bundle contains the matching ref
-and not the other one, and the deployed prod response is T-019b's proof.
+The dev preview artifact cannot connect to prod and vice versa. `web/scripts/check-dist-env.mjs` asserts the JS
+bundle contains the matching ref and not the other one. **R-008 closed 2026-12-06:** the deployed prod response
+(`https://meta-pedigree.pages.dev`) carries only the prod host in `connect-src`, and T-019a's preview carries only
+the dev host.
 
 Tests: `seed/tests/test_security_headers.py` parses both templates (stamp, path, two-space indentation, duplicate
 headers, exact CSP, HSTS lifetime, no cross-env host); `seed/tests/test_deploy_guard.py` proves the preview deploy
