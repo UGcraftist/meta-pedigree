@@ -6,6 +6,7 @@ You are the executor. A Claude Code advisor (tool `subagent_claude_code`) review
 |---|---|---|
 | `.advisor/context.md` | you only | "Now" (the decision up for review) and a one-line journal of steps |
 | `.advisor/log.md` | the advisor only | its advice and the mistake records used to improve the workflow skills |
+| `.advisor/sql-lessons.md` | you only | consolidated SQL/migration lessons cited by "Now"; a summary, with the primary record in `changes.md`/`data-model.md`/`log.md` |
 
 ## When to call
 Before you act on:
@@ -38,8 +39,8 @@ Call `subagent_claude_code` with exactly this text:
 
 ```
 You are the advisor for this project. Read .advisor/context.md (the "Now" section and the last 20
-journal lines), .advisor/log.md, AGENTS.md, docs/STATE.md, and the skill named in "Now" under
-.claude/skills/. Review the decision or plan in "Now" against the skill, requirements and decision
+journal lines), .advisor/log.md, .advisor/sql-lessons.md when "Now" cites it, AGENTS.md, docs/STATE.md,
+and the skill named in "Now" under .claude/skills/. Review the decision or plan in "Now" against the skill, requirements and decision
 records. Also scan the journal: any decision-type step marked "not asked" is a skipped review; log it
 as a mistake with Cause: agent error. Do not edit any file except .advisor/log.md.
 Reply: 1) Verdict: agree | change | block, with reasons. 2) Corrections as concrete steps.

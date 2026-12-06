@@ -97,8 +97,10 @@ stateDiagram-v2
 
 `supabase/migrations/NNNN_*.sql`，只向前；文件名数字排序，允许 `0007` 这样的历史空号。默认应用方式是
 `make migrate FILE=... ENV=dev|prod`（[DR-0010](../decisions/0010-migrations-exact-bytes-script.md)）：脚本把
-**文件原始字节**放进一次无参数 `execute()`，由迁移文件自己持有 `begin/commit`；无事务控制的旧文件会被
-事务包裹并在回执记 `wrapped: true`。脚本拒绝未提交/未跟踪/CRLF/BOM 文件，`ENV=prod` 在 T-023b 前拒绝。
+**文件原始字节**放进一次无参数 `execute()`，由迁移文件自己持有 `begin/commit`；无事务控制的旧文件由脚本
+用**同一连接上的独立 `BEGIN`/`COMMIT` 语句**包裹，文件字节仍只执行一次，`sha256_applied` 只覆盖该字节，
+回执记 `wrapped: true` 且两个 hash 相等；部分应用记 `failed_after`，不自动重试。脚本拒绝未提交/未跟踪/CRLF/BOM
+文件，`ENV=prod` 在 T-023b 前拒绝。
 SQL 编辑器粘贴 + 命名查询 `meta-pedigree-dev:000N_<name>` 保留为 Dashboard 不可用时的回退，必须按同一
 字段记录；没有 `sha256_applied` 的“已贴”不是回执。CI 与前端永不读取 `SUPABASE_DB_URL`。种子数据由
 `seed/importer.py` 校验后经 PostgREST + service_role 导入，校验规则与本节 CHECK 一一对应
@@ -106,9 +108,10 @@ SQL 编辑器粘贴 + 命名查询 `meta-pedigree-dev:000N_<name>` 保留为 Das
 
 **回执字段（T-023a）**：`version`、`name`、`hash`、`git_blob_sha`、`git_commit`、`sha256_file`、
 `sha256_applied`、`wrapped`、`env`、`project_ref`、`applied_at`、`actor`、`route`、`status`、
-`failed_after`、`drift`。机器记录在 `supabase/receipts/<env>.jsonl`（追加式），本表只留人读摘要；
-`sha256_file` 与 `sha256_applied` 不同即不是成功回执。2026-12-06 以前的 dev 行按当时的命名查询回执
-或显式 `unproven` 记录，不追溯补 hash。
+`failed_after`、`drift`。`sha256_applied` 可为 null，`status` 为 `ok|failed|unproven`；两者不同只允许
+`failed`。机器记录在 `supabase/receipts/<env>.jsonl`（追加式），本表只留人读摘要；`sha256_file` 与
+`sha256_applied` 不同即不是成功回执。2026-12-06 以前的 dev 行按当时的命名查询回执或显式 `unproven`
+记录，不追溯补 hash；`0014` 的 `unproven` 只进本表，`dev.jsonl` 从第一次脚本应用开始，不手工补写。
 
 计划内的迁移（R1 → M2）。每行都要能回答"这个对象凭什么在库里"：
 
@@ -135,7 +138,8 @@ SQL 编辑器粘贴 + 命名查询 `meta-pedigree-dev:000N_<name>` 保留为 Das
 
 **迁移编号只在本台账分配**；其他文档按名字引用（`write_rpc`、`search`），不写数字。
 PGlite 的 `make sql-check` 从空库重放并生成提交版 `supabase/schema-report.txt`；`make schema-drift`
-把线上 `pg_catalog` 与报告比对。PGlite 是 PostgreSQL 17，目标平台是 16，报告是模型而不是平台证明。
+把线上 `pg_catalog` 与报告比对。PGlite 版本必须精确 pin 并在报告头打印；0.2.x 是 PostgreSQL 16，
+0.3.x 是 17，优先选带真实 `pg_trgm` 的 16 线，否则在 DR-0010 记录选 17 的理由。报告是模型而不是平台证明。
 复核触发条件以 DR-0006 §Revisit triggers 为准；本文件不复述。
 
 ## Keys
