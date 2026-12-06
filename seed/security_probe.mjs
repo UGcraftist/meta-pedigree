@@ -49,7 +49,7 @@ if (probeEnv === "prod") {
     console.error(`PROBE_ENV=prod has an invalid URL: ${url}`);
     process.exit(2);
   }
-  const loopback = host === "127.0.0.1" || host === "localhost";
+  const loopback = process.env.PROBE_ALLOW_LOOPBACK === "1" && (host === "127.0.0.1" || host === "localhost");
   if (!loopback && host !== `${PROD_REF}.supabase.co`) {
     console.error(`PROBE_ENV=prod must target ${PROD_REF}.supabase.co (got ${host})`);
     process.exit(2);

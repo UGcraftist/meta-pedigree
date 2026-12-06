@@ -76,6 +76,7 @@ class Server:
         env.update(
             {
                 "PROBE_ENV": probe_env,
+                "PROBE_ALLOW_LOOPBACK": "1",
                 f"{prefix}URL": f"http://127.0.0.1:{self.server.server_port}",
                 f"{prefix}ANON_KEY": ANON_KEY,
                 f"{prefix}SERVICE_ROLE_KEY": SERVICE_KEY,
@@ -160,6 +161,7 @@ def test_probe_rejects_a_non_prod_url_in_prod_mode() -> None:
         for key, value in os.environ.items()
         if not key.startswith("SUPABASE_")
     }
+    env.pop("PROBE_ALLOW_LOOPBACK", None)
     env.update(
         {
             "PROBE_ENV": "prod",
@@ -178,3 +180,31 @@ def test_probe_rejects_a_non_prod_url_in_prod_mode() -> None:
     output = result.stdout + result.stderr
     assert result.returncode == 2, output
     assert "PROBE_ENV=prod must target uuujfqygazlmtmiyxnkc.supabase.co" in output
+
+
+def test_probe_rejects_loopback_in_prod_mode_without_the_mock_flag() -> None:
+    assert shutil.which("node"), "node is required for the T-018 security probe test"
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith("SUPABASE_")
+    }
+    env.pop("PROBE_ALLOW_LOOPBACK", None)
+    env.update(
+        {
+            "PROBE_ENV": "prod",
+            "SUPABASE_PROD_URL": "http://127.0.0.1:1",
+            "SUPABASE_PROD_ANON_KEY": "fake-anon",
+        }
+    )
+    result = subprocess.run(
+        [shutil.which("node") or "node", str(PROBE)],
+        cwd=ROOT,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=30,
+    )
+    output = result.stdout + result.stderr
+    assert result.returncode == 2, output
+    assert "PROBE_ENV=prod must target uuujfqygazlmtmiyxnkc.supabase.co (got 127.0.0.1)" in output

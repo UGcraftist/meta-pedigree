@@ -1078,7 +1078,8 @@ interpretation, provisioning actor/date, backup residual B + 1 s restore rehears
 **Review (2026-12-06, `6a1fae1`):** independent review returned **agree-with-changes**, no
 blocking findings. Fixes applied: R-008 is now closed in `risks.md` (not only in `security.md`);
 `deploy-prod.sh` refuses a non-`master` branch and a dirty tree (with guard tests); the prod probe
-requires the prod ref host instead of accepting any URL; probe tests clear inherited
+requires the prod ref host in prod mode (loopback is gated by `PROBE_ALLOW_LOOPBACK=1` and used
+only by the mock); probe tests clear inherited
 `SUPABASE_*` variables and assert the mock was actually called; T-020 is marked paused and the
 T-019b section/STATE wording is current. The review separately reproduced the green `make check`,
 prod headers, prod probe, audit catalog state, and backup/list metadata.

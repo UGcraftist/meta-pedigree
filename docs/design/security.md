@@ -114,7 +114,7 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
   `changes.md` (CR-024: UGcraftist provisioned the prod editor on 2026-12-06; no invite mail was sent).
 - **Audit retention (NFR-006, CR-025):** the owner chose the `audit_log` table, not Supabase
   platform logs. The table is append-only (`audit_log_no_update` trigger and
-  `audit_log_append_only()`, `0001_init.sql:271,290`), RLS restricts reads to editors, and there
+  `audit_log_append_only()`, `0001_init.sql:282,290`), RLS restricts reads to editors, and there
   is no TTL/purge/truncate job: prod catalog check on 2026-12-06 found 0 rows, the trigger
   enabled, `pg_cron` absent, and no procedure deleting/truncating it. Retention is therefore
   **indefinite (≥1 year)** by non-deletion; a direct platform-superuser action is outside this

@@ -91,8 +91,7 @@ echo "deploying prod-backed build to Pages project '$PROJECT' branch '$PRODUCTIO
 export CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
 npx --yes wrangler@4.171.0 pages deploy web/dist \
   --project-name "$PROJECT" \
-  --branch "$PRODUCTION_BRANCH" \
-  --commit-dirty=true
+  --branch "$PRODUCTION_BRANCH"
 
 PROD_STATUS_AFTER="$(curl -sS -o /dev/null -w '%{http_code}' "$PROD_URL")" || {
   echo "could not determine $PROD_URL status after deploy" >&2
