@@ -71,6 +71,8 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
 | `SUPABASE_READONLY_EMAIL` / `SUPABASE_READONLY_PASSWORD` | `make write-probe` 的非 editor 拒写断言 | UGcraftist | 本机 `.env`；Supabase Auth 另建一个普通 authenticated 账号 |
 | `GEMINI_API_KEY`（可选，仅设计稿） | 图像生成 | UGcraftist | 用户本机配置，不进仓库 |
 | `SUPABASE_DB_URL`（dev pooler；仅迁移） | `make migrate`（DR-0010）与 T-023b prod 重放 | UGcraftist | 仅本机 git-ignored `.env`；**不进仓库、CI、前端**；postgres 角色能 DDL、读 `auth` schema；吊销 = 重置 DB 密码；只用于迁移应用，不用于日常查询 |
+| `CLOUDFLARE_API_TOKEN` | `make deploy-preview`（T-019a）、T-019b prod deploy | UGcraftist | 仅本机 git-ignored `.env`；账户级 token，scope = 该账户 **Cloudflare Pages: Edit**；不进仓库、CI、前端；在 Cloudflare Dashboard 轮换/吊销 |
+| `CLOUDFLARE_ACCOUNT_ID` | `make deploy-preview`（T-019a）、T-019b prod deploy | UGcraftist | 仅本机 git-ignored `.env`；账户标识，不是秘密，但仍不写死进仓库或前端 |
 
 迁移默认走 `make migrate`（DR-0010）：本机 `SUPABASE_DB_URL`、文件原始字节、单次无参数 `execute`，迁移文件自己持有事务；无事务文件由脚本用独立 `BEGIN`/`COMMIT` 包裹。回执写 `supabase/receipts/<env>.jsonl`，只含 `project_ref`/`pooler`，不含 URL 或密码；`rolled_back` 记录失败是否已回滚。脚本拒绝 CI 环境变量、不是 HEAD blob 的目标、CRLF/BOM、`ENV=prod`（T-023b 前）、项目 ref 不匹配和 transaction-mode pooler。SQL 编辑器粘贴（DR-0006）保留为 Dashboard 不可用时的回退，但必须记录 `sha256_applied`，否则标 `unproven`。CI 与前端永不读取该 URL。T-023b 的真实平台重放与 CLI 历史仍是终点。
 
@@ -91,7 +93,8 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
 - 本地 R1 无 TLS（跑在 localhost）→ 不对外暴露；部署时强制 HTTPS（stage 7 检查项）。
 - R-007：TH-05 无数据库 `statement_timeout`，且 Web 端 `tree_nodes` 读取无 `.limit()`；当前只靠 `depth < 20`。
   2026-12-06 owner accepted（CR-018 item 1）。
-- R-008：单一 `_headers` 同时允许 dev/prod host；T-019 生成 per-environment headers。2026-12-06 owner accepted（CR-018 item 4）。
+- R-008：单一 `_headers` 同时允许 dev/prod host。**T-019a** 已改为 per-environment 模板（dev 产物只允许 dev host）；风险缩窄到 prod 构建，直到 **T-019b** 用部署响应证明 prod-only `connect-src`。2026-12-06 owner accepted（CR-018 item 4）。
+- R-009（T-019a 预览暴露面）：`https://preview.meta-pedigree.pages.dev` 对任何拿到 URL 的人可达；R1 仍是登录工具，控制是登录门 + RLS + anon 权限已收回，不把“URL 不公开”当控制。2026-12-06 owner approved T-019a；未加 Cloudflare Access，R2 公开站前重评。
 
 ## Auth boundary evidence (T-018)
 
@@ -102,22 +105,23 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
 - **Auth inventory:** with `SUPABASE_SERVICE_ROLE_KEY`, the probe lists users and requires exactly one
   `app_metadata.role='editor'`. It prints counts only, never emails or ids. The invite event itself is an owner action
   in the Supabase dashboard and is not auditable from this repository; its actor/date is **not yet recorded** and
-  T-019 must add both to `changes.md`.
+  T-019b must add both to `changes.md`.
 - **Positive control:** a refusal-only probe would also pass against a paused project, so T-018 pairs
   `security-probe` with `views-probe`'s authenticated 200. The mock test also runs an allow-everything mode that
   must make the probe exit non-zero.
 - **Headers:** see below. The dev server does not emulate Cloudflare, so only `dist/_headers` + the Pages host can
-  prove deployed behavior; T-019 owns the deployed-response check.
+  prove deployed behavior; T-019a owns the preview check, T-019b the prod check.
 
-## Response headers (T-018)
+## Response headers (T-018 / T-019a)
 
-The web build ships `web/public/_headers`, which Cloudflare Pages applies to every response. Vite copies it to
-`dist/_headers`; the local Vite dev server does not emulate Cloudflare, so this is a deployment control, not a
-client-side claim.
+The committed sources are `web/headers/_headers.dev` and `_headers.prod`. Each is stamped `# env: <env>` and
+contains **one** Supabase host. Vite builds `web/dist`, then `web/scripts/generate-headers.mjs` copies the selected
+template to `web/dist/_headers`; there is no `web/public/_headers`. The local Vite dev server does not emulate
+Cloudflare, so this is a deployment control, not a client-side claim.
 
 | Header | Value | Threat |
 |---|---|---|
-| `Content-Security-Policy` | `default-src 'self'`; scripts self only; styles self + inline (d3); `connect-src` self + the two named Supabase hosts (HTTPS/WSS); `frame-ancestors 'none'`; `base-uri 'self'`; `form-action 'self'` | TH-04 information disclosure / script injection |
+| `Content-Security-Policy` | `default-src 'self'`; scripts self only; styles self + inline (d3); `connect-src` self + **that environment's** Supabase host (HTTPS/WSS); `frame-ancestors 'none'`; `base-uri 'self'`; `form-action 'self'` | TH-04 information disclosure / script injection |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | TH-01 spoofing / downgrade |
 | `X-Content-Type-Options` | `nosniff` | TH-04 MIME confusion |
 | `X-Frame-Options` | `DENY` | TH-04 clickjacking |
@@ -125,11 +129,13 @@ client-side claim.
 | `Permissions-Policy` | camera, microphone, geolocation disabled | TH-04 capability leakage |
 
 CSP deliberately does **not** allow `unsafe-eval`; `style-src 'unsafe-inline'` is retained because `TimelineScreen`
-uses inline React styles (the tree/network use SVG attributes). `connect-src` names only the two known Supabase
-projects (dev `gwjyptxnlhbzzzqbpwbg`, prod `uuujfqygazlmtmiyxnkc`), HTTPS and WSS; there is **no** `*.supabase.co`
-wildcard. The same static file serves dev/preview/prod, so it deliberately allowlists **both** hosts; that is an
-allowlist, not target selection. The prod build can still be misconfigured to the dev URL without CSP blocking it —
-R-008; T-019 generates per-environment `_headers` and asserts the deployed `connect-src` names only the prod host.
-Tests: `seed/tests/test_security_headers.py` parses the block (path, two-space indentation, duplicate headers, exact
-CSP, HSTS lifetime); CI runs `make headers-dist-check` after the build to prove `dist/_headers` is byte-identical
-(this proves the file reached `dist`, not the deployed response; T-019 owns the deployed check).
+uses inline React styles (the tree/network use SVG attributes). `connect-src` names only the environment's project
+(dev `gwjyptxnlhbzzzqbpwbg`, prod `uuujfqygazlmtmiyxnkc`), HTTPS and WSS; there is **no** `*.supabase.co` wildcard.
+The dev preview artifact cannot connect to prod and vice versa. **R-008 is narrowed, not closed:** a prod build
+could still carry the dev URL, so `web/scripts/check-dist-env.mjs` asserts the JS bundle contains the matching ref
+and not the other one, and the deployed prod response is T-019b's proof.
+
+Tests: `seed/tests/test_security_headers.py` parses both templates (stamp, path, two-space indentation, duplicate
+headers, exact CSP, HSTS lifetime, no cross-env host); `seed/tests/test_deploy_guard.py` proves the preview deploy
+refuses `master`. CI runs `make headers-dist-check ENV=dev` after the build; this proves the template reached
+`dist`, not the deployed response — T-019a/b prove that with `curl -I`/HEAD at the Pages host.

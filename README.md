@@ -41,7 +41,7 @@ make headers-dist-check   # 构建后：dist/_headers 必须与 web/public/_head
 ## CI
 
 `.github/workflows/ci.yml` 在 push / PR 到 `master` 时跑 job `check`：`make setup && make check`，然后
-`npm --prefix web run build`，然后 `make headers-dist-check`。它不使用任何 `secrets.*`、不部署；TH 探针、
+`npm --prefix web run build`，然后 `make headers-dist-check ENV=dev`。它不使用任何 `secrets.*`、不部署；TH 探针、
 `format:check`（T-008 遗留）、`npm audit`（已知 vitest 2.1.9 告警）和 OpenAPI drift 检查都**故意不在** CI 里。
 `make check` 内的 `test_security_probe.py` 用本地 mock 跑 tokenless 401，不需要凭据。
 
@@ -51,5 +51,22 @@ CI 最终取决于仓库设置：`master` 分支保护必须把名为 `check` �
 
 ## Deploy
 
-`npx wrangler pages deploy web/dist`，或 Cloudflare Pages Git 集成；预览/生产环境变量分别指向
-Supabase 的 dev/prod 项目。见 `docs/design/architecture.md` 部署一节。
+**Preview (T-019a, dev-backed):**
+
+```bash
+make deploy-preview
+```
+
+It builds with `web/.env.local` (dev), copies `web/headers/_headers.dev` to `web/dist/_headers`,
+asserts the bundle contains the dev Supabase ref and not the prod ref, deploys only branch `preview`
+to Pages project `meta-pedigree` with pinned `wrangler@4.171.0`, and verifies the six deployed
+headers at `https://preview.meta-pedigree.pages.dev`. The production branch `master` is refused;
+`https://meta-pedigree.pages.dev` stays untouched until T-019b.
+
+Header source of truth: `web/headers/_headers.dev` / `_headers.prod`. After a build, check the
+artifact with `make headers-dist-check ENV=dev|prod` (requires `ENV`). The preview URL is public;
+R1 is protected by the login gate, RLS and revoked anon grants, not by obscurity (R-009).
+
+**Production (T-019b, after T-023b):** create the git-ignored `web/.env.prod.local` with both
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the prod project, then run the T-019b deploy
+target. Do not deploy the production branch before T-023b.

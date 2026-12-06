@@ -87,8 +87,8 @@ docs/                  工作流文档（见 docs/structure.yml）
 | 环境 | 前端 | 数据/API | 说明 |
 |---|---|---|---|
 | 本地 | `npm run dev`（Vite，127.0.0.1:5173） | Supabase 云 **dev** 项目（本机无 Docker，不用 `supabase start`） | `.env.local`：`VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` |
-| 分支预览 | Cloudflare Pages 每个分支自动预览 URL | 同上，**dev** 项目 | Pages 的 Preview 环境变量指向 dev |
-| 生产 | Cloudflare Pages`meta-pedigree`（Production） | Supabase **prod** 项目（政党产品数据集） | Pages Production 环境变量指向 prod；prod 在 T-023 前保持空白（DR-0008）；自定义域名待定 |
+| 分支预览 | `make deploy-preview` 直接上传到 Pages 项目 `meta-pedigree` 的 `preview` 分支 | 同上，**dev** 项目 | 用 `web/.env.local` 构建 dev 产物；`web/headers/_headers.dev`；生产分支 `master` 被脚本拒绝 |
+| 生产 | Cloudflare Pages `meta-pedigree`（Production，分支 `master`） | Supabase **prod** 项目（政党产品数据集） | T-019b 才部署；用 `web/.env.prod.local` 构建；prod 在 T-023b 前保持空白（DR-0008）；自定义域名待定 |
 
 **Supabase 项目命名与创建时机**
 
@@ -96,7 +96,7 @@ docs/                  工作流文档（见 docs/structure.yml）
 - dev 已于 2026-11-15 创建并接上 T-002，按 DR-0008 是**测试环境**（机器人 + 政党两套夹具）；prod 也已创建（2026-11-15，用户操作），是**真实政党/派系产品数据集**，在 T-023 全量重放前不写入、不部署。
 - 区域：`ap-northeast-1`（东京）或就近区域；创建后不可改，只能迁移。
 - 免费层每组织 2 个项目、无活跃自动暂停——dev 暂停可恢复，不影响数据。
-- 密钥只存本地 `.env`/`.env.local`（gitignore），Pages 环境变量在 Cloudflare 控制台设置；仓库里只有 `.env.example` 占位。
+- 密钥只存本地 `.env`/`.env.local`/`.env.prod.local`（gitignore）；`VITE_*` 在构建时内联，所以不用 Pages 控制台环境变量选择 Supabase。`CLOUDFLARE_API_TOKEN`/`ACCOUNT_ID` 也在本地 `.env`。仓库里只有 `.env.example` 占位。
 
 **迁移应用与凭据（DR-0006）**
 

@@ -33,4 +33,4 @@ jobs:
       - run: make setup
       - run: make check
       - run: npm --prefix web run build
-      - run: make headers-dist-check
+      - run: make headers-dist-check ENV=dev

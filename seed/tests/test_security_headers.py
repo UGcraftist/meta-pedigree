@@ -1,31 +1,43 @@
-"""T-018: Cloudflare Pages security headers must be structurally valid.
+"""T-018/T-019a: per-environment Cloudflare Pages security headers.
 
-The previous version used substring checks, so an unindented header, a changed
-path, HSTS max-age=0, a missing style-src or an added remote script host passed.
-This parser checks the actual shape Cloudflare Pages applies.
+The committed sources are `web/headers/_headers.dev` and `_headers.prod`.
+The build copies the selected template to `web/dist/_headers`; Vite no longer
+copies a `web/public/_headers` file. These tests parse both templates so a
+clean checkout can run `make check` without a build or an env file.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-HEADERS = Path(__file__).resolve().parents[2] / "web" / "public" / "_headers"
+import pytest
+
+HEADERS_DIR = Path(__file__).resolve().parents[2] / "web" / "headers"
+HOSTS = {
+    "dev": "gwjyptxnlhbzzzqbpwbg.supabase.co",
+    "prod": "uuujfqygazlmtmiyxnkc.supabase.co",
+}
+OTHER = {"dev": "prod", "prod": "dev"}
+ENVIRONMENTS = ("dev", "prod")
 
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
     "img-src 'self' data:; font-src 'self'; "
     "connect-src 'self' "
-    "https://gwjyptxnlhbzzzqbpwbg.supabase.co wss://gwjyptxnlhbzzzqbpwbg.supabase.co "
-    "https://uuujfqygazlmtmiyxnkc.supabase.co wss://uuujfqygazlmtmiyxnkc.supabase.co; "
+    "https://{host} wss://{host}; "
     "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 )
 
 
-def parse_headers() -> dict[str, str]:
-    lines = HEADERS.read_text(encoding="utf-8").splitlines()
-    assert lines and lines[0].strip() == "/*", "first line must be the /* path block"
+def parse_headers(env: str) -> dict[str, str]:
+    path = HEADERS_DIR / f"_headers.{env}"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert lines and lines[0] == f"# env: {env}", (
+        f"{path.name} must start with the environment stamp '# env: {env}'"
+    )
+    assert lines[1].strip() == "/*", "second line must be the /* path block"
     headers: dict[str, str] = {}
-    for line in lines[1:]:
+    for line in lines[2:]:
         assert line.startswith("  ") and not line.startswith("   "), (
             f"header line must be indented by exactly two spaces: {line!r}"
         )
@@ -36,8 +48,13 @@ def parse_headers() -> dict[str, str]:
     return headers
 
 
-def test_headers_are_one_valid_cloudflare_block() -> None:
-    headers = parse_headers()
+def expected_csp(env: str) -> str:
+    return CSP.format(host=HOSTS[env])
+
+
+@pytest.mark.parametrize("env", ENVIRONMENTS)
+def test_each_environment_is_one_valid_cloudflare_block(env: str) -> None:
+    headers = parse_headers(env)
     assert set(headers) == {
         "Content-Security-Policy",
         "Strict-Transport-Security",
@@ -52,22 +69,25 @@ def test_headers_are_one_valid_cloudflare_block() -> None:
     assert headers["Permissions-Policy"] == "camera=(), microphone=(), geolocation=()"
 
 
-def test_hsts_is_long_lived() -> None:
-    hsts = parse_headers()["Strict-Transport-Security"]
+@pytest.mark.parametrize("env", ENVIRONMENTS)
+def test_hsts_is_long_lived(env: str) -> None:
+    hsts = parse_headers(env)["Strict-Transport-Security"]
     assert hsts == "max-age=31536000; includeSubDomains"
     assert "max-age=0" not in hsts
 
 
-def test_csp_is_exact_and_has_no_wildcards_or_remote_script() -> None:
-    csp = parse_headers()["Content-Security-Policy"]
+@pytest.mark.parametrize("env", ENVIRONMENTS)
+def test_csp_is_exact_and_has_no_wildcards_or_remote_script(env: str) -> None:
+    csp = parse_headers(env)["Content-Security-Policy"]
     assert "*" not in csp
     assert "'unsafe-eval'" not in csp
     assert "http://" not in csp
-    assert csp == CSP
+    assert csp == expected_csp(env)
 
 
-def test_csp_directives_are_not_weakened() -> None:
-    csp = parse_headers()["Content-Security-Policy"]
+@pytest.mark.parametrize("env", ENVIRONMENTS)
+def test_csp_directives_are_not_weakened(env: str) -> None:
+    csp = parse_headers(env)["Content-Security-Policy"]
     directives: dict[str, list[str]] = {}
     for part in csp.split(";"):
         words = part.split()
@@ -81,11 +101,23 @@ def test_csp_directives_are_not_weakened() -> None:
     assert directives["frame-ancestors"] == ["'none'"]
     assert directives["base-uri"] == ["'self'"]
     assert directives["form-action"] == ["'self'"]
-    # Only the two known Supabase projects (HTTPS + WSS each).
     assert directives["connect-src"] == [
         "'self'",
-        "https://gwjyptxnlhbzzzqbpwbg.supabase.co",
-        "wss://gwjyptxnlhbzzzqbpwbg.supabase.co",
-        "https://uuujfqygazlmtmiyxnkc.supabase.co",
-        "wss://uuujfqygazlmtmiyxnkc.supabase.co",
+        f"https://{HOSTS[env]}",
+        f"wss://{HOSTS[env]}",
     ]
+
+
+@pytest.mark.parametrize("env", ENVIRONMENTS)
+def test_each_environment_cannot_connect_to_the_other_supabase_project(env: str) -> None:
+    csp = parse_headers(env)["Content-Security-Policy"]
+    assert HOSTS[env] in csp
+    assert HOSTS[OTHER[env]] not in csp
+
+
+def test_non_csp_headers_are_identical_across_environments() -> None:
+    dev = parse_headers("dev")
+    prod = parse_headers("prod")
+    dev.pop("Content-Security-Policy")
+    prod.pop("Content-Security-Policy")
+    assert dev == prod
