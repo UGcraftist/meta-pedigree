@@ -1073,5 +1073,4 @@ procedure deleting/truncating `audit_log`; retention is indefinite (≥1 year). 
 logs are not claimed.
 
 **Closeout:** all T-019b proofs are green (deploy + headers, prod probe, 12 h session, audit
-interpretation, provisioning actor/date, backup residual B + 1 s restore rehearsal). Finish the
-task PR.
+interpretation, provisioning actor/date, backup residual B + 1 s restore rehearsal); PR #49.
