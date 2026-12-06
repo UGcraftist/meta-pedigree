@@ -4,6 +4,7 @@
 
 | ID | Raised by | Date | Description | Affects stage | Decision | Status |
 |---|---|---|---|---|---|---|
+| CR-018 | Agent (advisor + fresh review of PR #35) | 2026-12-06 | T-018 remediation over-claimed the log test and the probe guard; TH-05 claimed a `limit=200` the Web client does not have; prod CSP allows the dev host; AC rewrote NFR-006 clauses without a CR. | 4 plan, 5 implementation, 6 quality-review | TH-05 path A (no timeout, R-007); client/probe log scope; R-008 dual-host CSP accepted for R1; T-019 owns deployed headers/per-env CSP/12h session/1-year audit/invite record; NFR-006 link; TH erratum. | **Item 1 decided 2026-12-06; items 2–7 pending owner approval on PR #35** |
 | CR-017 | Agent (advisor review of the environment + A/B plan) | 2026-12-05 | 测试集/产品目标已在需求里分开，但 DR-0005 仍写“一个项目”；prod 要提前承载政党数据；另要求“随时录入”（快速采集 + 批量导入）。 | 2 requirements, 3 architecture, 4 plan, 5 implementation | **DR-0008 accepted**（dev 双夹具 / prod 政党，prod 等 T-023）；`economic` 取代 `left_right`，china/us 保留；政党计入 100；`0014` = `org_kind` + `sources.licence` + `stance_sources`；A=发布式采集、B=批量导入，均 R2。 | **decided 2026-12-05 (UGcraftist)** |
 | CR-002 | UGcraftist (from T-001 round-1 review) | 2026-11-14 | T-001 implemented Python/FastAPI in `api/` while DR-0002 fixed Node 22 + Fastify + `apps/` monorepo; T-001 also dropped `db/`, `seed/` and CI from its acceptance criteria. | 3 architecture, 4 plan, 5 implementation | **DR-0004 supersedes DR-0002's runtime and repo layout (Python 3.12 + FastAPI, `api/` + `web/`); T-001 rescoped: `db/`+`seed/` move to T-002, CI becomes T-022 (blocked on a git remote).** | decided 2026-11-14 |
 | CR-001 | UGcraftist | 2026-11-14 | Solo developer with fixed dates (preview 2026-11-18, R1 2026-11-22/23). The stage-1 Must scope (20 FRs, 12 screens, incl. curation UI and three graph views) is roughly twice the realistic single-developer effort, so R1 must be re-cut. | 2 requirements, 4 plan | **B — keep the full Must scope; R1 target moves to ≈ 2026-12-13** (preview stays internal) | decided 2026-11-14 |
@@ -587,7 +588,7 @@ rolled-back transaction). `make seed` then imported 30 orgs / 46 facts / 41 sour
 authenticated 200; entry/write/merge/revision/stance blocks pass). The S-10 立場 tab lists Democratic Party stances
 with `china -1`, `economic -1` and their platform source via the real browser.
 
-### T-017b implementation log (in progress, 2026-12-05)
+### T-017b implementation log (merged via PR #30, 2026-12-05)
 
 - Candidate set: 157 CSV rows = 24 existing + 70 new + 6 status/HQ-ambiguous + 57 outside US/EU. The test set is
   100 orgs = 98 US/EU + 2 pedigree parents (Midea CN, Hyundai KR).
@@ -654,3 +655,67 @@ with `china -1`, `economic -1` and their platform source via the real browser.
   no `style-src`, and a remote script host; (5) T-017b/T-018 status prose is stale. Audit actor/timestamp is real
   and `write-probe` green; `views-probe` green; `dist/_headers` is byte-identical to the source. Remediation is
   the next task; T-018 is not done.
+
+- **T-018 remediation 2026-12-06 (branch `feat/T-018-remediation`).** CR-018 item 1 records the owner decision:
+  TH-05 path A (no new migration, no false `statement_timeout` claim; the gap is R-007). Items 2–7 await owner
+  confirmation on PR #35.
+  - `seed/security_probe.mjs` + `make security-probe`: no `apikey`/`Authorization` → 401 on `tree_nodes` and
+    `rpc/facts_for`; anon-key-without-Bearer → 401; invalid Bearer → 401; where a credential is presented, the
+    response does not echo it. Live dev run: 4/4 401, auth inventory `2 user(s), 1 editor(s)`; paired positive
+    control `views-probe` green (100 nodes, authenticated 200).
+  - `test_security_probe.py` records the mock's request headers (a regression that sends a key fails), runs the
+    real Node probe against a local mock inside `make check`, and has an allow-everything control that must make
+    the probe exit non-zero. It also asserts the anon/service keys never appear in stdout/stderr. Node is required,
+    not skipped; the positive control is paired with `views-probe`'s authenticated 200.
+  - `test_log_hygiene.py` scans all `web/src/**/*.ts(x)` and `seed/*.mjs`, rejects interpolated and bare-argument
+    credentials (including `${session.access_token}`), fails if it has no files, and has a positive control. This is
+    a client/probe guard only; Supabase server-side logs remain out of scope (no Management API token).
+  - `test_security_headers.py` now parses the single `/*` block (two-space indentation, no duplicates, exact
+    directives); CSP `connect-src` names the dev + prod Supabase hosts, no `*.supabase.co`; HSTS is pinned.
+    CI runs `make headers-dist-check` after the build (cmp source vs `dist/_headers`). The dual-host allowlist
+    is accepted in CR-018/R-008; T-019 generates per-environment headers.
+  - `security.md` gains the TH-01…TH-05 control map, auth-boundary evidence and the honest TH-05/R-007 wording;
+    `plan.md` T-018 AC is rewritten to what is actually testable; `risks.md` adds R-007/R-008.
+  - Final review delta: restored the audit actor/timestamp AC bullet, marked T-018's Door one-way, and made
+    `views-probe`'s authenticated path fail closed unless `--allow-auth-skip` is passed (a skipped 200 control
+    would have re-opened the refusal-only hole).
+  - Not claimed: deployed-response headers (T-019 owns the Pages host check) and the Auth invite actor/date
+    (owner dashboard action; the probe only proves one editor account exists; T-019 must record it). `make check`
+    green (26 pytest, 135 vitest); `npm run build` + `headers-dist-check` green.
+
+## CR-018 — T-018 remediation scope: TH-05 path A, evidence boundaries, dual-host CSP (owner decision pending)
+
+**Raised by:** agent, after the advisor's review of PR #35. Owner: UGcraftist.
+
+**Status.** Item 1 is owner-decided by the 2026-12-06 instruction "按你的顺序来" (it answered the TH-05
+A/B question). Items 2–7 are agent-recorded and **pending owner confirmation with PR #35 approval**; items 2, 3, 4
+and 7 are owner acts (narrowing the AC, accepting R-008, relying on the invite as an owner action, and
+routing the NFR-006 clauses).
+
+**Why it cannot land silently.** T-018's original AC (`plan.md:173`) said "TH-01…TH-05 mitigations present",
+but TH-05 (DoS) claimed a 5 s `statement_timeout` that does not exist. The remediation also had to decide
+what "missing token in logs absent" means when the repo holds no Supabase Management API token, and how a
+single static `_headers` file can serve both dev and prod.
+
+**Decision (item 1 owner, 2026-12-06; items 2–7 pending owner confirmation):**
+
+1. **TH-05 = path A.** Do not add a migration. The only enforced bound is recursion (`depth < 20`);
+   `limit=200` is a probe convention, and the Web tree read is unbounded. The absent database
+   `statement_timeout` and unbounded client read are R-007, not claimed mitigations. A future role-level
+   timeout waits for DR-0010.
+2. **Log evidence is scoped.** `test_log_hygiene.py` + the mocked probe output prove the client/probes do
+   not print credentials. Supabase server-side logs are **not** claimed: they need a Management API token
+   the repo does not hold. The AC says this explicitly.
+3. **Auth invite is an owner action.** The live probe proves exactly one editor account; the invite event's
+   actor/date is not repo-auditable and must be recorded by the owner in T-019.
+4. **Dual-host CSP is accepted for R1.** One `_headers` file allowlists both dev and prod Supabase hosts
+   because the same artifact serves dev/preview/prod; this is an allowlist, not target selection. R-008 records
+   the residual prod-misconfiguration risk; T-019 generates per-environment headers and asserts the deployed
+   `connect-src` contains only the prod host.
+5. **TH scope is TH-01…TH-05.** DR-0005 still cites TH-01…TH-08, but only TH-01…TH-05 are defined here;
+   T-018 makes no claim about TH-06…TH-08. R-005's `TH-11` reference is corrected to TH-04.
+6. **No false positive-only gate.** `security-probe` is paired with `views-probe`'s authenticated 200; the
+   offline mock records request headers and has an allow-everything control that must make the probe fail.
+7. **NFR-006 link corrected.** T-018 is NFR-006 (security), not NFR-008 (compliance). The two clauses T-018
+   does not implement — 12 h session expiry and 1-year audit retention — move explicitly to T-019; T-018 does
+   not claim them.

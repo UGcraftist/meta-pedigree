@@ -4,6 +4,8 @@ Date: 2026-11-14
 Deciders: UGcraftist
 Related: FR-001…FR-026, TH-01…TH-08, DR-0002, DR-0003, DR-0004
 
+> 2026-12-06 erratum: only TH-01…TH-05 were ever defined (see `docs/design/security.md`); TH-06…TH-08 have no definition in this repository and T-018 makes no claim about them. The `TH-11` reference formerly in R-005 was a typo, corrected to TH-04.
+
 ## Context
 2026-11-14 决策：**后端用 Supabase，部署直接用 Cloudflare**。
 同时的环境事实：本机没有 PostgreSQL、没有 Docker、没有 sudo；项目只有一名开发者和一名

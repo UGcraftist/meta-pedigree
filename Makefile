@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 WEB := web
 
-.PHONY: setup venv test seed seed-dry probe views-probe write-probe web-dev lint typecheck web-test check web-deps
+.PHONY: setup venv test seed seed-dry probe views-probe write-probe security-probe headers-dist-check web-dev lint typecheck web-test check web-deps
 
 setup: venv
 	@test -f $(WEB)/package-lock.json || { echo "web/package-lock.json missing"; exit 1; }
@@ -37,6 +37,16 @@ views-probe:
 # Needs SUPABASE_EDITOR_EMAIL/PASSWORD and SUPABASE_READONLY_EMAIL/PASSWORD in .env.
 write-probe:
 	node seed/write_probe.mjs
+
+# Prove the T-018 auth boundary: a request with no apikey/token gets 401, and an
+# invalid Bearer does not fall back to data. Needs SUPABASE_URL + SUPABASE_ANON_KEY;
+# the service role adds the Auth-inventory check.
+security-probe:
+	node seed/security_probe.mjs
+
+# CI runs this after `npm --prefix web run build`: the deployed copy must be byte-identical.
+headers-dist-check:
+	cmp web/public/_headers web/dist/_headers
 
 # Fail loudly instead of silently skipping the web checks when setup was never run.
 web-deps:
