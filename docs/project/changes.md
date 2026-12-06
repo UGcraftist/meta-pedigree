@@ -4,6 +4,7 @@
 
 | ID | Raised by | Date | Description | Affects stage | Decision | Status |
 |---|---|---|---|---|---|---|
+| CR-019 | Agent (advisor review of DR-0010 route) | 2026-12-06 | Owner chose route A (exact-byte scripted apply); T-023 was still one row with mixed dev/prod acceptance and a 1.0 d estimate. | 3 architecture, 4 plan | **DR-0010 accepted**; split T-023 into T-023a (dev transport, 1.0 d, two-way) and T-023b (prod replay, 0.75 d, owner one-way); map the four old AC bullets; add 0.75 d capacity. | **Decided 2026-12-06 (owner chose A; advisor reviewed)** |
 | CR-018 | Agent (advisor + fresh review of PR #35) | 2026-12-06 | T-018 remediation over-claimed the log test and the probe guard; TH-05 claimed a `limit=200` the Web client does not have; prod CSP allows the dev host; AC rewrote NFR-006 clauses without a CR. | 4 plan, 5 implementation, 6 quality-review | TH-05 path A (no timeout, R-007); client/probe log scope; R-008 dual-host CSP accepted for R1; T-019 owns deployed headers/per-env CSP/12h session/1-year audit/invite record; NFR-006 link; TH erratum. | **Decided 2026-12-06 (owner approved PR #35; items 1–7 accepted)** |
 | CR-017 | Agent (advisor review of the environment + A/B plan) | 2026-12-05 | 测试集/产品目标已在需求里分开，但 DR-0005 仍写“一个项目”；prod 要提前承载政党数据；另要求“随时录入”（快速采集 + 批量导入）。 | 2 requirements, 3 architecture, 4 plan, 5 implementation | **DR-0008 accepted**（dev 双夹具 / prod 政党，prod 等 T-023）；`economic` 取代 `left_right`，china/us 保留；政党计入 100；`0014` = `org_kind` + `sources.licence` + `stance_sources`；A=发布式采集、B=批量导入，均 R2。 | **decided 2026-12-05 (UGcraftist)** |
 | CR-002 | UGcraftist (from T-001 round-1 review) | 2026-11-14 | T-001 implemented Python/FastAPI in `api/` while DR-0002 fixed Node 22 + Fastify + `apps/` monorepo; T-001 also dropped `db/`, `seed/` and CI from its acceptance criteria. | 3 architecture, 4 plan, 5 implementation | **DR-0004 supersedes DR-0002's runtime and repo layout (Python 3.12 + FastAPI, `api/` + `web/`); T-001 rescoped: `db/`+`seed/` move to T-002, CI becomes T-022 (blocked on a git remote).** | decided 2026-11-14 |
@@ -717,3 +718,21 @@ single static `_headers` file can serve both dev and prod.
 7. **NFR-006 link corrected.** T-018 is NFR-006 (security), not NFR-008 (compliance). The two clauses T-018
    does not implement — 12 h session expiry and 1-year audit retention — move explicitly to T-019; T-018 does
    not claim them.
+
+## CR-019 — 迁移路线 A 与 T-023 拆分（decided 2026-12-06）
+
+**Raised by:** agent, after owner chose **A** ("脚本按文件精确字节应用 + hash 回执") in response to the
+advisor's migration anti-repaste plan. Owner: UGcraftist.
+
+**Why.** T-023's single row mixed two different risks: the dev transport (two-way, local credential) and
+the prod fresh replay/runbook (one-way, owner). Route A changes the default application path, so
+DR-0006/DR-0009 are amended by DR-0010; the plan must name the two halves and their separate AC.
+
+**Decision.**
+- **T-023a** (agent, two-way, 1.0 d): `make migrate` exact-byte apply + `supabase/receipts/dev.jsonl`;
+  PGlite `make sql-check` + committed `schema-report.txt` + `make schema-drift`; no prod.
+- **T-023b** (owner, one-way, 0.75 d): prod empty-DB replay on the real Supabase platform, CLI history,
+  backup/restore + idle-pause runbook.
+- The old four AC bullets map: CLI clause → T-023b; dev receipts → T-023a; fresh replay → T-023b;
+  password/runbook → T-023b with a dev clause in T-023a.
+- Capacity: T-023 1.0 → 1.75, so Assigned 19.5 → 20.25 d; T-015 remains the Should cut if needed.

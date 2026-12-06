@@ -1,5 +1,5 @@
 # Architecture
-Audience: engineers · Last updated: 2026-12-05 by UGcraftist
+Audience: engineers · Last updated: 2026-12-06 by UGcraftist
 Sources: DR-0005 (Supabase + Cloudflare; supersedes DR-0002/DR-0004 runtime+deploy), DR-0008 (dev test / prod party), DR-0003 (data model), requirements.md (NFR-001…), ux.md
 
 ## Shape
@@ -73,7 +73,7 @@ C4Container
 ## 仓库布局（DR-0005 取代 DR-0004 的 `api/` + `web/`）
 
 ```
-supabase/migrations/   纯 SQL 迁移（唯一 schema 来源；应用顺序 = 文件名顺序）
+supabase/migrations/   纯 SQL 迁移（唯一 schema 来源；数字文件名排序；文件自己持有事务）
 supabase/tests/        SQL 冒烟检查（T-004 起：视图与 RPC 的负向用例）
 seed/                  Python 种子导入器 + 数据包 seed/data/*.json（service_role → PostgREST）
 web/                   React 19 + Vite + TS SPA（Cloudflare Pages 产物）
@@ -102,8 +102,8 @@ docs/                  工作流文档（见 docs/structure.yml）
 
 | 环境 | 迁移如何应用 | 人读记录 |
 |---|---|---|
-| dev | 控制台 SQL 编辑器粘贴 `supabase/migrations/0001_init.sql`，保存为命名查询 | `meta-pedigree-dev:0001_init` |
-| prod | T-023 从空库按序重放 `0001…0014`（CLI 迁移历史；之前不写入） | `meta-pedigree-prod:0001_init` … `0014_party_provenance` |
+| dev | `make migrate FILE=... ENV=dev`（DR-0010；文件原始字节 + 回执）；Dashboard 不可用时回退 SQL 编辑器 | `supabase/receipts/dev.jsonl` + 命名查询（回退时） |
+| prod | T-023b 从空库按序重放 `0001…0014`（真实平台；之前不写入） | `supabase/receipts/prod.jsonl` + CLI 历史 |
 
-凭据：`VITE_SUPABASE_ANON_KEY`（公开；RLS 兜底）、`SUPABASE_SERVICE_ROLE_KEY`（仅本机种子导入与 `make probe`），以及 T-023 起的 owner-held DB 密码（仅本机 git-ignored env，用于 CLI 迁移历史）。
-R1 前没有 `DATABASE_URL`：迁移是手工粘贴；T-023 起 dev 仍保留手工路线、prod 走 CLI 重放。`make probe` 用 REST 证明 anon 被拒、service_role 可写。
+凭据：`VITE_SUPABASE_ANON_KEY`（公开；RLS 兜底）、`SUPABASE_SERVICE_ROLE_KEY`（仅本机种子导入与 `make probe`），以及 owner-held `SUPABASE_DB_URL`（仅本机 git-ignored env，用于 `make migrate` 与 T-023b 重放）。
+R1 迁移默认走本机脚本（DR-0010），SQL 编辑器只是回退；CI/前端永不读取 `SUPABASE_DB_URL`。prod 在 T-023b 前保持空白。`make probe` 用 REST 证明 anon 被拒、service_role 可写。

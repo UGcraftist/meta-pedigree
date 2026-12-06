@@ -16,7 +16,8 @@ cd web && npm run dev         # http://127.0.0.1:5173
 ## Schema and seed
 
 ```bash
-控制台 SQL 编辑器粘贴 supabase/migrations/0001_init.sql   # 每个项目一次，存为命名查询（DR-0006）
+make migrate FILE=supabase/migrations/0001_init.sql ENV=dev   # 文件原始字节 + 回执（DR-0010）
+make sql-check                         # PGlite 空库重放 + schema-report 差异（无凭据）
 make seed-dry                         # 校验 seed/data/*.json，不连数据库
 make seed                             # 经 PostgREST 导入（service_role，可重复执行）
 make probe                            # 证明 RLS：anon 被拒、service_role 可写
@@ -26,12 +27,13 @@ make probe                            # 证明 RLS：anon 被拒、service_role 
 
 ```bash
 make test      # 只跑 seed 校验器 pytest（不需要数据库）
-make check     # 干净 checkout 的质量门禁，无凭据：structure + pytest + eslint + tsc + vitest（= T-022 的 CI 目标）
+make check     # 干净 checkout 的质量门禁，无凭据：structure + pytest + eslint + tsc + vitest；T-023a 起加 sql-check
 make security-probe   # T-018：无 token 请求必须 401；需要 SUPABASE_URL + SUPABASE_ANON_KEY（service 可选）
 make headers-dist-check   # 构建后：dist/_headers 必须与 web/public/_headers 逐字节一致
+make schema-drift         # 线上 pg_catalog 与 supabase/schema-report.txt 比对（需 SUPABASE_DB_URL）
 ```
 
-从零开始：`make setup && make check`。TH 探针（`make probe` / `views-probe` / `write-probe` / `security-probe`）需要 Supabase 凭据，故意不在 `check` 里；`test_security_probe.py` 用本地 mock 在 `check` 内覆盖同一请求形状。
+从零开始：`make setup && make check`。`make sql-check` 不需要数据库或凭据，T-023a 起进入 `check`；TH 探针（`make probe` / `views-probe` / `write-probe` / `security-probe`）需要 Supabase 凭据，故意不在 `check` 里；`test_security_probe.py` 用本地 mock 在 `check` 内覆盖同一请求形状。
 
 ## CI
 
