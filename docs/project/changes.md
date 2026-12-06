@@ -969,4 +969,9 @@ project-ref guard still protects a host edit. Port 5432 was confirmed; 6543 is s
 
 **Post-conditions:** prod public has 11 tables, 5 views, all data tables 0, `auth.users` 0.
 No prod seed was run. `docs/design/data-model.md` records all 14 prod rows and the pre/post
-drift counts; `security.md` registers the per-env credential. Review pending.
+drift counts; `security.md` registers the per-env credential. **Review:** independent review at
+`be376d5` returned **change** (B1 wrong README ref; B2 conflicting drift count; N1–N7); both
+blocking items and the non-blocking items were fixed at `8c56645`. The delta review at `8c56645`
+returned **change** on the CI-env test and the dynamic view-count proof; the test was fixed at
+`a20fa1f` (verified with `CI=1 make check`) and the view count at `75ee9ef`. The final delta at
+`75ee9ef` returned **agree** with no blocking findings. CI `check` green at `75ee9ef`.
