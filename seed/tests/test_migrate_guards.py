@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from supabase import migrate
+from supabase import migrate, schema_drift
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -55,6 +55,27 @@ def test_environment_specific_url_never_falls_back() -> None:
     assert migrate.db_url_for_env("prod", dotenv) == dotenv["SUPABASE_PROD_DB_URL"]
     with pytest.raises(migrate.MigrationError, match="SUPABASE_PROD_DB_URL"):
         migrate.db_url_for_env("prod", {"SUPABASE_DB_URL": dotenv["SUPABASE_DB_URL"]})
+
+
+def test_schema_drift_refuses_the_wrong_environment() -> None:
+    expected = {"prod": {"project_ref": "uuujfqygazlmtmiyxnkc"}}
+    with pytest.raises(schema_drift.DriftError, match="prod"):
+        schema_drift.check_target(
+            "prod",
+            "postgresql://postgres.gwjyptxnlhbzzzqbpwbg:pw@"
+            "aws-1-us-east-1.pooler.supabase.com:5432/postgres",
+            expected,
+        )
+
+
+def test_prod_replay_is_refused_in_ci(monkeypatch) -> None:
+    monkeypatch.setenv("CI", "1")
+    with pytest.raises(migrate.MigrationError, match="CI"):
+        migrate.apply_file(
+            ROOT / "supabase/migrations/0015_role_timeout.sql",
+            "prod",
+            "uuujfqygazlmtmiyxnkc",
+        )
 
 
 def test_prod_requires_the_exact_project_ref_confirmation() -> None:

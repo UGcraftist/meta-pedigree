@@ -38,6 +38,15 @@ def report_body(path: Path) -> str:
     return "\n".join(body).strip() + "\n"
 
 
+def check_target(
+    env: str, url: str, expected: dict[str, dict[str, str]]
+) -> tuple[str, bool]:
+    ref, pooler = migrate.connection_info(url)
+    if ref != expected[env]["project_ref"]:
+        raise DriftError(f"{migrate.DB_URL_VARS[env]} is not the {env} project")
+    return ref, pooler
+
+
 def exists_schema(conn: psycopg.Connection, schema: str) -> bool:
     with conn.cursor() as cursor:
         cursor.execute(
@@ -125,10 +134,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"refused: refusing to read a database URL from CI ({name} is set)", file=sys.stderr)
             return 2
     url = migrate.db_url_for_env(env, migrate.read_dotenv())
-    ref, pooler = migrate.connection_info(url)
     expected = json.loads(migrate.ENVIRONMENTS.read_text(encoding="utf-8"))
-    if ref != expected[env]["project_ref"]:
-        print(f"refused: {migrate.DB_URL_VARS[env]} is not the {env} project", file=sys.stderr)
+    try:
+        ref, pooler = check_target(env, url, expected)
+    except DriftError as error:
+        print(f"refused: {error}", file=sys.stderr)
         return 2
 
     committed = report_body(REPORT)
