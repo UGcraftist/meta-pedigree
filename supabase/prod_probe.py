@@ -111,9 +111,18 @@ def check_schema(conn: psycopg.Connection) -> None:
     require(tables == TABLES, f"public tables are {sorted(tables)!r}")
     require(views == VIEWS, f"public views are {sorted(views)!r}")
     extension = conn.execute(
-        "select extversion from pg_extension where extname = 'pg_trgm'"
+        "select extversion, n.nspname "
+        "from pg_extension e join pg_namespace n on n.oid = e.extnamespace "
+        "where e.extname = 'pg_trgm'"
     ).fetchone()
-    require(extension is not None, "pg_trgm is not installed")
+    require(extension is not None and extension[1] == "extensions", "pg_trgm is not in extensions")
+    similarity = conn.execute("select extensions.similarity('a', 'ab')").fetchone()[0]
+    require(similarity > 0, "pg_trgm similarity() is not functional")
+    trgm_indexes = conn.execute(
+        "select count(*) from pg_indexes "
+        "where schemaname = 'public' and indexname like '%trgm%'"
+    ).fetchone()[0]
+    require(trgm_indexes >= 3, f"expected at least 3 trigram indexes, found {trgm_indexes}")
     for table in sorted(DATA_TABLES):
         count = conn.execute(f"select count(*) from public.{table}").fetchone()[0]
         require(count == 0, f"public.{table} has {count} rows; prod must stay unseeded")
@@ -121,8 +130,8 @@ def check_schema(conn: psycopg.Connection) -> None:
     require(auth_users == 0, f"auth.users has {auth_users} rows; prod must stay empty")
     print(
         "schema: "
-        f"{len(tables)} tables, {len(views)} views, pg_trgm {extension[0]}, "
-        "0 data rows, 0 auth users"
+        f"{len(tables)} tables, {len(views)} views, pg_trgm {extension[0]} in "
+        f"{extension[1]} ({trgm_indexes} trgm indexes), 0 data rows, 0 auth users"
     )
 
 
@@ -173,19 +182,27 @@ def check_runtime_acl(conn: psycopg.Connection) -> None:
         "select public.facts_for('00000000-0000-0000-0000-000000000000'::uuid)",
         allowed=True,
     )
-    as_role(
-        conn,
-        "authenticated",
-        "insert into public.orgs(name) values ('__prod_probe_org__')",
-        allowed=False,
-    )
-    as_role(
-        conn,
-        "anon",
-        "insert into public.orgs(name) values ('__prod_probe_org__')",
-        allowed=False,
-    )
-    print("roles: anon denied on 5 views + 2 RPCs; authenticated SELECT ok; INSERT 42501")
+    print("roles: anon denied on 5 views + 2 RPCs; authenticated SELECT ok")
+
+
+def check_insert_denied(url: str) -> None:
+    """Prove INSERT 42501 on a throw-away connection; never commit a row."""
+    for role in ("authenticated", "anon"):
+        conn = psycopg.connect(url, autocommit=False, connect_timeout=20)
+        try:
+            with conn.transaction():
+                conn.execute(f"set local role {role}")
+                conn.execute("savepoint insert_probe")
+                try:
+                    conn.execute("insert into public.orgs(name) values ('__prod_probe_org__')")
+                except psycopg.errors.InsufficientPrivilege:
+                    conn.execute("rollback to savepoint insert_probe")
+                    continue
+                raise ProbeError(f"{role} could insert into public.orgs")
+        finally:
+            conn.rollback()
+            conn.close()
+    print("roles: authenticated/anon INSERT on orgs denied with 42501")
 
 
 def check_search_path(url: str) -> None:
@@ -253,6 +270,7 @@ def main() -> int:
             conn.execute("set session characteristics as transaction read only")
             check_schema(conn)
             check_runtime_acl(conn)
+        check_insert_denied(url)
         check_search_path(url)
     except (ProbeError, migrate.MigrationError, psycopg.Error) as error:
         print(f"prod-probe: FAIL: {error}", file=sys.stderr)

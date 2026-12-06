@@ -916,3 +916,39 @@ the receipt to the owner. A repair is a **new numbered migration applied to dev 
 its dev receipt and a regenerated `schema-report.txt`), then to prod. A half-replayed prod is
 reported as a state; T-023b adds no migration file and must leave `schema-report.txt` and
 `sql-check` untouched.
+
+## T-023b — prod empty-DB replay (2026-12-06)
+
+**Implemented:** `migrate.py` chooses `SUPABASE_DB_URL`/`SUPABASE_PROD_DB_URL` by `ENV`, never
+falls back across environments, and requires `CONFIRM_PROD=<prod-ref>` for `ENV=prod`.
+`schema_drift.py` gained `--env dev|prod`; prod runs the read-only catalog comparison and skips
+the dev-only write/rollback probe. `prod_probe.py` + `make prod-probe` cover only what the
+report cannot carry: 14 receipts, empty data/`auth.users`, real `anon`/`authenticated` SQL
+roles, and a rolled-back search fixture that asserts both the ILIKE and trigram paths.
+`schema-report.txt` and the migration files were not touched.
+
+**Replay evidence:** 14 files, numeric order, `0001_init` through `0015_role_timeout`; every
+receipt `status=ok`, `env=prod`, `sha256_file=sha256_applied`, `project_ref=uuujfqygazlmtmiyxnkc`;
+`wrapped=true` only for the four files without their own transaction. The stop rule was not
+triggered. `prod.jsonl` has 14 lines and no `failed_after`.
+
+**Catalog proof:** `make schema-drift ENV=prod` before the replay exited non-zero with a
+4,167-line diff against the empty database (canary); after the replay it printed
+`schema-drift: clean (prod project uuujfqygazlmtmiyxnkc, pooler=true)` and skipped the
+transaction probe as intended. This is the first server to run `0012`/`0014` as committed; it
+closes `0014`'s schema-level question, not its data/trigger behaviour (still PGlite-only).
+
+**Runtime proof:** `make prod-probe` printed 14 receipts ok, 11 tables / 5 views, `pg_trgm`
+1.6, 0 data rows, 0 `auth.users`, anon denied on all 5 views and both RPCs, authenticated
+SELECT ok, authenticated/anon `INSERT` on `orgs` denied with 42501, and the ILIKE + trigram
+search hit from a rolled-back transaction. It also prints what it cannot test: the
+PostgREST/JWT-level anon 401 needs a prod anon key/Auth user, which is T-019b.
+
+**Pooler correction (no values):** the owner-supplied prod session-pooler host used
+`aws-0-us-east-1`, which returned `tenant/user not found`; `aws-1-us-east-1` is the working
+region for this project. Tenant routing is by the `postgres.<ref>` username, so the
+project-ref guard still protects a host edit. Port 5432 was confirmed; 6543 is still refused.
+
+**Post-conditions:** prod public has 11 tables, 5 views, all data tables 0, `auth.users` 0.
+No prod seed was run. `docs/design/data-model.md` records all 14 prod rows and the pre/post
+drift counts; `security.md` registers the per-env credential. Review pending.

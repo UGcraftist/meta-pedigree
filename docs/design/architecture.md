@@ -88,13 +88,13 @@ docs/                  工作流文档（见 docs/structure.yml）
 |---|---|---|---|
 | 本地 | `npm run dev`（Vite，127.0.0.1:5173） | Supabase 云 **dev** 项目（本机无 Docker，不用 `supabase start`） | `.env.local`：`VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` |
 | 分支预览 | `make deploy-preview` 直接上传到 Pages 项目 `meta-pedigree` 的 `preview` 分支 | 同上，**dev** 项目 | 用 `web/.env.local` 构建 dev 产物；`web/headers/_headers.dev`；生产分支 `master` 被脚本拒绝 |
-| 生产 | Cloudflare Pages `meta-pedigree`（Production，分支 `master`） | Supabase **prod** 项目（政党产品数据集） | T-019b 才部署；用 `web/.env.prod.local` 构建；prod 在 T-023b 前保持空白（DR-0008）；自定义域名待定 |
+| 生产 | Cloudflare Pages `meta-pedigree`（Production，分支 `master`） | Supabase **prod** 项目（政党产品数据集） | T-019b 才部署；用 `web/.env.prod.local` 构建；T-023b 已重放 schema（2026-12-06），**数据仍为空**，等政党数据集（DR-0008）；自定义域名待定 |
 
 **Supabase 项目命名与创建时机**
 
 - 组织 `meta-pedigree`，项目名用连字符：`meta-pedigree-dev`、`meta-pedigree-prod`（Supabase 项目名按 slug 处理，下划线不稳妥；仓库名 `meta-pedigree` 保持一致）。
 - dev 已于 2026-11-15 创建并接上 T-002，按 DR-0008 是**测试环境**（机器人 + 政党两套夹具）；prod 也已创建（2026-11-15，用户操作），是**真实政党/派系产品数据集**，在 T-023 全量重放前不写入、不部署。
-- 区域：`ap-northeast-1`（东京）或就近区域；创建后不可改，只能迁移。
+- 区域：创建时选就近；本项目 dev/prod 实际在 `us-east-1`（2026-12-06 核对；prod session pooler `aws-1-us-east-1`），创建后不可改，只能迁移。
 - 免费层每组织 2 个项目、无活跃自动暂停——dev 暂停可恢复，不影响数据。
 - 密钥只存本地 `.env`/`.env.local`/`.env.prod.local`（gitignore）；`VITE_*` 在构建时内联，所以不用 Pages 控制台环境变量选择 Supabase。`CLOUDFLARE_API_TOKEN`/`ACCOUNT_ID` 也在本地 `.env`。仓库里只有 `.env.example` 占位。
 
@@ -106,4 +106,4 @@ docs/                  工作流文档（见 docs/structure.yml）
 | prod | T-023b 从空库按序重放 `0001…0015`（真实平台；之前不写入） | `supabase/receipts/prod.jsonl` + CLI 历史 |
 
 凭据：`VITE_SUPABASE_ANON_KEY`（公开；RLS 兜底）、`SUPABASE_SERVICE_ROLE_KEY`（仅本机种子导入与 `make probe`），以及 owner-held 的 dev `SUPABASE_DB_URL` / prod `SUPABASE_PROD_DB_URL`（仅本机 git-ignored env，用于 `make migrate`、`schema-drift` 与 T-023b 重放）。
-R1 迁移默认走本机脚本（DR-0010），SQL 编辑器只是回退；CI/前端永不读取 `SUPABASE_DB_URL`。prod 在 T-023b 前保持空白。`make probe` 用 REST 证明 anon 被拒、service_role 可写。
+R1 迁移默认走本机脚本（DR-0010），SQL 编辑器只是回退；CI/前端永不读取这些 DB URL。T-023b 已重放 prod schema（2026-12-06；14 个 `ok` 回执，`schema-drift` clean），数据仍为空。`make probe` 用 REST 证明 anon 被拒、service_role 可写。
