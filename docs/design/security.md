@@ -31,7 +31,7 @@ flowchart LR
 | Tampering | 直接改表绕过校验 | 低 | 表级写权限已收回，写只走 RPC；审计 append-only 触发器；迁移脚本评审 |
 | Repudiation | 否认改过某条事实 | 中 | 修订链保留旧行 + audit_log |
 | Information disclosure | 受限对象（hidden）被公开站索引 | 中 | visibility 在查询层过滤；R2 公开站只导出 public 快照 |
-| DoS | 递归树查询拖垮 DB | 低 | depth ≤6、limit ≤200、语句超时 5s |
+| DoS | 递归树查询拖垮 DB | 低 | 递归 walk 上限 `depth < 20`；`limit=200` 目前是探针/客户端上限，不是数据库强制；**没有** `statement_timeout=5s`（T-018 review 已记录，待 remediation） |
 | Elevation of privilege | 访客调编辑接口 | 中 | 服务端逐路由校验 role=editor（不依赖前端） |
 
 ## Roles
@@ -90,6 +90,8 @@ client-side claim.
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | TH-04 referrer leakage |
 | `Permissions-Policy` | camera, microphone, geolocation disabled | TH-04 capability leakage |
 
-CSP deliberately does **not** allow `unsafe-eval`; `style-src 'unsafe-inline'` is retained because the tree/network
-views set inline positions and widths. `connect-src` is limited to the project Supabase host; if the project ref
-changes, this file and the env vars change together. Tests: `seed/tests/test_security_headers.py`.
+CSP deliberately does **not** allow `unsafe-eval`; `style-src 'unsafe-inline'` is retained because `TimelineScreen`
+uses inline React styles (the tree/network use SVG attributes). `connect-src` is currently a **Supabase wildcard**
+(`https://*.supabase.co` / `wss://*.supabase.co`), not a single project host; T-018 remediation will generate it from
+`VITE_SUPABASE_URL` at build time or record the wildcard as accepted. Tests: `seed/tests/test_security_headers.py`
+(currently substring-level; T-018 remediation strengthens them).
