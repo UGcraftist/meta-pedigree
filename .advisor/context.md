@@ -5,9 +5,9 @@
   `aws-0` and returned `tenant/user not found`; corrected locally to `aws-1-us-east-1` (works, 0 tables).
 - Plan: branch `feat/T-023b-prod-replay`; `migrate.py` reads an env-specific URL (dev `SUPABASE_DB_URL`,
   prod `SUPABASE_PROD_DB_URL`), removes the pre-T-023b prod refusal, keeps CI/bytes/ref guards; add a
-  read-only `prod_probe.py` + `make prod-probe` (receipts, empty data, pg_trgm/search_entities, anon ACL
-  and actual 42501, authenticated grants); replay `0001..0015` in numeric order; record `prod.jsonl`,
-  ledger, tests, STATE and security/README notes.
+  `prod_probe.py` + `make prod-probe` (receipts, empty data, pg_trgm/search_entities, anon ACL
+  and actual 42501, authenticated grants, one rolled-back fixture); replay `0001..0015` in numeric
+  order; record `prod.jsonl`, ledger, tests, STATE and security/README notes.
 - Options: reuse `SUPABASE_DB_URL` for both (rejected: wrong-target risk) vs separate prod variable
   (chosen). The prod probe belongs in T-023b because its AC explicitly requires anon/search proof.
 - Evidence: `docs/project/plan.md` T-023b AC, `docs/design/security.md` credentials, DR-0010, CR-019.

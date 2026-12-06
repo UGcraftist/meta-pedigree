@@ -957,7 +957,7 @@ transaction-probe: skipped on prod (read-only catalog comparison)
 
 **Runtime proof:** `make prod-probe` printed 14 receipts ok, 11 tables / 5 views, `pg_trgm`
 1.6, 0 data rows, 0 `auth.users`, anon denied on all 5 views and both RPCs, authenticated
-SELECT ok, authenticated/anon `INSERT` on `orgs` denied with 42501, the ILIKE + trigram
+SELECT ok, authenticated/anon `INSERT` on `orgs` denied with 42501 (catalog grant absent), the ILIKE + trigram
 search hit from a rolled-back transaction, and a **post-scratch** re-check that all 11 tables
 and `auth.users` are still 0 rows. It also prints what it cannot test: the
 PostgREST/JWT-level anon 401 needs a prod anon key/Auth user, which is T-019b.

@@ -60,7 +60,7 @@ deploy-preview: web-deps
 migrate: venv
 	$(PY) supabase/migrate.py --file "$(FILE)" --env "$(ENV)" --confirm-prod "$(CONFIRM_PROD)"
 
-# T-023b: read-only proof of the fresh prod replay (receipts, schema, ACLs, anon).
+# T-023b: proof of the fresh prod replay (receipts, schema, ACLs, anon; one rolled-back fixture).
 prod-probe: venv
 	$(PY) supabase/prod_probe.py
 

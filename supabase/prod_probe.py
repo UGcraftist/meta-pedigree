@@ -142,6 +142,7 @@ def check_runtime_acl(conn: psycopg.Connection) -> None:
         row[0]
         for row in conn.execute("select viewname from pg_views where schemaname = 'public'")
     ]
+    require(views, "public has no views; the replay did not run")
     for view in sorted(views):
         as_role(conn, "anon", f"select count(*) from public.{view}", allowed=False)
         as_role(conn, "authenticated", f"select count(*) from public.{view}", allowed=True)
@@ -169,7 +170,7 @@ def check_runtime_acl(conn: psycopg.Connection) -> None:
         "select public.facts_for('00000000-0000-0000-0000-000000000000'::uuid)",
         allowed=True,
     )
-    print("roles: anon denied on 5 views + 2 RPCs; authenticated SELECT ok")
+    print(f"roles: anon denied on {len(views)} views + 2 RPCs; authenticated SELECT ok")
 
 
 def check_insert_denied(url: str) -> None:
@@ -195,7 +196,7 @@ def check_insert_denied(url: str) -> None:
         finally:
             conn.rollback()
             conn.close()
-    print("roles: authenticated/anon INSERT on orgs denied with 42501")
+    print("roles: authenticated/anon INSERT on orgs denied with 42501 (catalog grant absent)")
 
 
 def check_search_path(url: str) -> None:

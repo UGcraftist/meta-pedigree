@@ -74,8 +74,13 @@ def test_prod_url_must_match_the_environment_ref(monkeypatch) -> None:
 
 
 def test_cli_passes_prod_confirmation_through(monkeypatch) -> None:
-    for name in migrate.CI_VARS:
-        monkeypatch.delenv(name, raising=False)
+    captured: dict[str, object] = {}
+
+    def fake_apply(path, env, confirm_prod=None):
+        captured.update(path=path, env=env, confirm_prod=confirm_prod)
+        return 0
+
+    monkeypatch.setattr(migrate, "apply_file", fake_apply)
     code = migrate.main(
         [
             "--file",
@@ -83,10 +88,12 @@ def test_cli_passes_prod_confirmation_through(monkeypatch) -> None:
             "--env",
             "prod",
             "--confirm-prod",
-            "wrong-ref",
+            "uuujfqygazlmtmiyxnkc",
         ]
     )
-    assert code == 2
+    assert code == 0
+    assert captured["env"] == "prod"
+    assert captured["confirm_prod"] == "uuujfqygazlmtmiyxnkc"
 
 
 def test_schema_drift_refuses_the_wrong_environment() -> None:
