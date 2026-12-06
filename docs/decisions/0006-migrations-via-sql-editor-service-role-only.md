@@ -1,6 +1,6 @@
 # DR-0006 迁移用 SQL 编辑器逐个应用；唯一特权密钥是 service_role（不用 DATABASE_URL）
 
-Status: accepted（prod 重放与 CLI 迁移路线由 DR-0008 / T-023 修订）
+Status: accepted（迁移应用路由由 DR-0010 修订：默认脚本精确字节；prod 重放仍由 DR-0008 / T-023b 修订）
 Date: 2026-11-15
 Category: operations, security, migration
 Reversibility: easy（随时可改用直连 + CLI，见 Revisit triggers）

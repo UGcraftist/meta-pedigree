@@ -1,0 +1,73 @@
+# DR-0010 迁移默认改为按文件精确字节脚本应用；SQL 编辑器保留为回退
+
+Status: accepted（owner 2026-12-06 选择 A；Security/Operations 条件见下）
+Date: 2026-12-06
+Category: operations, security, migration
+Reversibility: easy（回退到 DR-0006 的粘贴路线只需改 `make migrate` 与文档）
+Decided by: UGcraftist（2026-12-06，选择 A）
+Related: DR-0006, DR-0009, CR-019, T-023a, T-023b, security.md
+Amends: DR-0006 §Decision 的“迁移应用”路由；DR-0009 §Decision 的“默认路线不变”与“脚本/CI/前端永不读取 `SUPABASE_DB_URL`”
+
+## Context
+
+DR-0006 的默认路线是把迁移文件整份粘进 Supabase SQL 编辑器，并保存为命名查询；
+DR-0009 登记了本机 `SUPABASE_DB_URL`，但明确“默认路线不变”。这两次实际故障都不是文件内容错，
+而是文件到数据库的传输错：
+
+- `0012` 因编辑器缓存旧版本，反复粘贴才到最终状态；
+- `0014` 经 `SUPABASE_DB_URL` 应用时 `begin/commit` 被剥掉，提交的文件从未在任何一个库上完整应用，
+  ledger 的 dev 回执与 prod 列都还是 `—`（现标为 `unproven`）。
+
+粘贴 + 命名查询只能证明“人以为贴了哪一份”，不能证明服务端执行的字节。T-023 的 prod 重放是
+one-way，必须先把 dev 的传输路线变成可检查的。
+
+## Decision
+
+- **默认路线**：`make migrate FILE=supabase/migrations/NNNN_*.sql ENV=dev|prod`。脚本用本机
+  `SUPABASE_DB_URL`，`autocommit=True`，把文件**原始字节**放进一次无参数的 `execute()` 发送；
+  **迁移文件本身是事务权威**，脚本绝不编辑、重排或拆分它。文件自带 `begin/commit` 时按原文执行；
+  文件没有事务控制时，脚本外加事务并在回执记 `wrapped: true`，绝不在回执里伪装成文件自带的。
+- **前置条件**：文件必须已在 git 中且与 HEAD 一致（记录 `git_blob_sha` + `git_commit`）；拒绝
+  CRLF/BOM、未提交修改、未跟踪文件。`ENV=prod` 在 T-023b 完成前一律拒绝；`ENV` 必须与
+  `SUPABASE_DB_URL` 指向的项目 ref 相符。
+- **回执**：追加式 `supabase/receipts/<env>.jsonl`（脚本写）+ `data-model.md` 台账行（人读摘要）。
+  字段：`version`、`name`、`hash`、`git_blob_sha`、`git_commit`、`sha256_file`、`sha256_applied`、
+  `wrapped`、`env`、`project_ref`、`applied_at`、`actor`、`route`、`status`、`failed_after`、`drift`。
+  `sha256_file` 是 HEAD 中的文件摘要，`sha256_applied` 是实际送进连接的字节摘要；两者不同即拒绝
+  记成功。回执永不包含 URL 或密码。
+- **SQL 编辑器**：保留为 Dashboard 不可用时的回退，但必须按同一字段记录；没有
+  `sha256_applied` 的“已贴”不再算回执。
+- **环境**：T-023a 只做 dev（两向）；T-023b 才做 prod 空库重放与恢复 runbook（owner，one-way）。
+  T-023b 之前 prod 不贴任何迁移（DR-0008 不变）。
+- **凭据**：不新增；仍只用 DR-0009 登记的 `SUPABASE_DB_URL`。CI 与前端永不读取；脚本在检测到
+  CI 环境变量时拒绝运行。该路线是 **T-023b 前的临时路线**，不是 CLI 历史的替代品。
+- **不建第二套迁移表**：脚本不创建 `schema_migrations` 或自己的版本表；版本与顺序仍以
+  `supabase/migrations/` 文件名（数字排序，允许 0007 这样的历史空号）为唯一来源。
+
+## Perspective review
+
+单人项目，owner 同时是 Security/Operations 持有人。本条可逆（easy），但把 DB URL 从一次性例外
+变成默认应用路径，故仍记录两个视角。
+
+| Perspective | Reviewer | Verdict | Notes / conditions |
+|---|---|---|---|
+| Security | UGcraftist | agree | 不新增凭据；CI/前端禁止读取；脚本拒绝 CI 环境；回执不含 URL；prod 在 T-023b 前拒绝。 |
+| Operations | UGcraftist | agree | 文件是事务权威；`wrapped` 显式记录；坏文件失败即停，不自动重试；T-023b 的真实平台重放仍是终点。 |
+
+## Consequences
+
+- 好：dev 的每次应用都有可复核的字节摘要与提交号；`0012`/`0014` 类传输错在应用时就暴露，
+  而不是靠几天后的 probe 猜。
+- 好：PGlite 的 `make sql-check` 能从空库重放文件并生成提交版 `supabase/schema-report.txt`，
+  `make schema-drift` 再把线上 `pg_catalog` 与报告比对；两者都不需要新凭据。
+- 坏：脚本仍不能证明 Supabase 真实的 default privileges、GoTrue/JWT 或 PostgREST 行为；
+  这些只能由 T-023b 的真实平台重放和现有 `views-probe`/`write-probe` 证明。
+- 坏：PGlite 是 PostgreSQL 17，目标平台是 16；`sql-check` 是模型，不是平台证明。
+- 坏：多了一个 Python 依赖（`psycopg`）和一个 Node/PGlite 工具依赖；都只在本机/CI，不进入浏览器。
+
+## Revisit when
+
+- T-023b 完成：若 `supabase` CLI 的迁移历史能同时保存文件摘要，改用 CLI 并删除自定义回执；
+- `SUPABASE_DB_URL` 被轮换或收回：先恢复凭据登记，再跑 `make schema-drift`；
+- 迁移文件开始包含无法在单事务执行的操作（如 `create index concurrently`）：必须新开决策记录，
+  不得由脚本静默拆分。

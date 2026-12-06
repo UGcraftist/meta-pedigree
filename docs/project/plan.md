@@ -41,7 +41,8 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 | T-020 | NFR validation: perf at 100 orgs (pan/zoom ≥30 fps), WCAG AA contrast, target browsers | M2 | none | NFR-02…06, FR-026 | — | — | 0.5 | T-017b | todo |
 | T-021 | Review passes (stage 6 on two walkthroughs: first-time visitor, data editor) + fixes | M2 | none | — | — | — | 2.0 | T-020 | todo |
 | T-022 | CI pipeline (GitHub Actions: build, typecheck, `make check`); also needed for Cloudflare Pages Git integration; remote exists now (`github.com/UGcraftist/meta-pedigree`, PR #1–#4) so CR-004/T-022 are unblocked | M1 | none | NFR-011, NFR-006 | — | DR-0004, DR-0005 | 0.25 | T-001 | done (merged via PR #10; ruleset 28713786 active) |
-| T-023 | CLI-tracked migrations (CR-006 phase 2): adopt `supabase` CLI migration history for dev/prod, DR-0008, prod paste runbook; needs an owner-held DB password; fresh-DB replay of `0001…0014` before any prod data | M2 | UGcraftist | NFR-005, NFR-011 | — | DR-0006, DR-0008 | 1.0 | T-017a, T-022 | todo |
+| T-023a | Dev migration transport (CR-006 phase 2a): `make migrate` exact-byte apply + `supabase/receipts/dev.jsonl`; ordered replay, PGlite `make sql-check`, generated `schema-report.txt`, `make schema-drift`; no prod | M2 | agent | NFR-005, NFR-011 | — | DR-0010, CR-019 | 1.0 | T-017a, T-022 | todo |
+| T-023b | Prod migration replay (CR-006 phase 2b): fresh empty DB `0001…0014` on the real Supabase platform, CLI history, backup/restore + idle-pause runbook; one-way | M2 | UGcraftist | NFR-005, NFR-011 | — | DR-0008, DR-0010, CR-019 | 0.75 | T-023a, T-019 | todo |
 
 ### T-001 acceptance criteria (rescoped by CR-002)
 - `api/`, `web/` exist per DR-0004 code layout; `GET /healthz` returns 200 + version; `make test` green; `make venv` works from a clean checkout (self-bootstraps pip).
@@ -199,10 +200,19 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - Repository admin marks the job **`check`** as a required status check on `master`; T-022 is not `done` until that is on (owner step recorded in `changes.md`).
 - README states what CI runs and what it deliberately leaves out.
 
-### T-023 acceptance criteria
-- `supabase/migrations` is the CLI-tracked history for dev and prod; both list `0001…0014` in order with no orphan grants, and the prod replay starts from an **empty** database.
-- Each migration's dev/prod receipt is recorded in `data-model.md`; prod rows are `—` until the replay, never assumed.
+### T-023a acceptance criteria (dev transport; CR-019)
+- `make migrate FILE=... ENV=dev` applies a committed file from HEAD, refuses dirty/untracked/CRLF/BOM, sends the exact bytes once, and never edits or splits the file. Files without `begin/commit` are wrapped with `wrapped: true`; files with their own transaction are executed verbatim.
+- `supabase/receipts/dev.jsonl` records the DR-0010 fields; `sha256_file` vs `sha256_applied` mismatch refuses success; `ENV=prod` is refused until T-023b; a CI environment variable makes the script refuse. The intentional `0007` gap is handled by numeric sort, not contiguous numbering.
+- `make sql-check` replays `0001…0014` from an empty PGlite database with `supabase/sqlcheck/00_platform.sql` (roles, auth stubs, `pg_trgm`, Supabase default privileges), fails (never skips) on any statement failure, and proves: enum-in-same-transaction rejection, `42P07` re-run, anon `42501`, authenticated SELECT-only, pinned `search_path`, `security_invoker`.
+- `supabase/schema-report.txt` is generated and committed; `make sql-check` fails if regeneration differs; `make schema-drift` compares live `pg_catalog` to the report. The gate can fail: a scratch broken migration turns it red.
+- Every dev ledger row has a receipt or an explicit `unproven` marker (starting with `0014`); prod stays `—`. PGlite is PG 17 vs target PG 16, stated as a model limit.
+- `make check` is extended with `sql-check` + report diff; README documents apply/check/drift commands.
+
+### T-023b acceptance criteria (prod replay; CR-019)
+- `supabase/migrations` is the CLI-tracked history for prod; it lists `0001…0014` in numeric order with no orphan grants, and the prod replay starts from an **empty** database.
+- Each prod receipt is recorded in `data-model.md` and `supabase/receipts/prod.jsonl`; rows are `—` until the replay, never assumed.
 - Fresh prod DB: `role_table_grants` receipts match the files, `pg_trgm`/`search_entities` work, and anon is refused on every view/RPC.
+- Runbook covers owner-held DB password, backup/restore ≤1 h and Free-tier idle-pause recovery. This is the one-way gate; no prod paste before it.
 - The owner-held DB password exists only in a local git-ignored env; no `DATABASE_URL` in the repo or CI; the runbook covers rotate/recover.
 
 ## Spikes
@@ -217,7 +227,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 T-001 → T-002 → T-004 → T-005 → T-011 → T-014 → T-017a → T-017b → T-020 → T-021
 
 Preview path (M1): T-001 → T-002 → T-003 → T-004 → T-005 → T-006 (2026-11-18).
-Prod path: T-017a (0014) → T-023 fresh replay → prod seed; no prod paste before T-023 (DR-0008).
+Prod path: T-017a (0014) → T-023a dev transport → T-023b fresh prod replay → prod seed; no prod paste before T-023b (DR-0008).
 
 ## Capacity
 
@@ -225,9 +235,9 @@ Prod path: T-017a (0014) → T-023 fresh replay → prod seed; no prod paste bef
 |---|---|---|
 | UGcraftist | ≈ 26 (≈160 h over 4 weeks at ~40 h/week, 2026-11-16 → 2026-12-11) | 19.0 tasks + 0.5 spikes = 19.5, ≈117 h |
 
-任务行合计 17.0 d（Must 16.0 + T-015 1.0；T-017a 1.0 + T-017b 2.0 = 3.0 per CR-017 拆分、T-019 +0.25）；余下 2.0 d 为里程碑/集成与评审缓冲（CR-010 之前即存在），故 Assigned = 17.0 + 2.0 + 0.5 spikes = 19.5。
+任务行合计 17.75 d（Must 16.0 + T-015 1.0；T-017a 1.0 + T-017b 2.0 = 3.0 per CR-017 拆分、T-019 +0.25、T-023 1.0 → T-023a 1.0 + T-023b 0.75 = +0.75 per CR-019）；余下 2.0 d 为里程碑/集成与评审缓冲（CR-010 之前即存在），故 Assigned = 17.75 + 2.0 + 0.5 spikes = 20.25。
 
-Result: ≈7.75 days (≈45 h) of buffer reserved for review passes (T-021), rework and data-collection surprises. Fits without cutting Must scope. Stretch (Should) work T-015 is scheduled only after Must is green.
+Result: ≈5.75 days (≈35 h) of buffer reserved for review passes (T-021), rework and data-collection surprises. Fits without cutting Must scope. Stretch (Should) work T-015 is scheduled only after Must is green.
 
 ## Change log
 

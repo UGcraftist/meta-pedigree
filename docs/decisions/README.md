@@ -13,3 +13,4 @@ One record per decision, in `0001-<title>.md` and cited as `DR-0001`. Records ar
 | [DR-0007](0007-retire-committed-openapi.md) | 退役提交的 OpenAPI；契约唯一来源是 `api.md` | api / design-process | accepted | easy | BE ✓ SEC ✓ | — |
 | [DR-0008](0008-two-supabase-projects-dev-test-prod-party.md) | dev 双夹具测试 / prod 政党产品；prod 在 T-023 前不贴迁移 | deployment / operations / data | accepted | one-way | BE ✓ FE ✓ SEC ✓ OPS ✓ Product ✓ | — |
 | [DR-0009](0009-supabase-db-url-migration-credential.md) | 登记 `SUPABASE_DB_URL` 为迁移第二凭据；默认仍 SQL 编辑器 | operations / security / migration | accepted | easy | SEC ✓ OPS ✓ | — |
+| [DR-0010](0010-migrations-exact-bytes-script.md) | 迁移默认按文件精确字节脚本应用；SQL 编辑器回退 | operations / security / migration | accepted | easy | SEC ✓ OPS ✓ | — |

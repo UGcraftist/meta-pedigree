@@ -1,5 +1,5 @@
 # Data model
-Audience: engineers · Last updated: 2026-12-05 by UGcraftist
+Audience: engineers · Last updated: 2026-12-06 by UGcraftist
 Sources: DR-0003 (schema), DR-0002 (storage), DR-0008 (environments), CR-017 (0014), requirements.md FR-001…FR-024
 
 ## Stores
@@ -95,11 +95,20 @@ stateDiagram-v2
 
 ## Migrations
 
-`supabase/migrations/NNNN_*.sql`，只向前。应用方式：在 Supabase SQL 编辑器粘贴执行，并保存为命名查询
-`meta-pedigree-dev:000N_<name>`；prod 在发布时按序重放。不使用 `DATABASE_URL`、`psql` 或
-`supabase db push`（[DR-0006](../decisions/0006-migrations-via-sql-editor-service-role-only.md)）。种子数据由
+`supabase/migrations/NNNN_*.sql`，只向前；文件名数字排序，允许 `0007` 这样的历史空号。默认应用方式是
+`make migrate FILE=... ENV=dev|prod`（[DR-0010](../decisions/0010-migrations-exact-bytes-script.md)）：脚本把
+**文件原始字节**放进一次无参数 `execute()`，由迁移文件自己持有 `begin/commit`；无事务控制的旧文件会被
+事务包裹并在回执记 `wrapped: true`。脚本拒绝未提交/未跟踪/CRLF/BOM 文件，`ENV=prod` 在 T-023b 前拒绝。
+SQL 编辑器粘贴 + 命名查询 `meta-pedigree-dev:000N_<name>` 保留为 Dashboard 不可用时的回退，必须按同一
+字段记录；没有 `sha256_applied` 的“已贴”不是回执。CI 与前端永不读取 `SUPABASE_DB_URL`。种子数据由
 `seed/importer.py` 校验后经 PostgREST + service_role 导入，校验规则与本节 CHECK 一一对应
 （`make seed-dry` 不需要网络）。
+
+**回执字段（T-023a）**：`version`、`name`、`hash`、`git_blob_sha`、`git_commit`、`sha256_file`、
+`sha256_applied`、`wrapped`、`env`、`project_ref`、`applied_at`、`actor`、`route`、`status`、
+`failed_after`、`drift`。机器记录在 `supabase/receipts/<env>.jsonl`（追加式），本表只留人读摘要；
+`sha256_file` 与 `sha256_applied` 不同即不是成功回执。2026-12-06 以前的 dev 行按当时的命名查询回执
+或显式 `unproven` 记录，不追溯补 hash。
 
 计划内的迁移（R1 → M2）。每行都要能回答"这个对象凭什么在库里"：
 
@@ -117,7 +126,7 @@ stateDiagram-v2
 | `0008_detail_contract` | T-010 | `facts_for(uuid)`（一次成型的 fact JSON：status、conflict_key、两端可见性门禁、来源 author/page/published_at/accessed_at/locator）+ `org_detail` 改为调用它；同时收 `disputed` | 否，新增函数 + 视图重定义（已应用 2026-11-25） | SQL editor | `meta-pedigree-dev:0008_detail_contract`（已贴；`role_table_grants`：authenticated 对三视图均仅 SELECT，anon 0 行） | — | drop/create 视图与函数授权：revoke anon、authenticated SELECT-only；函数 execute 只给 authenticated/service_role；`views-probe` 继续断言 anon 401 |
 | `0009_person_detail` | T-024 | `facts_for(uuid)` 增出 `attrs`（注册表类型字段，角色职位在 `attrs.role`）；`person_detail` 视图 = 1 个公开人物 + published/disputed fact JSON（与 `org_detail` 同一成型表达式） | 否，函数替换 + 新增视图（CR-012） | SQL editor | `meta-pedigree-dev:0009_person_detail`（已贴 2026-12-04；重复执行报 `42P07`，事务回滚，状态不变；`role_table_grants`：authenticated 对 `person_detail` 仅 SELECT、anon 0 行、两视图 `security_invoker=true`；`facts_for` ACL = postgres/authenticated/service_role，无 anon/PUBLIC） | — | `create or replace function` 保留 execute 授权（不得 drop）；新视图触发 default privileges → revoke anon、authenticated SELECT-only；`views-probe` 断言 anon 401 + authenticated 200，并断言非空 `attrs.role` 与 ≥2 条有日期的 `worked_at` |
 | `0010_relation_edges` | T-012 | 全部已发布、public 的 org→org 关系（含非谱系类型），保留原始 subject/object、注册表 `label_zh`/`label_en`/`implied_parent` 与日期（CR-014 路线 A） | 否，新增视图 | SQL editor | `meta-pedigree-dev:0010_relation_edges`（已贴 2026-12-04；`role_table_grants`：authenticated 仅 SELECT、anon 0 行、视图 `security_invoker=true`；postgres/service_role 为 owner/服务角色权限） | — | 新视图触发 default privileges → 同文件 revoke anon、authenticated SELECT-only；`views-probe` 断言 anon 401 / authenticated 200、形状、行数 ≥ `tree_edges`、无重复 `fact_id`、至少一条非谱系行（当前种子 7 行）；`security_invoker` 保留基表 RLS |
-| `0014_party_provenance`（文件已写 2026-12-05；dev 尚未贴） | T-017a | `org_kind` 增 `party`；`sources.licence`（NFR-008/BUG-004，backfill `unknown`）；`stance_sources`（唯一约束 + RLS + 仅 authenticated SELECT）；deferred constraint“published stance 必须有来源”+ 删除最后来源的保护；`upsert_stance` 保持 `(jsonb)` 并同事务写 `sources[]`；`upsert_source` 接受 `licence`；`left_right` 无引用时删除 | 是（enum + 列 + 新表 + 触发器 + 函数替换） | SQL editor（dev）/ T-023 全量重放（prod） | — | — | 只能做 DDL，**不得在同一事务里使用新 enum 值**；新表 revoke anon/authenticated 后仅 grant authenticated SELECT；`stance_has_source` 只给 authenticated；函数 revoke public/anon 后 grant authenticated；`role_table_grants` 回执 + anon 401 + “无来源 published 立场被拒”可失败断言 |
+| `0014_party_provenance`（文件已写 2026-12-05；dev 已应用但 `unproven`） | T-017a | `org_kind` 增 `party`；`sources.licence`（NFR-008/BUG-004，backfill `unknown`）；`stance_sources`（唯一约束 + RLS + 仅 authenticated SELECT）；deferred constraint“published stance 必须有来源”+ 删除最后来源的保护；`upsert_stance` 保持 `(jsonb)` 并同事务写 `sources[]`；`upsert_source` 接受 `licence`；`left_right` 无引用时删除 | 是（enum + 列 + 新表 + 触发器 + 函数替换） | psycopg one-off（dev）/ T-023b 全量重放（prod） | `unproven`：应用时 `begin/commit` 被剥，无干净回执（`changes.md` T-017a） | — | 只能做 DDL，**不得在同一事务里使用新 enum 值**；新表 revoke anon/authenticated 后仅 grant authenticated SELECT；`stance_has_source` 只给 authenticated；函数 revoke public/anon 后 grant authenticated；`role_table_grants` 回执 + anon 401 + “无来源 published 立场被拒”可失败断言 |
 
 **2026-11-15 漂移核查（CR-006）**：`role_table_grants` 显示 `anon` 对三个视图都有 SELECT 及写权限、
 `authenticated` 对视图是 ALL——来源是 Supabase default privileges（`public` 新建对象默认全授权），
@@ -125,6 +134,8 @@ stateDiagram-v2
 都必须能在某个迁移文件里找到；`grant/revoke` 属于迁移内容，不是附注。**
 
 **迁移编号只在本台账分配**；其他文档按名字引用（`write_rpc`、`search`），不写数字。
+PGlite 的 `make sql-check` 从空库重放并生成提交版 `supabase/schema-report.txt`；`make schema-drift`
+把线上 `pg_catalog` 与报告比对。PGlite 是 PostgreSQL 17，目标平台是 16，报告是模型而不是平台证明。
 复核触发条件以 DR-0006 §Revisit triggers 为准；本文件不复述。
 
 ## Keys

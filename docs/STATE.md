@@ -1,11 +1,11 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); T-018 remediation merged; migration anti-repaste advisor verdict is **change**; T-019 blocked on credentials
-Last updated: 2026-12-06 by agent (T-018 merged after owner approval; CR-018 items 1–7 + R-007/R-008 accepted)
+Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); owner chose migration route **A**; DR-0010 + CR-019 recorded (T-023 split into T-023a/b); T-019 blocked on credentials
+Last updated: 2026-12-06 by agent (DR-0010 accepted; T-023a dev transport next)
 
 ## Control
-- **Next:** owner picks the migration route (DR-0010), then T-023a; T-019 follows once credentials arrive.
-- **Blocker:** owner multiple-choice on the migration route — scripted exact-bytes apply (DR-0010) or keep SQL Editor with hash receipts. T-019 also needs Cloudflare/prod credentials. **Cleared:** T-018 owner approval (CR-018 items 1–7 + R-007/R-008, 2026-12-06).
+- **Next:** T-023a — dev exact-byte apply + receipts + PGlite `sql-check` / schema report / drift (DR-0010, CR-019).
+- **Blocker:** none for T-023a. T-023b and T-019 still need Cloudflare/prod credentials; prod stays empty until T-023b.
 - **Autonomy:** after the required independent review and green CI, merge the task PR and start the next unblocked task; stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`.
 
 ## Gates

@@ -1,6 +1,6 @@
 # DR-0009 `SUPABASE_DB_URL` 登记为迁移应用的第二凭据（默认仍是 SQL 编辑器）
 
-Status: accepted
+Status: accepted（默认路线由 DR-0010 修订；CI/前端不读取不变，本机 apply 脚本可按 DR-0010 读取）
 Date: 2026-12-05
 Category: operations, security, migration
 Reversibility: easy（删掉本机变量并重置 DB 密码即可）
