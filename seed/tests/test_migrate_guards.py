@@ -58,6 +58,8 @@ def test_environment_specific_url_never_falls_back() -> None:
 
 
 def test_prod_url_must_match_the_environment_ref(monkeypatch) -> None:
+    for name in migrate.CI_VARS:
+        monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv(
         "SUPABASE_PROD_DB_URL",
         "postgresql://postgres.gwjyptxnlhbzzzqbpwbg:pw@"
@@ -71,7 +73,9 @@ def test_prod_url_must_match_the_environment_ref(monkeypatch) -> None:
         )
 
 
-def test_cli_passes_prod_confirmation_through() -> None:
+def test_cli_passes_prod_confirmation_through(monkeypatch) -> None:
+    for name in migrate.CI_VARS:
+        monkeypatch.delenv(name, raising=False)
     code = migrate.main(
         [
             "--file",
