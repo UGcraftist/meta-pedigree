@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -275,6 +276,42 @@ def rollback_state(conn: psycopg.Connection, own_transaction: bool) -> bool | No
         return None
 
 
+@dataclass
+class ApplyOutcome:
+    status: str
+    wrapped: bool
+    sha256_applied: str | None
+    failed_after: dict[str, object] | None
+    rolled_back: bool | None
+
+
+def execute_bytes(conn: psycopg.Connection, raw: bytes, own_transaction: bool) -> ApplyOutcome:
+    """Send the file bytes once; the only path used by the applier and probe."""
+    sent = False
+    try:
+        if not own_transaction:
+            conn.execute("BEGIN")
+        sent = True
+        conn.execute(raw)
+        if not own_transaction:
+            conn.execute("COMMIT")
+        return ApplyOutcome(
+            status="ok",
+            wrapped=not own_transaction,
+            sha256_applied=hashlib.sha256(raw).hexdigest(),
+            failed_after=None,
+            rolled_back=False,
+        )
+    except psycopg.Error as error:
+        return ApplyOutcome(
+            status="failed",
+            wrapped=not own_transaction,
+            sha256_applied=hashlib.sha256(raw).hexdigest() if sent else None,
+            failed_after=failure_details(error, raw.decode("utf-8", "replace")),
+            rolled_back=rollback_state(conn, own_transaction),
+        )
+
+
 def append_receipt(receipt: dict[str, object]) -> None:
     RECEIPTS.mkdir(parents=True, exist_ok=True)
     path = RECEIPTS / f"{receipt['env']}.jsonl"
@@ -327,32 +364,17 @@ def apply_file(path: Path, env: str) -> int:
     sql = meta["raw"].decode("utf-8")  # type: ignore[union-attr]
     own_transaction = has_own_transaction(sql)
     receipt = build_receipt(meta, env, ref, pooler)
-    receipt["wrapped"] = not own_transaction
     try:
         with psycopg.connect(url, autocommit=True, connect_timeout=10) as conn:
-            try:
-                if own_transaction:
-                    with conn.cursor() as cursor:
-                        cursor.execute(meta["raw"])
-                else:
-                    conn.execute("BEGIN")
-                    try:
-                        with conn.cursor() as cursor:
-                            cursor.execute(meta["raw"])
-                        conn.execute("COMMIT")
-                    except Exception:
-                        conn.execute("ROLLBACK")
-                        raise
-                receipt["status"] = "ok"
-                receipt["sha256_applied"] = meta["sha256_file"]
-                receipt["rolled_back"] = False
-            except psycopg.Error as error:
-                receipt["status"] = "failed"
-                receipt["sha256_applied"] = meta["sha256_file"]
-                receipt["failed_after"] = failure_details(error, sql)
-                receipt["rolled_back"] = rollback_state(conn, own_transaction)
+            outcome = execute_bytes(conn, meta["raw"], own_transaction)  # type: ignore[arg-type]
+            receipt["status"] = outcome.status
+            receipt["wrapped"] = outcome.wrapped
+            receipt["sha256_applied"] = outcome.sha256_applied
+            receipt["failed_after"] = outcome.failed_after
+            receipt["rolled_back"] = outcome.rolled_back
     except psycopg.Error as error:
         receipt["status"] = "failed"
+        receipt["wrapped"] = not own_transaction
         receipt["failed_after"] = {
             "sqlstate": error.sqlstate,
             "position_chars": None,

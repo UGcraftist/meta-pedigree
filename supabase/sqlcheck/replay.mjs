@@ -81,6 +81,37 @@ async function expectError(db, label, sql, code, { rollback = false } = {}) {
   fail(`${label}: expected ${code}, but the statement succeeded`);
 }
 
+async function assertAcl(db) {
+  const rows = await db.query(`
+    select c.relname, c.relkind,
+      has_table_privilege('authenticated', c.oid, 'SELECT') as a_select,
+      has_table_privilege('authenticated', c.oid, 'INSERT') as a_insert,
+      has_table_privilege('authenticated', c.oid, 'UPDATE') as a_update,
+      has_table_privilege('authenticated', c.oid, 'DELETE') as a_delete,
+      has_table_privilege('authenticated', c.oid, 'TRUNCATE') as a_truncate,
+      has_table_privilege('authenticated', c.oid, 'REFERENCES') as a_references,
+      has_table_privilege('authenticated', c.oid, 'TRIGGER') as a_trigger,
+      has_table_privilege('anon', c.oid, 'SELECT') as n_select,
+      has_table_privilege('anon', c.oid, 'INSERT') as n_insert,
+      has_table_privilege('anon', c.oid, 'UPDATE') as n_update,
+      has_table_privilege('anon', c.oid, 'DELETE') as n_delete,
+      has_table_privilege('anon', c.oid, 'TRUNCATE') as n_truncate,
+      has_table_privilege('anon', c.oid, 'REFERENCES') as n_references,
+      has_table_privilege('anon', c.oid, 'TRIGGER') as n_trigger
+    from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r','p','v','m')
+    order by c.relname`);
+  for (const row of rows.rows) {
+    if (!row.a_select) fail(`${row.relname}: authenticated lacks SELECT`);
+    for (const name of ['a_insert', 'a_update', 'a_delete', 'a_truncate', 'a_references', 'a_trigger']) {
+      if (row[name]) fail(`${row.relname}: authenticated has ${name.slice(2).toUpperCase()}`);
+    }
+    for (const name of ['n_select', 'n_insert', 'n_update', 'n_delete', 'n_truncate', 'n_references', 'n_trigger']) {
+      if (row[name]) fail(`${row.relname}: anon has ${name.slice(2).toUpperCase()}`);
+    }
+  }
+}
+
 async function assertions(db) {
   await expectError(
     db,
@@ -111,6 +142,8 @@ async function assertions(db) {
     '42501',
   );
   await db.exec('reset role');
+
+  await assertAcl(db);
 
   const noPinned = await db.query(`select p.proname
        from pg_proc p

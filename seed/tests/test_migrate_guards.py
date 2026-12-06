@@ -58,3 +58,58 @@ def test_project_ref_and_pooler_guard() -> None:
         migrate.connection_info(
             f"postgresql://postgres.{ref}:pw@aws-0-us-east-1.pooler.supabase.com:6543/postgres"
         )
+
+
+def test_failure_details_uses_server_position_not_a_statement_ordinal() -> None:
+    class Diag:
+        statement_position = "8"
+        message_primary = "division by zero"
+
+    class Error(Exception):
+        diag = Diag()
+        sqlstate = "22012"
+
+    detail = migrate.failure_details(Error(), "select 1")
+    assert detail == {
+        "sqlstate": "22012",
+        "position_chars": 8,
+        "position_bytes": 7,
+        "line": 1,
+        "column": 8,
+        "message": "division by zero",
+    }
+
+
+def test_rollback_state_reports_the_three_outcomes() -> None:
+    import psycopg
+    from types import SimpleNamespace
+
+    class Conn:
+        def __init__(self, status):
+            self.info = SimpleNamespace(transaction_status=status)
+            self.calls = []
+
+        def execute(self, sql):
+            self.calls.append(sql)
+
+    assert migrate.rollback_state(Conn(psycopg.pq.TransactionStatus.IDLE), False) is True
+    assert migrate.rollback_state(Conn(psycopg.pq.TransactionStatus.IDLE), True) is False
+    in_error = Conn(psycopg.pq.TransactionStatus.INERROR)
+    assert migrate.rollback_state(in_error, True) is True
+    assert in_error.calls == ["ROLLBACK"]
+
+
+def test_execute_bytes_does_not_claim_bytes_were_sent_when_begin_fails() -> None:
+    import psycopg
+    from types import SimpleNamespace
+
+    class Conn:
+        info = SimpleNamespace(transaction_status=psycopg.pq.TransactionStatus.IDLE)
+
+        def execute(self, sql):
+            raise psycopg.OperationalError("BEGIN failed")
+
+    outcome = migrate.execute_bytes(Conn(), b"select 1", own_transaction=False)
+    assert outcome.status == "failed"
+    assert outcome.sha256_applied is None
+    assert outcome.failed_after is not None

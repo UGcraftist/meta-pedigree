@@ -1,11 +1,11 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); owner chose migration route **A**; DR-0010 + CR-019 recorded (T-023 split into T-023a/b); T-019 blocked on credentials
-Last updated: 2026-12-06 by agent (DR-0010 accepted; T-023a dev transport next)
+Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); owner chose migration route **A**; DR-0010 + CR-019 recorded (T-023 split into T-023a/b); T-023a implemented in PR #42 (review), `0015` applied and `schema-drift` clean; T-019 still needs the T-019a/b split
+Last updated: 2026-12-06 by agent (T-023a implementation + first script receipt; CR-020 proposed)
 
 ## Control
-- **Next:** T-023a — dev exact-byte apply + receipts + PGlite `sql-check` / schema report / drift (DR-0010, CR-019).
-- **Blocker:** none for T-023a. T-023b and T-019 still need Cloudflare/prod credentials; prod stays empty until T-023b.
+- **Next:** T-019a — Cloudflare Pages hosting with a dev-backed preview, after CR-021 splits T-019 from the T-023b-dependent prod proofs. T-023b is blocked by T-019a; prod stays empty.
+- **Blocker:** CR-021 (T-019a/b split) and the owner decision on CR-020 (DR-0010 factual corrections). No blocker for T-023a itself.
 - **Autonomy:** after the required independent review and green CI, merge the task PR and start the next unblocked task; stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`.
 
 ## Gates
@@ -41,12 +41,15 @@ Last updated: 2026-12-06 by agent (DR-0010 accepted; T-023a dev transport next)
 - T-014a **merged** (PR #22, 2026-12-04, merge commit `f449f9b`): S-10 overlay entry station + `0012_entry_rpc` (registry `parent_end`, `upsert_org/person/relation_type/source`, `set_fact_status`, facts audit trigger, view redefinition/grants, `is_editor` accepts editor/admin). Three review rounds + advisor converged: SQL casts/dedupe/relation form/audit duplicates, person+org revise privacy, founded-source NULL trap, blind-edit removal, presence-based SQL revise, builder touched-keys, probe coverage, docs/STATE. Applied to dev after re-pastes; `write-probe` (including the ten 0012 assertions) and `views-probe` green; owner approved the one-way merge; `make check` green (131 vitest). Reviews: 3 delta rounds + advisor exit criteria; final agree on `50b8c43`.
 - T-014b **merged** (PR #24, 2026-12-04, merge commit `3d15c60`): S-10 edit half + `0013_revision_chain` (applied; `relation_edges.parent_end`, revision chain with `revision_of`, `record_merge_decision`, `upsert_stance_axis`). Prefilled org/person edit (touched save; name-only preserves fields, revision on date change), editor reads of hidden rows, same-name candidates + decision audit (no destructive merge), stance tab, global audit tab, registry labels for tree edges and `parent_end`-driven network orientation. Three review rounds: change (prefill blocked, memo deps, 0013 coupling) → agree-with-changes (source/no_source, docs) → agree; final live discriminators (bare same-date 200, changed date refused without source, source attach clears the flag) + probes green; 135 vitest. Known accepted: edge classes keep a presentational map (unknown neutral); candidates/decision/stance/audit browser paths partly RPC/probe-verified.
 - T-016 **merged** (PR #26, 2026-12-04, merge commit `f6f9d1c`): states checklist — empty tree (plain causes + 重试 refetch), zero-result filter (names `f`, 清除筛选, one empty state; timeline window panel suppressed), station **操作未完成** errors with next action and tab-scoped clearing, plain default for unmapped RPC errors. Review round 1 change (error block mislabeled load failures; false "marked fields" hint; duplicate timeline empty state) → fixed; delta agree; 135 vitest; 1024 px verified.
+- T-023a **implemented** (PR #42, 2026-12-06): `supabase/migrate.py` exact-byte apply + append-only `dev.jsonl`; first real receipt `0015_role_timeout` (`wrapped=false`, both hashes equal, `pooler=true`); PGlite `sql-check` replays 14 files and diffs `schema-report.txt`; `make schema-drift` clean and real-server rollback probe recorded. `0014` remains `unproven` by hash but its catalog matches the replay. CR-020 proposed for the two DR-0010 factual corrections.
 - 2026-12-05 **CR-017 decided / DR-0008 accepted**: dev = test environment with robot + party fixtures; prod = party dataset; **prod stays empty until T-023** replays `0001…0014`. `economic` replaces `left_right`; party rows count toward the 100-org test set; `0014_party_provenance` (org_kind `party`, `sources.licence`, `stance_sources`) is written and awaits the dev paste; A/B (quick capture / bulk import) move to R2.
-- Deploy path: **T-019** — blocked on the Cloudflare/prod credentials named in Control; T-020/T-021/T-023 follow (T-023 before any prod paste).
-- Supabase dev project: `https://gwjyptxnlhbzzzqbpwbg.supabase.co` (anon key in `web/.env.local`, gitignored). Prod project `uuujfqygazlmtmiyxnkc` is the party dataset and stays **empty until T-023** replays `0001…0014` (DR-0008).
+- Deploy path: **T-019** must be split by CR-021 into T-019a (Pages hosting, dev-backed preview, per-env `_headers`) and T-019b (prod-backed deploy/proofs after T-023b). T-020/T-021/T-023 follow; no prod paste before T-023b.
+- Supabase dev project: `https://gwjyptxnlhbzzzqbpwbg.supabase.co` (anon key in `web/.env.local`, gitignored). Prod project `uuujfqygazlmtmiyxnkc` is the party dataset and stays **empty until T-023** replays `0001…0015` (DR-0008; `0015` is T-023a's role-timeout repair).
 
 ## Open questions (blocking the current gate)
 - R2 auth (SSO + hosted accounts) is not designed yet: tracked as risk in risks.md, must close before the R2 public site.
+- CR-020 proposed (owner approval pending): correct DR-0010:33–34 to the measured rollback rule and :72 to the PGlite 0.2.17 / PG 16.4 pin. No route change.
+- CR-021 proposed: split T-019 into T-019a (hosting, dev-backed preview) and T-019b (prod proofs after T-023b) before starting either; the current T-019 AC is circular with T-023b.
 - T-005/T-006 gate: CR-005 decided 2026-11-15 (T-005 AC corrected, no shade built); **CR-006 decided 2026-11-15 (staged route accepted)** — SQL editor stays for 0005/0006, CLI move becomes a new M2 task (DR-0008). 0005 now also revokes anon on the three views and normalises authenticated to SELECT-only (default-privileges drift found by `role_table_grants`). The round touches an auth-adjacent read view, so a person approved PR #4 before merge (one-way door); all PRs merged 2026-11-19.
 
 ## Resolved (recorded in stories.md, ux.md, changes.md)

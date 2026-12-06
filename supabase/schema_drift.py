@@ -10,6 +10,7 @@ never a note.
 from __future__ import annotations
 
 import difflib
+import hashlib
 import json
 import os
 import sys
@@ -48,61 +49,58 @@ def drop_schema(conn: psycopg.Connection, schema: str) -> None:
     conn.execute(f"drop schema if exists {schema} cascade")
 
 
-def apply_bytes(conn: psycopg.Connection, raw: bytes) -> None:
-    conn.execute(raw)
-
-
 def probe_transaction_semantics(conn: psycopg.Connection) -> list[str]:
-    """Measure the rule the receipt's `rolled_back` field reports."""
+    """Exercise the applier's own execute path, not a parallel implementation."""
     results: list[str] = []
     schema = f"mp_tx_probe_{uuid.uuid4().hex[:8]}"
 
+    def expect(label: str, condition: bool, detail: str) -> None:
+        if not condition:
+            raise DriftError(f"{label}: {detail}")
+
     try:
-        raw = f"create schema {schema}; create table {schema}.t(id int); select 1/0;".encode()
-        try:
-            apply_bytes(conn, raw)
-        except psycopg.Error:
-            pass
-        if exists_schema(conn, schema):
-            raise DriftError("implicit multi-statement error kept the schema")
-        results.append("implicit-multi-statement: rolled back")
-
+        raw = f"create schema {schema}; create table {schema}.t(id int);".encode()
+        outcome = migrate.execute_bytes(conn, raw, own_transaction=False)
+        expect("unwrap success", outcome.status == "ok", "did not succeed")
+        expect("unwrap success", outcome.wrapped is True, "wrapped was not true")
+        expect(
+            "unwrap success",
+            outcome.sha256_applied == hashlib.sha256(raw).hexdigest(),
+            "sha256_applied differs from the sent bytes",
+        )
+        expect("unwrap success", exists_schema(conn, schema), "schema is missing")
+        results.append("unwrap-success: ok, wrapped=true, hashes equal")
         drop_schema(conn, schema)
-        conn.execute("begin")
-        try:
-            apply_bytes(conn, f"create schema {schema}; create table {schema}.t(id int);".encode())
-            apply_bytes(conn, b"select 1/0")
-        except psycopg.Error:
-            conn.execute("rollback")
-        if exists_schema(conn, schema):
-            raise DriftError("explicit wrap kept the schema")
-        results.append("explicit-wrap: rolled back")
 
+        broken = f"create schema {schema}; create table {schema}.t(id int); select 1/0;".encode()
+        outcome = migrate.execute_bytes(conn, broken, own_transaction=False)
+        expect("unwrap failure", outcome.status == "failed", "did not fail")
+        expect("unwrap failure", outcome.failed_after is not None, "no failed_after")
+        expect("unwrap failure", outcome.rolled_back is True, "rolled_back is not true")
+        expect("unwrap failure", not exists_schema(conn, schema), "schema survived")
+        results.append("unwrap-failure: failed, failed_after recorded, rolled back")
         drop_schema(conn, schema)
-        raw = (
+
+        mid = (
             f"begin; create schema {schema}; create table {schema}.t(id int); "
             "select 1/0; commit;"
         ).encode()
-        try:
-            apply_bytes(conn, raw)
-        except psycopg.Error:
-            conn.execute("rollback")
-        if exists_schema(conn, schema):
-            raise DriftError("own-transaction mid-file error kept the schema")
-        results.append("own-transaction-mid-file: rolled back")
-
+        outcome = migrate.execute_bytes(conn, mid, own_transaction=True)
+        expect("own-tx mid", outcome.status == "failed", "did not fail")
+        expect("own-tx mid", outcome.rolled_back is True, "rolled_back is not true")
+        expect("own-tx mid", not exists_schema(conn, schema), "schema survived")
+        results.append("own-tx-mid-file: failed, rolled back")
         drop_schema(conn, schema)
-        raw = (
+
+        after = (
             f"begin; create schema {schema}; create table {schema}.t(id int); "
             "commit; select 1/0;"
         ).encode()
-        try:
-            apply_bytes(conn, raw)
-        except psycopg.Error:
-            pass
-        if not exists_schema(conn, schema):
-            raise DriftError("own-transaction post-commit error did not keep the schema")
-        results.append("own-transaction-after-commit: kept (partial apply is possible)")
+        outcome = migrate.execute_bytes(conn, after, own_transaction=True)
+        expect("own-tx after commit", outcome.status == "failed", "did not fail")
+        expect("own-tx after commit", outcome.rolled_back is False, "rolled_back is not false")
+        expect("own-tx after commit", exists_schema(conn, schema), "schema disappeared")
+        results.append("own-tx-after-commit: failed, rolled_back=false (partial apply)")
     finally:
         try:
             drop_schema(conn, schema)

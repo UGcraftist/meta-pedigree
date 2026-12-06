@@ -1,29 +1,21 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- 2026-12-06 Stage 5, implementation skill step 1–5. `Next: T-023a` (dev exact-byte apply + receipts +
-  PGlite sql-check/report/drift); branch `feat/T-023a-exact-bytes-migrations`; no code written yet.
-- Plan under review:
-  A. `supabase/migrate.py` (psycopg, autocommit): guard HEAD blob, dirty/untracked/CRLF/BOM, CI and
-     `ENV=prod` refusal, project-ref match; one parameter-less `execute(bytes)`; own transaction executed
-     verbatim, otherwise separate `BEGIN`/file bytes/`COMMIT`; append every attempt to
-     `supabase/receipts/dev.jsonl` with all DR-0010 fields; `failed_after` from `diag.statement_position`.
-  B. `supabase/sqlcheck/`: PGlite 0.2.17 (PG16.4 + real `pg_trgm`, verified locally), platform baseline,
-     replay 0001…0014 from empty, assertions (enum same-tx, 42P07, anon 42501, authenticated SELECT-only,
-     pinned search_path, security_invoker, ACL preserved across `create or replace`), deterministic
-     public-schema report, `make sql-check` diffs committed `schema-report.txt`.
-  C. `supabase/schema_drift.py`: same report query against live `SUPABASE_DB_URL`; any diff is drift.
-  D. Pin `psycopg[binary]==3.3.9` and `@electric-sql/pglite=0.2.17`; add Make targets, docs, tests;
-     `make check` gains `sql-check` (no credentials).
-- First real dev receipt: no new migration exists; propose reapplying idempotent `0011_search` (safe:
-  `create extension if not exists`, `create or replace`, `create index if not exists`). No other apply.
-- Options: (1) as above; (2) leave `dev.jsonl` empty until a future real migration. Chose 1 so the route
-  is exercised now.
-- Evidence: DR-0010:26–52, T-023a AC plan:203–209, data-model:96–114/140–142, SQL lessons rules;
-  local PGlite replay of all 13 files succeeded and `pg_trgm 1.6` installed.
-- Open questions: (i) AC says unwrapped files get a separate BEGIN/COMMIT, but DR-0010:33–34 says an
-  unwrapped mid-file failure leaves committed DDL — which wins? (ii) Is re-applying 0011 an honest first
-  receipt or does it blur the history? (iii) Should `failed_after` be statement ordinal + byte offset?
-- Ask: review the T-023a implementation plan and resolve (i)–(iii).
+- 2026-12-06 Stage 5. T-023a implemented on `feat/T-023a-exact-bytes-migrations` (PR #42); independent
+  review returned **change** on two blocking test gaps; both are now fixed, `make check` green.
+- Fixed B1: `sqlcheck/replay.mjs` now asserts direct `has_table_privilege` ACLs for every public
+  table/view — authenticated SELECT-only, anon no privileges — instead of relying on RLS-masked 42501.
+  Can-fail proven by a scratch `0099` migration granting `insert on orgs`; the replay exits 1.
+- Fixed B2: extracted `migrate.execute_bytes()` (one `execute` + separate BEGIN/COMMIT, server error
+  `failed_after`, `rolled_back`, nullable `sha256_applied`); `schema_drift` now exercises that exact path
+  on dev: unwrapped success (`wrapped=true`, equal hashes), unwrapped failure (rolled back + failed_after),
+  own-tx mid-file (rolled back), own-tx after commit (`rolled_back=false`, partial apply). Unit tests cover
+  `failure_details` and `rollback_state`; `sha256_applied` is null when BEGIN fails before a send.
+- First real receipt: `0015_role_timeout` (`wrapped=false`, both hashes equal, `pooler=true`); live
+  `schema-drift` clean. `0014` remains `unproven` by hash but catalog-equal.
+- Open: CR-020 owner approval (DR-0010 measured rollback + PG16 pin + scoped dirty guard);
+  CR-021 T-019a/b split; duplicate transaction detector in replay.mjs (non-blocking).
+- Ask: none right now; merge after re-review and green CI.
+
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
 - 2026-12-04 T-014a decisions + merge ask → advisor: **agree** on a–c, **block** on merge until exit criteria; applied probe/audit/security fixes.
@@ -58,3 +50,4 @@
 - 2026-12-06 SQL-lessons delta → advisor **change** (D1–D12) → applied all twelve to `.advisor/sql-lessons.md`, DR-0010, plan T-023a, data-model and ADVISOR.md.
 - 2026-12-06 Cloudflare Pages next-step question → advisor: **change** (stay T-023a; split T-019a/b; direct wrangler + two builds).
 - 2026-12-06 T-023a implementation plan → advisor: **change** (C1–C9) → measured rollback probe first; no 0011 re-apply; `failed_after` object; scoped dirty guard; pooler/ref fields; pin verification; DR-0010 corrections proposed.
+- 2026-12-06 T-023a review #42 → change (ACL assertions RLS-masked; applier wrapped/failure path untested) → fixed; re-review pending.
