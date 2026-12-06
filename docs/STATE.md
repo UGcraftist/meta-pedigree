@@ -1,11 +1,11 @@
 # Project state: Meta Pedigree
 
 Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); owner chose migration route **A**; DR-0010 + CR-019 recorded; T-023a merged (PR #42), `0015` applied and `schema-drift` clean; CR-020 and CR-021 decided; T-019a (Pages hosting + dev-backed preview) merged (PR #45); Next is T-020 NFR validation; T-023b is the owner one-way prod gate
-Last updated: 2026-12-06 by agent (T-019a merged; Next T-020)
+Last updated: 2026-12-06 by agent (owner approved T-023b; Next T-020)
 
 ## Control
-- **Next:** T-020 — 100-org pan/zoom performance, WCAG AA contrast, target browsers. T-023b is the owner one-way prod gate; T-019b follows it.
-- **Blocker:** none for T-020. T-023b is blocked by owner approval and the prod DB credential; T-019b is blocked by T-023b. prod stays empty.
+- **Next:** T-020 — 100-org pan/zoom performance, WCAG AA contrast, target browsers. T-023b is the owner-approved one-way prod gate; T-019b follows it.
+- **Blocker:** none for T-020. T-023b is blocked only by the prod DB credential; T-019b is blocked by T-023b. prod stays empty.
 - **Autonomy:** after the required independent review and green CI, merge the task PR and start the next unblocked task; stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`.
 
 ## Gates
