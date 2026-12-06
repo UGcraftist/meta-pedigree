@@ -991,6 +991,8 @@ silence.
   backup of `SUPABASE_PROD_DB_URL`, written to the git-ignored `backups/` directory, 0600.
 - The operator runs it at least daily while prod holds data; RPO is **24 h only if the manual
   run happens**, so this is recorded as accepted residual R-010, not as "daily backup configured".
+- Backup run on 2026-12-06: `make backup-prod` wrote a 523,543-byte custom-format dump of prod
+  (schema; 0 data rows) to the git-ignored `backups/` directory.
 - Restore rehearsal on 2026-12-06: the empty prod dump restored to a scratch PostgreSQL 17
   container in **1 s** (11 public tables / 5 views / 0 rows), using `--no-owner --no-privileges
   --schema=public`; the full dump's Vault/auth objects are platform-owned and are not restored
