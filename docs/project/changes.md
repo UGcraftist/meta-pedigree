@@ -1041,6 +1041,11 @@ owner provisioned `editor@meta-pedigree.dev` on 2026-12-06T23:23:37Z, the agent 
 auth inventory is **1 user / 1 editor**. No invite mail was sent (`invited_at=null`); CR-024
 records this as **provisioning actor/date** instead of an invite.
 
-**Remaining:** Auth session/JWT expiry must be set to 12 h, and the owner must decide whether
-"1-year audit" means the `audit_log` table (indefinite) or the Supabase platform logs (Free
-retains ~1 day). Then finish the task PR.
+**Session proof (2026-12-06):** the agent used the Admin API to generate a magic link for the
+editor (no email sent), verified the returned token, and observed `expires_in=43200` and a JWT
+`exp-iat=43200`, `role=authenticated`. A `tree_nodes` read with that token returned **200 / 0
+rows** (positive control), then logout returned 204. This proves the 12 h session without a
+password or mailbox.
+
+**Remaining:** the owner must decide whether "1-year audit" means the `audit_log` table
+(indefinite) or the Supabase platform logs (Free retains ~1 day). Then finish the task PR.
