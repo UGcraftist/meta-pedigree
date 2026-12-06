@@ -112,6 +112,13 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
   `app_metadata.role='editor'`. It prints counts only, never emails or ids. The provisioning event itself is an owner
   action in the Supabase dashboard and is not auditable from this repository; its actor/date is recorded in
   `changes.md` (CR-024: UGcraftist provisioned the prod editor on 2026-12-06; no invite mail was sent).
+- **Audit retention (NFR-006, CR-025):** the owner chose the `audit_log` table, not Supabase
+  platform logs. The table is append-only (`audit_log_no_update` → `audit_log_append_only()`,
+  `0001_init.sql:282`), RLS restricts reads to editors, and there is no TTL/purge/truncate job:
+  prod catalog check on 2026-12-06 found 0 rows, the trigger enabled, `pg_cron` absent, and no
+  procedure deleting/truncating it. Retention is **indefinite (≥1 year)**, proven structurally
+  rather than by a one-year elapsed test. Free platform logs retain ~1 day and are **not**
+  claimed as the 1-year control.
 - **Positive control:** a refusal-only probe would also pass against a paused project, so T-018 pairs
   `security-probe` with `views-probe`'s authenticated 200. The mock test also runs an allow-everything mode that
   must make the probe exit non-zero.

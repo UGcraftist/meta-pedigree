@@ -5,6 +5,7 @@
 | ID | Raised by | Date | Description | Affects stage | Decision | Status |
 |---|---|---|---|---|---|---|
 | CR-024 | Agent (T-019b editor provisioning) | 2026-12-06 | T-019b's AC says "invite actor/date", but the actual Auth account is a directly-created confirmed email user: `invited_at` and `confirmation_sent_at` are null, and no mail was sent. Calling it an invite would be false. | 4 plan, 5 implementation | Record the actual route as **provisioning actor/date**, not invite. Prod editor `editor@meta-pedigree.dev` was provisioned by owner UGcraftist on 2026-12-06T23:23:37Z (18:23:37 EST), confirmed 28 ms later; the agent set `app_metadata.role='editor'`. Reword the T-019b row and its AC bullet; no auth-model, code or permission change. No mailbox is required. | **Decided 2026-12-06 (UGcraftist: "操作人是我", matching the account timestamp)** |
+| CR-025 | Agent (T-019b audit interpretation) | 2026-12-06 | T-019b requires "1-year audit" but does not say whether that means the `audit_log` table or Supabase platform logs; Free platform logs retain only ~1 day. | 4 plan, 5 implementation | **Owner chose A**: "1-year audit" means the `audit_log` table, not platform logs. The table is append-only with no TTL/purge job; retention is indefinite (≥1 year). Correct `data-model.md` from "2 年" to "≥1 年（无自动删除）"; do not claim platform-log retention. No Pro upgrade or residual. | **Decided 2026-12-06 (UGcraftist: "A")** |
 | CR-023 | Agent (T-019b backup choice; owner chose B) | 2026-12-06 | Supabase Free has **no automatic daily backups**; the T-019b AC requires a configured daily backup. | 4 plan, 5 implementation | **Owner chose B**: keep Free, accept the manual-backup residual (R-010), provide `make backup-prod` (dockerized `pg_dump` 17), document the daily operator run + restore + idle-pause runbook, and amend T-019b's backup bullet. No automatic-backup claim. | **Decided 2026-12-06 (UGcraftist: "B")** |
 | CR-022 | Agent (advisor T-023b review; owner approved 2026-12-06) | 2026-12-06 | T-023b needs a separate prod DB URL. DR-0010:55 and `security.md:73` register only `SUPABASE_DB_URL`; `plan.md:221` says "CLI-tracked history" while T-023b uses `make migrate`. A hand-written probe would duplicate the existing catalog/ACL proof. | 3 architecture, 4 plan, 5 implementation | Per-environment credential variables: **dev `SUPABASE_DB_URL`, prod `SUPABASE_PROD_DB_URL`**, same owner-held prod postgres password (no new secret), register row with no value; add `--confirm-prod <prod-ref>`; T-023b AC reworded to **single ordered file history** replayed with `make migrate` (the Supabase CLI stays DR-0010's revisit trigger, no second migration table); `schema-drift --env prod` is the pre/post catalog proof; `prod-probe` is scoped to runtime-role and rolled-back search checks. | **Decided 2026-12-06 (UGcraftist approved CR-022; T-023b continues)** |
 | CR-021 | Agent (advisor review of the T-019a plan) | 2026-12-06 | T-019's single row/AC is circular with T-023b: its prod headers, prod security-probe, 12 h session, 1-year audit and restore rehearsal all need the prod schema T-023b creates. Direct Pages upload also cannot use per-environment dashboard variables because Vite inlines `VITE_*` at build time. | 4 plan, 5 implementation | Split **T-019a** (Pages hosting, two build artifacts, per-env `_headers`, dev-backed preview, deployed header proof; two-way, 0.5 d) and **T-019b** (prod deploy/proofs after T-023b: prod-only CSP, prod security-probe, 12 h session, 1-year audit, backup/restore, idle-pause runbook, invite actor; one-way, 0.5 d). `T-023b ← T-023a` only; `T-019b ← T-023b, T-019a`. No new DR. | **Decided 2026-12-06 (UGcraftist: "批准")** |
@@ -1001,6 +1002,25 @@ matches the creation timestamp exactly.
 - Operational note: a future password recovery needs a real inbox; this account has none. That
   is acceptable for R1 and does not block the deploy.
 
+## CR-025 — "1-year audit" means the `audit_log` table (decided 2026-12-06)
+
+**Raised by:** agent at T-019b closeout. **Owner:** UGcraftist.
+
+**Why.** T-019b's NFR-006 clause says "audit log retained 1 year", but "audit" could mean the
+append-only `audit_log` table or the Supabase platform logs. The Free plan retains platform logs
+for only about one day, so the two interpretations have very different evidence and cost.
+
+**Decision (owner, 2026-12-06: "A").**
+- **A = the `audit_log` table**, not Supabase platform logs.
+- The table is append-only (`audit_log_no_update` trigger → `audit_log_append_only()`), has RLS
+  with editor-only SELECT, and has no TTL, purge or truncate job in the schema. Prod catalog check
+  on 2026-12-06: 0 rows, trigger enabled, `pg_cron` absent, no procedure deleting/truncating it.
+- Retention is therefore **indefinite (≥1 year)**; the requirement is met by non-deletion, not by
+  a timed expiry. This is structural evidence, not a one-year elapsed test.
+- `data-model.md`'s "2 年" row is corrected to "≥1 年（无自动删除）"; the 2-year number was never a
+  requirement.
+- Supabase platform-log retention is **not claimed**. No Pro upgrade and no residual are needed.
+
 ## CR-023 — Free-plan manual backup residual (decided 2026-12-06)
 
 **Raised by:** agent at the T-019b backup decision. **Owner:** UGcraftist.
@@ -1047,5 +1067,11 @@ editor (no email sent), verified the returned token, and observed `expires_in=43
 rows** (positive control), then logout returned 204. This proves the 12 h session without a
 password or mailbox.
 
-**Remaining:** the owner must decide whether "1-year audit" means the `audit_log` table
-(indefinite) or the Supabase platform logs (Free retains ~1 day). Then finish the task PR.
+**Audit decision (2026-12-06):** the owner chose **A**, the `audit_log` table (CR-025). Prod
+catalog check: 0 rows, append-only trigger `audit_log_no_update` enabled, `pg_cron` absent, no
+procedure deleting/truncating `audit_log`; retention is indefinite (≥1 year). Supabase platform
+logs are not claimed.
+
+**Closeout:** all T-019b proofs are green (deploy + headers, prod probe, 12 h session, audit
+interpretation, provisioning actor/date, backup residual B + 1 s restore rehearsal). Finish the
+task PR.
