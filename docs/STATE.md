@@ -1,6 +1,6 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); migration route A (DR-0010); T-023a merged (PR #42); T-019a merged (PR #45); **T-023b prod replay complete 2026-12-06** (14 receipts, prod schema-drift clean, data empty; PR pending); CR-022 approved; Next is T-020 NFR validation
+Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); migration route A (DR-0010); T-023a merged (PR #42); T-019a merged (PR #45); **T-023b prod replay complete 2026-12-06** (14 receipts, prod schema-drift clean, data empty; PR #48 in review); CR-022 approved; Next is T-020 NFR validation
 Last updated: 2026-12-06 by agent (T-023b replay + proof complete; Next T-020)
 
 ## Control
