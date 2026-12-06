@@ -4,7 +4,8 @@
 
 | ID | Raised by | Date | Description | Affects stage | Decision | Status |
 |---|---|---|---|---|---|---|
-| CR-020 | Agent (T-023a measurement) | 2026-12-06 | DR-0010:33–34 claims a mid-file failure in an unwrapped file leaves committed DDL; the dev probe shows the implicit multi-statement block (and the explicit wrap) rolls back the whole file. DR-0010:72 says PGlite is PG 17, but the pinned 0.2.17 is PG 16.4 with real `pg_trgm` 1.6. | 3 architecture | Proposed correction, owner approval pending: replace :33–34 with the measured rule (partial commit only after a file-owned `commit;`; `rolled_back` records it); replace :72 with the 0.2.17 / PG 16.4 pin; narrow :35–36's global dirty-tree refusal to the target file + `supabase/migrations/`, and record other dirt in the receipt. No route change. | proposed 2026-12-06 |
+| CR-021 | Agent (advisor review of the T-019a plan) | 2026-12-06 | T-019's single row/AC is circular with T-023b: its prod headers, prod security-probe, 12 h session, 1-year audit and restore rehearsal all need the prod schema T-023b creates. Direct Pages upload also cannot use per-environment dashboard variables because Vite inlines `VITE_*` at build time. | 4 plan, 5 implementation | Split **T-019a** (Pages hosting, two build artifacts, per-env `_headers`, dev-backed preview, deployed header proof; two-way, 0.5 d) and **T-019b** (prod deploy/proofs after T-023b: prod-only CSP, prod security-probe, 12 h session, 1-year audit, backup/restore, idle-pause runbook, invite actor; one-way, 0.5 d). `T-023b ← T-023a` only; `T-019b ← T-023b, T-019a`. No new DR. | **Decided 2026-12-06 (UGcraftist: "批准")** |
+| CR-020 | Agent (T-023a measurement) | 2026-12-06 | DR-0010:33–34 claims a mid-file failure in an unwrapped file leaves committed DDL; the dev probe shows the implicit multi-statement block (and the explicit wrap) rolls back the whole file. DR-0010:72 says PGlite is PG 17, but the pinned 0.2.17 is PG 16.4 with real `pg_trgm` 1.6. | 3 architecture | **Decided correction:** replace :33–34 with the measured rule (partial commit only after a file-owned `commit;`; `rolled_back` records it); replace :72 with the 0.2.17 / PG 16.4 pin; narrow :35–36's global dirty-tree refusal to the target file + `supabase/migrations/`, and record other dirt in the receipt. No route change. | **Decided 2026-12-06 (UGcraftist: "批准")** |
 | CR-019 | Agent (advisor review of DR-0010 route) | 2026-12-06 | Owner chose route A (exact-byte scripted apply); T-023 was still one row with mixed dev/prod acceptance and a 1.0 d estimate. | 3 architecture, 4 plan | **DR-0010 accepted**; split T-023 into T-023a (dev transport, 1.0 d, two-way) and T-023b (prod replay, 0.75 d, owner one-way); map the four old AC bullets; add 0.75 d capacity. | **Decided 2026-12-06 (owner chose A; advisor reviewed)** |
 | CR-018 | Agent (advisor + fresh review of PR #35) | 2026-12-06 | T-018 remediation over-claimed the log test and the probe guard; TH-05 claimed a `limit=200` the Web client does not have; prod CSP allows the dev host; AC rewrote NFR-006 clauses without a CR. | 4 plan, 5 implementation, 6 quality-review | TH-05 path A (no timeout, R-007); client/probe log scope; R-008 dual-host CSP accepted for R1; T-019 owns deployed headers/per-env CSP/12h session/1-year audit/invite record; NFR-006 link; TH erratum. | **Decided 2026-12-06 (owner approved PR #35; items 1–7 accepted)** |
 | CR-017 | Agent (advisor review of the environment + A/B plan) | 2026-12-05 | 测试集/产品目标已在需求里分开，但 DR-0005 仍写“一个项目”；prod 要提前承载政党数据；另要求“随时录入”（快速采集 + 批量导入）。 | 2 requirements, 3 architecture, 4 plan, 5 implementation | **DR-0008 accepted**（dev 双夹具 / prod 政党，prod 等 T-023）；`economic` 取代 `left_right`，china/us 保留；政党计入 100；`0014` = `org_kind` + `sources.licence` + `stance_sources`；A=发布式采集、B=批量导入，均 R2。 | **decided 2026-12-05 (UGcraftist)** |
@@ -707,18 +708,18 @@ single static `_headers` file can serve both dev and prod.
    not print credentials. Supabase server-side logs are **not** claimed: they need a Management API token
    the repo does not hold. The AC says this explicitly.
 3. **Auth invite is an owner action.** The live probe proves exactly one editor account; the invite event's
-   actor/date is not repo-auditable and must be recorded by the owner in T-019.
-4. **Dual-host CSP is accepted for R1.** One `_headers` file allowlists both dev and prod Supabase hosts
-   because the same artifact serves dev/preview/prod; this is an allowlist, not target selection. R-008 records
-   the residual prod-misconfiguration risk; T-019 generates per-environment headers and asserts the deployed
-   `connect-src` contains only the prod host.
+   actor/date is not repo-auditable and must be recorded by the owner in **T-019b**.
+4. **Dual-host CSP is accepted for R1 only until T-019a.** The current single `_headers` file allowlists both
+   Supabase hosts; R-008 records the prod-misconfiguration risk. **T-019a** generates per-environment headers
+   (dev host only in the preview artifact) and **T-019b** asserts the deployed prod `connect-src` contains only
+   the prod host.
 5. **TH scope is TH-01…TH-05.** DR-0005 still cites TH-01…TH-08, but only TH-01…TH-05 are defined here;
    T-018 makes no claim about TH-06…TH-08. R-005's `TH-11` reference is corrected to TH-04.
 6. **No false positive-only gate.** `security-probe` is paired with `views-probe`'s authenticated 200; the
    offline mock records request headers and has an allow-everything control that must make the probe fail.
 7. **NFR-006 link corrected.** T-018 is NFR-006 (security), not NFR-008 (compliance). The two clauses T-018
-   does not implement — 12 h session expiry and 1-year audit retention — move explicitly to T-019; T-018 does
-   not claim them.
+   does not implement — 12 h session expiry and 1-year audit retention — move explicitly to **T-019b**;
+   T-018 does not claim them.
 
 ## CR-019 — 迁移路线 A 与 T-023 拆分（decided 2026-12-06）
 
@@ -739,7 +740,32 @@ DR-0006/DR-0009 are amended by DR-0010; the plan must name the two halves and th
 - Capacity: T-023 1.0 → 1.75, so Assigned 19.5 → 20.25 d; T-015 remains the Should cut if needed.
 
 
-## CR-020 — DR-0010 factual corrections after the T-023a measurement (proposed 2026-12-06)
+## CR-021 — T-019 split: hosting now, prod proofs after T-023b (decided 2026-12-06)
+
+**Raised by:** agent, after the advisor review of the T-019a plan. Owner: UGcraftist.
+
+**Why.** T-019's single row makes T-023b depend on T-019 (`plan.md:45`) while four of T-019's five
+AC bullets need the prod schema only T-023b creates. Direct Pages upload also cannot use Pages
+environment variables to select Supabase: Vite inlines `VITE_*` at build time, so the artifact must
+be built twice from two local env files (`DR-0008:48-49`).
+
+**Decision (owner, 2026-12-06: "批准").**
+- **T-019a** (agent, two-way, 0.5 d): Pages project `meta-pedigree`, production branch `master`;
+  two build artifacts (`vite build` / `vite build --mode prod`); committed `web/headers/_headers.dev`
+  and `_headers.prod`; `make headers-dist-check ENV=dev|prod`; `make deploy-preview` deploys only the
+  dev-backed build to branch `preview` and proves the six deployed headers and the dev-only
+  `connect-src`; no prod credentials, no prod deploy.
+- **T-019b** (owner, one-way, 0.5 d): after T-023b, build from `web/.env.prod.local`, deploy the
+  production branch, prove prod-only CSP, run prod `security-probe` (exactly one editor), configure/
+  prove 12 h session and 1-year audit retention, record the Auth invite actor/date, configure daily
+  backup + restore rehearsal ≤1 h with RPO 24 h, and write the idle-pause recovery runbook.
+- **Dependencies:** `T-023b ← T-023a` only; `T-019b ← T-023b, T-019a`. `T-019a` starts after T-018.
+- **CR-018 references:** item 3 (invite actor/date) → T-019b; item 4 (per-env headers) → T-019a
+  generation, T-019b deployed prod-only assertion; item 7 (12 h / 1-year) → T-019b.
+- **Capacity:** T-019 0.75 → 1.0 d (0.5 + 0.5); task rows 17.75 → 18.0; Assigned 20.25 → 20.5 d.
+  T-015 remains the Should cut if needed.
+
+## CR-020 — DR-0010 factual corrections after the T-023a measurement (decided 2026-12-06)
 
 **Raised by:** agent, after the T-023a implementation measured the actual
 transaction semantics and verified the PGlite pin. Owner: UGcraftist.
@@ -763,11 +789,16 @@ bundled `pg_trgm` 1.6; `supabase/schema-report.txt` prints the package version,
 `select version()` and `extversion`. DR-0010:72 says PGlite is PostgreSQL 17,
 which is superseded by this pin.
 
-**Proposed text changes (owner approval pending):**
+**Decision (owner, 2026-12-06: "批准").** All three edits are approved and applied to DR-0010 with a
+dated `Amended` line; the route does not change.
+
 - DR-0010:33–34 → the measured rule above; keep the explicit `BEGIN`/`COMMIT`
   wrap for unwrapped files.
 - DR-0010:72 → `PGlite 0.2.17 是 PostgreSQL 16.4（带真实 pg_trgm 1.6），
   目标平台也是 16；报告是模型而不是平台证明。`
+- DR-0010:35–36 → the hard dirty-tree refusal is scoped to the target file and
+  `supabase/migrations/`; other dirt is recorded as `tree_dirty` +
+  `dirty_outside_supabase`, matching `supabase/migrate.py:224-238`.
 
 **Not a route change:** DR-0010's decision A, the file-as-transaction-authority
 rule, the receipts, and T-023b's real-platform replay all stay.

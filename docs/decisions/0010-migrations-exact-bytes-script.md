@@ -2,6 +2,7 @@
 
 Status: accepted（owner 2026-12-06 选择 A；Security/Operations 条件见下）
 Date: 2026-12-06
+Amended: 2026-12-06 by CR-020（部分应用规则、dirty guard 范围、PGlite 版本）
 Category: operations, security, migration
 Reversibility: easy（回退到 DR-0006 的粘贴路线只需改 `make migrate` 与文档）
 Decided by: UGcraftist（2026-12-06，选择 A）
@@ -30,10 +31,15 @@ one-way，必须先把 dev 的传输路线变成可检查的。
   一次无参数 `execute()`；`sha256_applied` 只覆盖这段字节，回执记 `wrapped: true` 且两个 hash
   **相等**。绝不把 `begin;`/`commit;` 拼进执行字符串，也绝不按拼接后的文本计算摘要——那正是
   `0014` 的成因而非修复。
-- **部分应用**：`autocommit` 下，没有自带事务的文件若中途失败，已执行的 DDL 会保持提交。回执记
-  `failed_after`，脚本不自动重试；`0001`–`0004` 是这条规则的四个文件，T-023b 在 prod 首先重放它们。
-- **前置条件**：文件必须已在 git 中且与 HEAD 一致（记录 `git_blob_sha` + `git_commit`）；拒绝
-  CRLF/BOM、未提交修改、未跟踪文件。`ENV=prod` 在 T-023b 完成前一律拒绝；`ENV` 必须与
+- **部分应用**：`autocommit` 下，没有自带事务的文件由脚本用独立 `BEGIN`/`COMMIT` 包裹，文件字节
+  仍在一次 `execute()` 中发送；**中途失败时 PostgreSQL 回滚整个字符串**（2026-12-06 dev 实测）。
+  只有文件自己在中途 `commit;`、之后才失败，或在 SQL 编辑器回退路线，已提交部分才会留下。回执记
+  `rolled_back: true|false|null`（null = 连接丢失）与 `failed_after`（服务端错误对象），脚本不自动
+  重试。`0001`–`0004` 仍按序重放是因为 prod 从空库开始，不是因为存在部分提交风险。
+- **前置条件**：目标文件必须已在 git 中且与 HEAD 一致（记录 `git_blob_sha` + `git_commit`）；
+  `supabase/migrations/` 不得有未提交或未跟踪文件。其他工作区脏文件不阻塞，但回执记录
+  `tree_dirty` 与 `dirty_outside_supabase`（`supabase/` 之外的脏路径数）；`supabase/` 内其他
+  目录的脏文件由 `tree_dirty` 标出，不阻塞。`ENV=prod` 在 T-023b 完成前一律拒绝；`ENV` 必须与
   `SUPABASE_DB_URL` 指向的项目 ref 相符。
 - **回执**：追加式 `supabase/receipts/<env>.jsonl`（脚本写）+ `data-model.md` 台账行（人读摘要）。
   字段：`version`、`name`、`hash`、`git_blob_sha`、`git_commit`、`sha256_file`、`sha256_applied`、
@@ -69,7 +75,8 @@ one-way，必须先把 dev 的传输路线变成可检查的。
   `make schema-drift` 再把线上 `pg_catalog` 与报告比对；两者都不需要新凭据。
 - 坏：脚本仍不能证明 Supabase 真实的 default privileges、GoTrue/JWT 或 PostgREST 行为；
   这些只能由 T-023b 的真实平台重放和现有 `views-probe`/`write-probe` 证明。
-- 坏：PGlite 是 PostgreSQL 17，目标平台是 16；`sql-check` 是模型，不是平台证明。
+- 坏：PGlite 0.2.17 是 PostgreSQL 16.4（带真实 `pg_trgm` 1.6），目标平台也是 16；`sql-check` 是
+  模型，不是平台证明。
 - 坏：多了一个 Python 依赖（`psycopg`）和一个 Node/PGlite 工具依赖；都只在本机/CI，不进入浏览器。
 
 ## Revisit when

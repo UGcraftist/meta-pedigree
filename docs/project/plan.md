@@ -37,12 +37,13 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 | T-017a | Party provenance + fixture (CR-017): `0014_party_provenance` (`org_kind=party`, `sources.licence`, `stance_sources` + RLS/grants, deferred published-needs-source constraint, `upsert_stance(sources[])` same signature); importer `sources[]`/licence + explicit `parent_end`; 6 US parties (china/economic; `us` null) with official sources; S-10 立场 list with sources; probes | M2 | one-way (`0014`) | FR-001,002,010,011 | S-10 | DR-0003, DR-0008, CR-017 | 1.0 | T-014b | done (0014 applied 2026-12-05; fixture in PR #30) |
 | T-017b | dev test set to 100 orgs total (98 US/EU + 2 pedigree parents, party rows included) + persons + relations; the parked demos with owner-approved limitations (coverage gap, focused conflict; non-focused conflict/party seat deferred to T-021), a real multi-type relation, real-data search/person group, FR-026 100-org evidence; data quality run | M2 | none | FR-010,011,017,019,024,026 | — | DR-0003, DR-0008, CR-012, CR-013 | 2.0 | T-017a | done (merged via PR #30) |
 | T-018 | Security: Supabase Auth single-editor account (invite itself is an owner dashboard action), RLS editor policies + negative tests (anon denied), audit actor from JWT, headers per TH-01…TH-05, log hygiene | M2 | one-way (auth-adjacent) | NFR-006 | TH-01…TH-05 | DR-0005, CR-018 | 0.5 | T-007 | done (merged via PR #35; owner approved 2026-12-06) |
-| T-019 | Deploy: Cloudflare Pages (`wrangler pages deploy`, env vars) + Supabase projects (dev/prod separation per DR-0008; prod daily backup, ≤1 h restore rehearsal, idle-pause recovery runbook) | M2 | none | NFR-005, NFR-011 | — | DR-0005, DR-0008 | 0.75 | T-018 | todo |
+| T-019a | Pages hosting: two build artifacts (dev/prod), per-env `_headers`, production branch guard, dev-backed preview deploy + deployed six-header proof; no prod | M2 | none | NFR-011 | TH-04 | DR-0005, DR-0008, CR-018, CR-021 | 0.5 | T-018 | todo |
+| T-019b | Prod deploy + proofs after T-023b: prod-only CSP, prod deploy, `security-probe`, 12 h session, 1-year audit, invite actor/date, daily backup/restore ≤1 h, idle-pause runbook; one-way | M2 | UGcraftist | NFR-005, NFR-006, NFR-011 | TH-01…TH-05 | DR-0005, DR-0008, CR-018, CR-021 | 0.5 | T-019a, T-023b | todo |
 | T-020 | NFR validation: perf at 100 orgs (pan/zoom ≥30 fps), WCAG AA contrast, target browsers | M2 | none | NFR-02…06, FR-026 | — | — | 0.5 | T-017b | todo |
 | T-021 | Review passes (stage 6 on two walkthroughs: first-time visitor, data editor) + fixes | M2 | none | — | — | — | 2.0 | T-020 | todo |
 | T-022 | CI pipeline (GitHub Actions: build, typecheck, `make check`); also needed for Cloudflare Pages Git integration; remote exists now (`github.com/UGcraftist/meta-pedigree`, PR #1–#4) so CR-004/T-022 are unblocked | M1 | none | NFR-011, NFR-006 | — | DR-0004, DR-0005 | 0.25 | T-001 | done (merged via PR #10; ruleset 28713786 active) |
 | T-023a | Dev migration transport (CR-006 phase 2a): `make migrate` exact-byte apply + `supabase/receipts/dev.jsonl`; ordered replay, PGlite `make sql-check`, generated `schema-report.txt`, `make schema-drift`; first real receipt `0015_role_timeout` (R-007); no prod | M2 | agent | NFR-005, NFR-011 | — | DR-0010, CR-019 | 1.0 | T-017a, T-022 | done (merged via PR #42; 37 pytest / 135 vitest / sql-check 14 / drift clean) |
-| T-023b | Prod migration replay (CR-006 phase 2b): fresh empty DB `0001…0015` on the real Supabase platform, CLI history, backup/restore + idle-pause runbook; one-way | M2 | UGcraftist | NFR-005, NFR-011 | — | DR-0008, DR-0010, CR-019 | 0.75 | T-023a, T-019 | todo |
+| T-023b | Prod migration replay (CR-006 phase 2b): fresh empty DB `0001…0015` on the real Supabase platform, CLI history, prod receipts; one-way | M2 | UGcraftist | NFR-005, NFR-011 | — | DR-0008, DR-0010, CR-019 | 0.75 | T-023a | todo |
 
 ### T-001 acceptance criteria (rescoped by CR-002)
 - `api/`, `web/` exist per DR-0004 code layout; `GET /healthz` returns 200 + version; `make test` green; `make venv` works from a clean checkout (self-bootstraps pip).
@@ -175,16 +176,24 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - Credential hygiene is evidenced for the client/probes: `test_log_hygiene.py` rejects credential interpolation in `console.*`, and the mock run asserts the given anon/service key never appears in probe stdout/stderr. **Not claimed:** Supabase server-side logs (needs a Management API token this repo does not hold).
 - The refusal is paired with a positive control: `make views-probe` shows the authenticated path returns 200 (a refusal-only probe would also pass against a paused project).
 - Audit rows carry actor + timestamp (existing `write-probe` assertion).
-- **NFR-006 deferred clauses:** session expiry (12 h) and audit-log retention (1 year) are **not** implemented in T-018; T-019 configures and proves them. T-018 does not claim them.
+- **NFR-006 deferred clauses:** session expiry (12 h) and audit-log retention (1 year) are **not** implemented in T-018; T-019b configures and proves them. T-018 does not claim them.
 - TH-01…TH-05 are defined in `security.md` with evidence. TH-05's only enforced bound is recursion `depth < 20`; `limit=200` is a probe convention and the Web tree read is unbounded. The absent database `statement_timeout` and the unbounded client read are **R-007**, not claimed as controls.
-- Headers: `test_security_headers.py` parses the single `/*` block, exact CSP (explicit dev/prod Supabase hosts, no wildcard), HSTS lifetime and every directive; CI runs `make headers-dist-check` after the build so `dist/_headers` is byte-identical. The single file allowlists both hosts; per-environment generation is T-019 (CR-018).
-- Auth inventory: with the service role, the probe requires exactly one editor account (counts only). The invite event itself is an owner dashboard action; T-019 records its actor/date in `changes.md`. Deployed-response headers are also T-019.
+- Headers: `test_security_headers.py` parses both committed templates, exact CSP (one explicit Supabase host per env, no wildcard), HSTS lifetime and every directive; CI runs `make headers-dist-check ENV=dev` after the build so `dist/_headers` is byte-identical to `_headers.dev`. The single-file dual-host allowlist is replaced by per-environment generation in T-019a (CR-018, CR-021).
+- Auth inventory: with the service role, the probe requires exactly one editor account (counts only). The invite event itself is an owner dashboard action; T-019b records its actor/date in `changes.md`. Deployed-response headers are T-019a (preview) and T-019b (prod).
 
-### T-019 acceptance criteria
-- One-command deploy for the prod build (Cloudflare Pages env vars point at the prod Supabase project, never dev). The deployed response is checked with `curl -I`: all six headers are present and CSP `connect-src` names **only** the prod Supabase host (per-environment `_headers` generation, CR-018).
+### T-019a acceptance criteria (hosting + dev preview; CR-021)
+- `web/headers/_headers.dev` and `_headers.prod` are the only committed header sources; each starts with `# env: dev|prod` and its CSP `connect-src` names **only** that environment's Supabase host (HTTPS + WSS). `web/public/_headers` is removed, not git-ignored.
+- `npm run build` (dev) and `npm run build:prod` (`vite build --mode prod`) generate `web/dist/_headers` from the matching template after Vite; `make headers-dist-check ENV=dev|prod` fails loudly when `ENV` is missing or the bytes differ. CI runs `make headers-dist-check ENV=dev`; `test_security_headers.py` parses both templates and fails if either contains the other env's host (shown failing once).
+- `make deploy-preview` builds with `web/.env.local` (dev), asserts `web/dist/assets/*.js` contains the dev project ref and **not** the prod ref, asserts the single `connect-src` host matches, and deploys `web/dist` to Pages project `meta-pedigree` branch `preview` with a pinned `wrangler@4.171.0`; it refuses the production branch `master`. No prod credential is read.
+- The deployed response at `https://preview.meta-pedigree.pages.dev` is `curl -I`-checked: all six headers match, CSP `connect-src` names only the dev host, and `https://meta-pedigree.pages.dev` is unchanged/absent. The preview URL is publicly reachable; the controls are the login gate, RLS and revoked anon grants (R-009).
+- `make check` remains credential-free on a clean checkout; no `.wrangler/`, env file or token is committed.
+
+### T-019b acceptance criteria (prod deploy + proofs; CR-021, one-way)
+- After T-023b, `make deploy-prod` builds from `web/.env.prod.local` with `vite build --mode prod`, requires the prod-only headers, deploys the production branch, and proves via `curl -I` that all six headers and the prod-only `connect-src` are served; dev host absent.
 - NFR-006: Auth session expiry is 12 h and `audit_log` retention is 1 year; both are configured and proven (or an owner-accepted residual is recorded in `security.md`).
-- The Auth invite actor/date is recorded in `changes.md`; `make security-probe` still reports exactly one editor.
+- The Auth invite actor/date is recorded in `changes.md`; `make security-probe` against prod reports exactly one editor.
 - prod daily backup configured; one restore rehearsal from a backup completes ≤1 h with RPO 24 h; the runbook also covers Free-tier idle-pause recovery (R-004). Runbook in `README.md` or a linked doc.
+- This is the one-way gate: owner approval before the production-branch deploy; no prod paste before T-023b.
 
 ### T-020 acceptance criteria
 - 100-org tree pan/zoom ≥ 30 fps measured; key text ≥ 4.5:1 contrast; current Chrome/Firefox/Safari pass the two walkthroughs.
@@ -193,7 +202,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - Two walkthroughs completed with UGcraftist: first-time visitor finds the lineage chain in < 5 actions; data editor completes one edit without instructions; defects found are fixed or logged.
 
 ### T-022 acceptance criteria
-- `.github/workflows/ci.yml` runs on `push` and `pull_request` to `master`, job name `check`: `make setup && make check` (structure + pytest + eslint + tsc + vitest + `sql-check`) followed by `npm --prefix web run build`. It runs **no** TH probe (DR-0006:23), no `format:check` (parked per T-008), no `npm audit` (known vitest 2.1.9 advisories) and no OpenAPI drift check (DR-0007:47).
+- `.github/workflows/ci.yml` runs on `push` and `pull_request` to `master`, job name `check`: `make setup && make check` (structure + pytest + eslint + tsc + vitest + `sql-check`) followed by `npm --prefix web run build` and `make headers-dist-check ENV=dev`. It runs **no** TH probe (DR-0006:23), no `format:check` (parked per T-008), no `npm audit` (known vitest 2.1.9 advisories) and no OpenAPI drift check (DR-0007:47).
 - The workflow uses **no `secrets.*`**, does not deploy, declares `permissions: contents: read`, pins action majors (`checkout@v4`, `setup-node@v4`, `setup-python@v5`), sets `timeout-minutes`, and cancels concurrent `pull_request` runs only.
 - `make setup && make check` passes on a clean checkout **without `.env`/`.env.local`**: `web/.env.test` supplies non-secret placeholders so Vitest importing `supabase.ts` does not fail only in CI.
 - The gate can fail: a scratch commit with a broken import turns `check` red (not an assertion that can never fail).
@@ -212,8 +221,8 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - `supabase/migrations` is the CLI-tracked history for prod; it lists `0001…0015` in numeric order with no orphan grants, and the prod replay starts from an **empty** database.
 - Each prod receipt is recorded in `data-model.md` and `supabase/receipts/prod.jsonl`; rows are `—` until the replay, never assumed.
 - Fresh prod DB: `role_table_grants` receipts match the files, `pg_trgm`/`search_entities` work, and anon is refused on every view/RPC.
-- Runbook covers owner-held DB password, backup/restore ≤1 h and Free-tier idle-pause recovery. This is the one-way gate; no prod paste before it.
-- The owner-held DB password exists only in a local git-ignored env; no `DATABASE_URL` in the repo or CI; the runbook covers rotate/recover.
+- The owner-held DB password exists only in a local git-ignored env; no `DATABASE_URL` in the repo or CI; the runbook covers rotate/recover. This is the one-way gate; no prod paste before it.
+- Backup/restore ≤1 h and Free-tier idle-pause recovery are **T-019b**, after this replay; T-023b only proves the empty-DB replay and prod receipts.
 
 ## Spikes
 
@@ -233,9 +242,9 @@ Prod path: T-017a (0014) → T-023a dev transport → T-023b fresh prod replay �
 
 | Person | Available (days ≈ 6 h) | Assigned (days) |
 |---|---|---|
-| UGcraftist | ≈ 26 (≈160 h over 4 weeks at ~40 h/week, 2026-11-16 → 2026-12-11) | 19.0 tasks + 0.5 spikes = 19.5, ≈117 h |
+| UGcraftist | ≈ 26 (≈160 h over 4 weeks at ~40 h/week, 2026-11-16 → 2026-12-11) | 20.0 (task rows 18.0 + 2.0 buffer) + 0.5 spikes = 20.5, ≈123 h |
 
-任务行合计 17.75 d（Must 16.0 + T-015 1.0；T-017a 1.0 + T-017b 2.0 = 3.0 per CR-017 拆分、T-019 +0.25、T-023 1.0 → T-023a 1.0 + T-023b 0.75 = +0.75 per CR-019）；余下 2.0 d 为里程碑/集成与评审缓冲（CR-010 之前即存在），故 Assigned = 17.75 + 2.0 + 0.5 spikes = 20.25。
+任务行合计 18.0 d（Must 16.0 + T-015 1.0；T-017a 1.0 + T-017b 2.0 = 3.0 per CR-017 拆分、T-019 0.75 → 1.0 = T-019a 0.5 + T-019b 0.5（CR-021）、T-023 1.0 → T-023a 1.0 + T-023b 0.75 = +0.75 per CR-019）；余下 2.0 d 为里程碑/集成与评审缓冲（CR-010 之前即存在），故 Assigned = 18.0 + 2.0 + 0.5 spikes = 20.5。
 
 Result: ≈5.75 days (≈35 h) of buffer reserved for review passes (T-021), rework and data-collection surprises. Fits without cutting Must scope. Stretch (Should) work T-015 is scheduled only after Must is green.
 
