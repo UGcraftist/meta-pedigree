@@ -1,20 +1,29 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- 2026-12-06 Stage 5. Owner chose route **A**; DR-0010 + CR-019 merged (PR #39); T-018 merged (#35).
-  T-023a is Next; no code/DDL applied.
-- `.advisor/sql-lessons.md` first review returned **change** (D1–D12). This delta applies all twelve:
-  incident 3 re-sourced to T-014a reviews + probes (PGlite claim marked unreproducible); wrap defined
-  as a separate `BEGIN`/`COMMIT` statement with equal hashes; count corrected to 4 unwrapped files
-  (`0001`–`0004`); double hash limited to editor/history with `git_blob_sha` + drift as script-route
-  evidence; non-clean drift → numbered repair migration; deps pinned; three grant mechanisms; PG
-  version pinned in the report header; overclaims softened; `0014` backfill only in the ledger;
-  migration-number collision added as incident 8; ADVISOR.md now names this file.
-- T-023a AC in `plan.md` updated for wrap, partial apply, receipt schema, deps, ACL preservation,
-  drift outcome and PG pin. T-023a remains Next, not implemented.
-- Evidence: `.advisor/log.md` 2026-12-06 SQL-lessons entry (D1–D12); `docs/decisions/0010`;
-  `docs/project/plan.md` T-023a; `docs/design/data-model.md` migrations.
-- Open questions: PGlite line choice (PG 16 with `pg_trgm` vs 17), `0015` first real customer.
-- Ask: none right now; delta is docs-only and T-023a starts after merge.
+- 2026-12-06 Stage 5, implementation skill step 1–5. `Next: T-023a` (dev exact-byte apply + receipts +
+  PGlite sql-check/report/drift); branch `feat/T-023a-exact-bytes-migrations`; no code written yet.
+- Plan under review:
+  A. `supabase/migrate.py` (psycopg, autocommit): guard HEAD blob, dirty/untracked/CRLF/BOM, CI and
+     `ENV=prod` refusal, project-ref match; one parameter-less `execute(bytes)`; own transaction executed
+     verbatim, otherwise separate `BEGIN`/file bytes/`COMMIT`; append every attempt to
+     `supabase/receipts/dev.jsonl` with all DR-0010 fields; `failed_after` from `diag.statement_position`.
+  B. `supabase/sqlcheck/`: PGlite 0.2.17 (PG16.4 + real `pg_trgm`, verified locally), platform baseline,
+     replay 0001…0014 from empty, assertions (enum same-tx, 42P07, anon 42501, authenticated SELECT-only,
+     pinned search_path, security_invoker, ACL preserved across `create or replace`), deterministic
+     public-schema report, `make sql-check` diffs committed `schema-report.txt`.
+  C. `supabase/schema_drift.py`: same report query against live `SUPABASE_DB_URL`; any diff is drift.
+  D. Pin `psycopg[binary]==3.3.9` and `@electric-sql/pglite=0.2.17`; add Make targets, docs, tests;
+     `make check` gains `sql-check` (no credentials).
+- First real dev receipt: no new migration exists; propose reapplying idempotent `0011_search` (safe:
+  `create extension if not exists`, `create or replace`, `create index if not exists`). No other apply.
+- Options: (1) as above; (2) leave `dev.jsonl` empty until a future real migration. Chose 1 so the route
+  is exercised now.
+- Evidence: DR-0010:26–52, T-023a AC plan:203–209, data-model:96–114/140–142, SQL lessons rules;
+  local PGlite replay of all 13 files succeeded and `pg_trgm 1.6` installed.
+- Open questions: (i) AC says unwrapped files get a separate BEGIN/COMMIT, but DR-0010:33–34 says an
+  unwrapped mid-file failure leaves committed DDL — which wins? (ii) Is re-applying 0011 an honest first
+  receipt or does it blur the history? (iii) Should `failed_after` be statement ordinal + byte offset?
+- Ask: review the T-023a implementation plan and resolve (i)–(iii).
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
 - 2026-12-04 T-014a decisions + merge ask → advisor: **agree** on a–c, **block** on merge until exit criteria; applied probe/audit/security fixes.
@@ -47,3 +56,5 @@
 - 2026-12-06 DR-0010/T-023a plan → advisor: **change** (C1 transaction authority; C2 security/ops + CI ban; C3 receipt fields; C4 unproven 0014; C5 gate wiring; C6 PG17/PG16 + pg_trgm; C7 CR-019 split; C8 deps; C9 prod guard + 0015) → correcting docs.
 - 2026-12-06 DR-0010 + CR-019 merged (#39); T-018 merged (#35). Added `.advisor/sql-lessons.md` as the consolidated SQL-defect summary for advisor review before T-023a.
 - 2026-12-06 SQL-lessons delta → advisor **change** (D1–D12) → applied all twelve to `.advisor/sql-lessons.md`, DR-0010, plan T-023a, data-model and ADVISOR.md.
+- 2026-12-06 Cloudflare Pages next-step question → advisor: **change** (stay T-023a; split T-019a/b; direct wrangler + two builds).
+- 2026-12-06 T-023a implementation plan → advisor: **change** (C1–C9) → measured rollback probe first; no 0011 re-apply; `failed_after` object; scoped dirty guard; pooler/ref fields; pin verification; DR-0010 corrections proposed.
