@@ -676,6 +676,9 @@ with `china -1`, `economic -1` and their platform source via the real browser.
     is accepted in CR-018/R-008; T-019 generates per-environment headers.
   - `security.md` gains the TH-01…TH-05 control map, auth-boundary evidence and the honest TH-05/R-007 wording;
     `plan.md` T-018 AC is rewritten to what is actually testable; `risks.md` adds R-007/R-008.
+  - Final review delta: restored the audit actor/timestamp AC bullet, marked T-018's Door one-way, and made
+    `views-probe`'s authenticated path fail closed unless `--allow-auth-skip` is passed (a skipped 200 control
+    would have re-opened the refusal-only hole).
   - Not claimed: deployed-response headers (T-019 owns the Pages host check) and the Auth invite actor/date
     (owner dashboard action; the probe only proves one editor account exists; T-019 must record it). `make check`
     green (26 pytest, 135 vitest); `npm run build` + `headers-dist-check` green.

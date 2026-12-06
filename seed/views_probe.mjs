@@ -309,7 +309,11 @@ if (!anon) {
 const editorEmail = env.SUPABASE_EDITOR_EMAIL;
 const editorPassword = env.SUPABASE_EDITOR_PASSWORD;
 if (!editorEmail || !editorPassword) {
-  console.log("  authenticated views: SKIPPED (set SUPABASE_EDITOR_EMAIL/PASSWORD to cover the app role)");
+  if (!process.argv.includes("--allow-auth-skip")) {
+    console.error("FAIL: SUPABASE_EDITOR_EMAIL/PASSWORD missing; the app-role 200 control is unchecked (pass --allow-auth-skip to skip)");
+    process.exit(1);
+  }
+  console.log("  authenticated views: SKIPPED (--allow-auth-skip)");
 } else {
   const tokenRes = await fetch(`${url}/auth/v1/token?grant_type=password`, {
     method: "POST",

@@ -58,6 +58,7 @@ function excerpt(text) {
   return text
     .replaceAll(FAKE_TOKEN, "<redacted-token>")
     .replaceAll(anon, "<redacted-anon-key>")
+    .replaceAll(service, "<redacted-service-key>")
     .slice(0, 160);
 }
 function expect401(label, r) {
