@@ -57,6 +57,34 @@ def test_environment_specific_url_never_falls_back() -> None:
         migrate.db_url_for_env("prod", {"SUPABASE_DB_URL": dotenv["SUPABASE_DB_URL"]})
 
 
+def test_prod_url_must_match_the_environment_ref(monkeypatch) -> None:
+    monkeypatch.setenv(
+        "SUPABASE_PROD_DB_URL",
+        "postgresql://postgres.gwjyptxnlhbzzzqbpwbg:pw@"
+        "aws-1-us-east-1.pooler.supabase.com:5432/postgres",
+    )
+    with pytest.raises(migrate.MigrationError, match="does not match"):
+        migrate.apply_file(
+            ROOT / "supabase/migrations/0015_role_timeout.sql",
+            "prod",
+            "uuujfqygazlmtmiyxnkc",
+        )
+
+
+def test_cli_passes_prod_confirmation_through() -> None:
+    code = migrate.main(
+        [
+            "--file",
+            str(ROOT / "supabase/migrations/0015_role_timeout.sql"),
+            "--env",
+            "prod",
+            "--confirm-prod",
+            "wrong-ref",
+        ]
+    )
+    assert code == 2
+
+
 def test_schema_drift_refuses_the_wrong_environment() -> None:
     expected = {"prod": {"project_ref": "uuujfqygazlmtmiyxnkc"}}
     with pytest.raises(schema_drift.DriftError, match="prod"):

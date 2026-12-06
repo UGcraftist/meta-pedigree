@@ -17,7 +17,7 @@ cd web && npm run dev         # http://127.0.0.1:5173
 
 ```bash
 make migrate FILE=supabase/migrations/0015_role_timeout.sql ENV=dev   # 文件原始字节 + 回执（DR-0010）
-make migrate FILE=... ENV=prod CONFIRM_PROD=uuujfqygazlmiyxnkc        # prod 重放（需 SUPABASE_PROD_DB_URL）
+make migrate FILE=... ENV=prod CONFIRM_PROD=uuujfqygazlmtmiyxnkc        # prod 重放（需 SUPABASE_PROD_DB_URL）
 make sql-check                         # PGlite 空库重放 + schema-report 差异（无凭据）
 make schema-report                     # 重放后重写 supabase/schema-report.txt
 make schema-drift ENV=dev              # live dev 目录对比报告 + 真实服务器回滚探针

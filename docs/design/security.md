@@ -71,13 +71,13 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
 | `SUPABASE_READONLY_EMAIL` / `SUPABASE_READONLY_PASSWORD` | `make write-probe` 的非 editor 拒写断言 | UGcraftist | 本机 `.env`；Supabase Auth 另建一个普通 authenticated 账号 |
 | `GEMINI_API_KEY`（可选，仅设计稿） | 图像生成 | UGcraftist | 用户本机配置，不进仓库 |
 | `SUPABASE_DB_URL`（dev pooler；仅迁移） | `make migrate ENV=dev`（DR-0010）、`make schema-drift ENV=dev` | UGcraftist | 仅本机 git-ignored `.env`；**不进仓库、CI、前端**；postgres 角色能 DDL、读 `auth` schema；吊销 = 重置 dev DB 密码；只用于迁移应用，不用于日常查询 |
-| `SUPABASE_PROD_DB_URL`（prod session pooler；仅迁移/探针） | `make migrate ENV=prod CONFIRM_PROD=uuujfqygazlmtmiyxnkc`、`make schema-drift ENV=prod`、`make prod-probe` | UGcraftist | 同一把 owner-held prod postgres 密码的独立本机变量；仅本机 git-ignored `.env`；**不进仓库、CI、前端**；吊销 = 重置 prod DB 密码；只用于 T-023b 重放和只读证明 |
+| `SUPABASE_PROD_DB_URL`（prod session pooler；仅迁移/探针） | `make migrate ENV=prod CONFIRM_PROD=uuujfqygazlmtmiyxnkc`、`make schema-drift ENV=prod`、`make prod-probe` | UGcraftist | 同一把 owner-held prod postgres 密码的独立本机变量；仅本机 git-ignored `.env`；**不进仓库、CI、前端**；吊销 = 重置 prod DB 密码；只用于 T-023b 重放和只读目录/回滚夹具证明 |
 | `CLOUDFLARE_API_TOKEN` | `make deploy-preview`（T-019a）、T-019b prod deploy | UGcraftist | 仅本机 git-ignored `.env`；账户级 token，scope = 该账户 **Cloudflare Pages: Edit**；不进仓库、CI、前端；在 Cloudflare Dashboard 轮换/吊销 |
 | `CLOUDFLARE_ACCOUNT_ID` | `make deploy-preview`（T-019a）、T-019b prod deploy | UGcraftist | 仅本机 git-ignored `.env`；账户标识，不是秘密，但仍不写死进仓库或前端 |
 
 迁移默认走 `make migrate`（DR-0010）：按 `ENV` 选择本机 `SUPABASE_DB_URL`（dev）或 `SUPABASE_PROD_DB_URL`（prod）、文件原始字节、单次无参数 `execute`，迁移文件自己持有事务；无事务文件由脚本用独立 `BEGIN`/`COMMIT` 包裹。回执写 `supabase/receipts/<env>.jsonl`，只含 `project_ref`/`pooler`，不含 URL 或密码；`rolled_back` 记录失败是否已回滚。脚本拒绝 CI 环境变量、不是 HEAD blob 的目标、CRLF/BOM、项目 ref 不匹配和 transaction-mode pooler；`ENV=prod` 另要求 `CONFIRM_PROD=<prod-ref>`，没有跨变量回退。SQL 编辑器粘贴（DR-0006）保留为 Dashboard 不可用时的回退，但必须记录 `sha256_applied`，否则标 `unproven`。CI 与前端永不读取这些 URL。T-023b 用 `schema-drift --env prod` 做迁移前后的目录证明，`make prod-probe` 只补报告无法承载的真实角色/空数据检查。
 
-**轮换/恢复（T-023b）**：prod 密码在 Supabase → `meta-pedigree-prod` → Settings → Database 重置后，从 Connect 重新复制 **session pooler**（5432；本项目为 `aws-1-us-east-1`）到 `.env` 的 `SUPABASE_PROD_DB_URL`，再跑 `make schema-drift ENV=prod` 和 `make prod-probe` 只读确认；若直连可用，`db.<prod-ref>.supabase.co:5432` 是后备，仍禁止 6543。dev 同理用 `SUPABASE_DB_URL`。轮换只重置密码，不重放迁移；已应用的 `prod.jsonl` 回执不变。
+**轮换/恢复（T-023b）**：prod 密码在 Supabase → `meta-pedigree-prod` → Settings → Database 重置后，从 Connect 重新复制 **session pooler**（5432；本项目为 `aws-1-us-east-1`）到 `.env` 的 `SUPABASE_PROD_DB_URL`，再跑 `make schema-drift ENV=prod` 和 `make prod-probe` 确认（后者含一个回滚夹具事务，不保留行）；若直连可用，`db.<prod-ref>.supabase.co:5432` 是后备，仍禁止 6543。dev 同理用 `SUPABASE_DB_URL`。轮换只重置密码，不重放迁移；已应用的 `prod.jsonl` 回执不变。
 
 ## Rules
 

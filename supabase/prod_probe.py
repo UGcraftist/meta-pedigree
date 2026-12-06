@@ -1,4 +1,4 @@
-"""Read-only proof of the T-023b prod replay (DR-0010).
+"""Proof of the T-023b prod replay (DR-0010), read-only apart from one rolled-back fixture.
 
 `schema-drift --env prod` owns the catalog/ACL comparison against the committed
 schema report.  This probe covers what the report cannot carry: the real
@@ -22,27 +22,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from supabase import migrate  # noqa: E402
 
-VIEWS = {
-    "org_detail",
-    "person_detail",
-    "relation_edges",
-    "tree_edges",
-    "tree_nodes",
-}
-TABLES = {
-    "app_users",
-    "audit_log",
-    "fact_sources",
-    "facts",
-    "orgs",
-    "persons",
-    "relation_types",
-    "sources",
-    "stance_axes",
-    "stance_sources",
-    "stances",
-}
-DATA_TABLES = TABLES
 
 
 class ProbeError(RuntimeError):
@@ -98,6 +77,22 @@ def check_receipts(files: list[Path], project_ref: str) -> None:
     print(f"receipts: {len(receipts)} ok (prod {project_ref})")
 
 
+def check_empty(conn: psycopg.Connection) -> None:
+    """Assert every public table and auth.users is empty."""
+    tables = [
+        row[0]
+        for row in conn.execute(
+            "select tablename from pg_tables where schemaname = 'public' order by 1"
+        )
+    ]
+    for table in tables:
+        count = conn.execute(f"select count(*) from public.{table}").fetchone()[0]
+        require(count == 0, f"public.{table} has {count} rows; prod must stay unseeded")
+    auth_users = conn.execute("select count(*) from auth.users").fetchone()[0]
+    require(auth_users == 0, f"auth.users has {auth_users} rows; prod must stay empty")
+    print(f"empty: {len(tables)} public tables and auth.users have 0 rows")
+
+
 def check_schema(conn: psycopg.Connection) -> None:
     tables = {
         row[0]
@@ -108,8 +103,6 @@ def check_schema(conn: psycopg.Connection) -> None:
     views = {
         row[0] for row in conn.execute("select viewname from pg_views where schemaname = 'public'")
     }
-    require(tables == TABLES, f"public tables are {sorted(tables)!r}")
-    require(views == VIEWS, f"public views are {sorted(views)!r}")
     extension = conn.execute(
         "select extversion, n.nspname "
         "from pg_extension e join pg_namespace n on n.oid = e.extnamespace "
@@ -118,21 +111,11 @@ def check_schema(conn: psycopg.Connection) -> None:
     require(extension is not None and extension[1] == "extensions", "pg_trgm is not in extensions")
     similarity = conn.execute("select extensions.similarity('a', 'ab')").fetchone()[0]
     require(similarity > 0, "pg_trgm similarity() is not functional")
-    trgm_indexes = conn.execute(
-        "select count(*) from pg_indexes "
-        "where schemaname = 'public' and indexname like '%trgm%'"
-    ).fetchone()[0]
-    require(trgm_indexes >= 3, f"expected at least 3 trigram indexes, found {trgm_indexes}")
-    for table in sorted(DATA_TABLES):
-        count = conn.execute(f"select count(*) from public.{table}").fetchone()[0]
-        require(count == 0, f"public.{table} has {count} rows; prod must stay unseeded")
-    auth_users = conn.execute("select count(*) from auth.users").fetchone()[0]
-    require(auth_users == 0, f"auth.users has {auth_users} rows; prod must stay empty")
     print(
         "schema: "
-        f"{len(tables)} tables, {len(views)} views, pg_trgm {extension[0]} in "
-        f"{extension[1]} ({trgm_indexes} trgm indexes), 0 data rows, 0 auth users"
+        f"{len(tables)} tables, {len(views)} views, pg_trgm {extension[0]} in {extension[1]}"
     )
+    check_empty(conn)
 
 
 def as_role(conn: psycopg.Connection, role: str, sql: str, *, allowed: bool) -> None:
@@ -155,7 +138,11 @@ def as_role(conn: psycopg.Connection, role: str, sql: str, *, allowed: bool) -> 
 
 
 def check_runtime_acl(conn: psycopg.Connection) -> None:
-    for view in sorted(VIEWS):
+    views = [
+        row[0]
+        for row in conn.execute("select viewname from pg_views where schemaname = 'public'")
+    ]
+    for view in sorted(views):
         as_role(conn, "anon", f"select count(*) from public.{view}", allowed=False)
         as_role(conn, "authenticated", f"select count(*) from public.{view}", allowed=True)
     as_role(
@@ -190,6 +177,12 @@ def check_insert_denied(url: str) -> None:
     for role in ("authenticated", "anon"):
         conn = psycopg.connect(url, autocommit=False, connect_timeout=20)
         try:
+            require(
+                not conn.execute(
+                    "select has_table_privilege(%s, 'public.orgs', 'insert')", (role,)
+                ).fetchone()[0],
+                f"{role} has INSERT on public.orgs in the catalog",
+            )
             with conn.transaction():
                 conn.execute(f"set local role {role}")
                 conn.execute("savepoint insert_probe")
@@ -272,6 +265,9 @@ def main() -> int:
             check_runtime_acl(conn)
         check_insert_denied(url)
         check_search_path(url)
+        with psycopg.connect(url, autocommit=True, connect_timeout=20) as conn:
+            conn.execute("set session characteristics as transaction read only")
+            check_empty(conn)
     except (ProbeError, migrate.MigrationError, psycopg.Error) as error:
         print(f"prod-probe: FAIL: {error}", file=sys.stderr)
         return 1

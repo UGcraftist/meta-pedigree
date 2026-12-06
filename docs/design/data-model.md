@@ -138,7 +138,7 @@ SQL 编辑器粘贴 + 命名查询 `meta-pedigree-dev:000N_<name>` 保留为 Das
 
 **2026-12-06 prod 重放（T-023b）**：14 份迁移按数字顺序在空库 `uuujfqygazlmtmiyxnkc` 上逐份应用，
 `prod.jsonl` 全部 `status=ok` 且 `sha256_file=sha256_applied`；`make schema-drift ENV=prod` 在重放前
-有 4178 行差异（空库，canary 证明目标不是 dev）、重放后 **clean**。这是 `0012`/`0014` 第一次在
+有 4,167 行差异（空库，canary 证明目标不是 dev）、重放后 **clean**。这是 `0012`/`0014` 第一次在
 服务端按**提交字节**运行；`0014` 的 schema 级问题由这次目录等价关闭，其数据/触发器行为仍只由
 PGlite 重放覆盖。prod 表仍为 0 行、`auth.users` 0 行，数据留给后续的政党种子。
 

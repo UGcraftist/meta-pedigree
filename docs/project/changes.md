@@ -938,10 +938,28 @@ triggered. `prod.jsonl` has 14 lines and no `failed_after`.
 transaction probe as intended. This is the first server to run `0012`/`0014` as committed; it
 closes `0014`'s schema-level question, not its data/trigger behaviour (still PGlite-only).
 
+Verbatim boundaries (the full command log is 4,178 lines including pip/make output; the diff
+body after the `--- schema-report.txt` marker is 4,167 lines):
+
+```text
+# before
+--- schema-report.txt
++++ live-prod
+@@ -1,4160 +1,35 @@
+...
+-                "statement_timeout=5s"
++                "statement_timeout=8s"
+
+# after
+schema-drift: clean (prod project uuujfqygazlmtmiyxnkc, pooler=true)
+transaction-probe: skipped on prod (read-only catalog comparison)
+```
+
 **Runtime proof:** `make prod-probe` printed 14 receipts ok, 11 tables / 5 views, `pg_trgm`
 1.6, 0 data rows, 0 `auth.users`, anon denied on all 5 views and both RPCs, authenticated
-SELECT ok, authenticated/anon `INSERT` on `orgs` denied with 42501, and the ILIKE + trigram
-search hit from a rolled-back transaction. It also prints what it cannot test: the
+SELECT ok, authenticated/anon `INSERT` on `orgs` denied with 42501, the ILIKE + trigram
+search hit from a rolled-back transaction, and a **post-scratch** re-check that all 11 tables
+and `auth.users` are still 0 rows. It also prints what it cannot test: the
 PostgREST/JWT-level anon 401 needs a prod anon key/Auth user, which is T-019b.
 
 **Pooler correction (no values):** the owner-supplied prod session-pooler host used
