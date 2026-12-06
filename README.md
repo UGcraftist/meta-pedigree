@@ -83,3 +83,34 @@ make security-probe ENV=prod   # needs SUPABASE_PROD_URL / _ANON_KEY / _SERVICE_
 the prod ref, deploys branch `master`, and verifies the six headers plus `connect-src` at
 `https://meta-pedigree.pages.dev`. The task PR is the one-way approval record; do not run this before
 T-023b and the owner approval.
+
+**Manual prod backup (Free plan, CR-023 / R-010).** Free has no automatic daily backups. While prod
+holds data, run this at least once a day from the repo root:
+
+```bash
+make backup-prod
+# → backups/meta-pedigree-prod-<UTC>.dump  (git-ignored, 0600)
+```
+
+It uses a pinned `postgres:17` container and `SUPABASE_PROD_DB_URL` from the local `.env`; no URL
+or password is printed. The backup is a custom-format `pg_dump`, not an automatic service.
+
+Restore rehearsal (scratch PostgreSQL 17; use `--schema=public` and never point this at prod):
+
+```bash
+docker run -d --rm --name mp-restore -e POSTGRES_PASSWORD=probe -e POSTGRES_DB=restore postgres:17
+# create roles anon/authenticated/service_role + schemas auth/extensions, then:
+docker run --rm --network container:mp-restore -i -e PGPASSWORD=probe postgres:17 \
+  pg_restore --host 127.0.0.1 --username postgres --dbname restore \
+  --no-owner --no-privileges --schema=public < backups/meta-pedigree-prod-<UTC>.dump
+```
+
+2026-12-06 rehearsal: **1 s**, 11 public tables / 5 views / 0 rows. Repeat it after party data is
+loaded. RPO is 24 h only if the manual run happens; that residual is recorded in `security.md` and
+`risks.md` R-010.
+
+**Free-tier idle-pause recovery (R-004).** If the project is paused, open the Supabase dashboard,
+resume `meta-pedigree-prod`, then verify `make schema-drift ENV=prod` and `make prod-probe`; the
+project ref and `.env` URLs do not change. A paused project makes the site unavailable but does not
+delete the schema; restore from the latest manual backup only if data is actually lost. Run a fresh
+`make backup-prod` after recovery.

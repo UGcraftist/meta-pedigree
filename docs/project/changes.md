@@ -4,6 +4,7 @@
 
 | ID | Raised by | Date | Description | Affects stage | Decision | Status |
 |---|---|---|---|---|---|---|
+| CR-023 | Agent (T-019b backup choice; owner chose B) | 2026-12-06 | Supabase Free has **no automatic daily backups**; the T-019b AC requires a configured daily backup. | 4 plan, 5 implementation | **Owner chose B**: keep Free, accept the manual-backup residual (R-010), provide `make backup-prod` (dockerized `pg_dump` 17), document the daily operator run + restore + idle-pause runbook, and amend T-019b's backup bullet. No automatic-backup claim. | **Decided 2026-12-06 (UGcraftist: "B")** |
 | CR-022 | Agent (advisor T-023b review; owner approved 2026-12-06) | 2026-12-06 | T-023b needs a separate prod DB URL. DR-0010:55 and `security.md:73` register only `SUPABASE_DB_URL`; `plan.md:221` says "CLI-tracked history" while T-023b uses `make migrate`. A hand-written probe would duplicate the existing catalog/ACL proof. | 3 architecture, 4 plan, 5 implementation | Per-environment credential variables: **dev `SUPABASE_DB_URL`, prod `SUPABASE_PROD_DB_URL`**, same owner-held prod postgres password (no new secret), register row with no value; add `--confirm-prod <prod-ref>`; T-023b AC reworded to **single ordered file history** replayed with `make migrate` (the Supabase CLI stays DR-0010's revisit trigger, no second migration table); `schema-drift --env prod` is the pre/post catalog proof; `prod-probe` is scoped to runtime-role and rolled-back search checks. | **Decided 2026-12-06 (UGcraftist approved CR-022; T-023b continues)** |
 | CR-021 | Agent (advisor review of the T-019a plan) | 2026-12-06 | T-019's single row/AC is circular with T-023b: its prod headers, prod security-probe, 12 h session, 1-year audit and restore rehearsal all need the prod schema T-023b creates. Direct Pages upload also cannot use per-environment dashboard variables because Vite inlines `VITE_*` at build time. | 4 plan, 5 implementation | Split **T-019a** (Pages hosting, two build artifacts, per-env `_headers`, dev-backed preview, deployed header proof; two-way, 0.5 d) and **T-019b** (prod deploy/proofs after T-023b: prod-only CSP, prod security-probe, 12 h session, 1-year audit, backup/restore, idle-pause runbook, invite actor; one-way, 0.5 d). `T-023b ← T-023a` only; `T-019b ← T-023b, T-019a`. No new DR. | **Decided 2026-12-06 (UGcraftist: "批准")** |
 | CR-020 | Agent (T-023a measurement) | 2026-12-06 | DR-0010:33–34 claims a mid-file failure in an unwrapped file leaves committed DDL; the dev probe shows the implicit multi-statement block (and the explicit wrap) rolls back the whole file. DR-0010:72 says PGlite is PG 17, but the pinned 0.2.17 is PG 16.4 with real `pg_trgm` 1.6. | 3 architecture | **Decided correction:** replace :33–34 with the measured rule (partial commit only after a file-owned `commit;`; `rolled_back` records it); replace :72 with the 0.2.17 / PG 16.4 pin; narrow :35–36's global dirty-tree refusal to the target file + `supabase/migrations/`, and record other dirt in the receipt. No route change. | **Decided 2026-12-06 (UGcraftist: "批准")** |
@@ -975,3 +976,24 @@ blocking items and the non-blocking items were fixed at `8c56645`. The delta rev
 returned **change** on the CI-env test and the dynamic view-count proof; the test was fixed at
 `a20fa1f` (verified with `CI=1 make check`) and the view count at `75ee9ef`. The final delta at
 `75ee9ef` returned **agree** with no blocking findings. CI `check` green at `75ee9ef`.
+
+## CR-023 — Free-plan manual backup residual (decided 2026-12-06)
+
+**Raised by:** agent at the T-019b backup decision. **Owner:** UGcraftist.
+
+**Why.** Supabase Free has no automatic daily backups. The T-019b AC as approved required a
+configured daily backup, so keeping Free needs an explicit owner residual, not an implicit
+silence.
+
+**Decision (owner, 2026-12-06: "B").**
+- Keep the prod project on Free.
+- Add `make backup-prod` (`supabase/backup_prod.sh`): a dockerized `pg_dump` 17 custom-format
+  backup of `SUPABASE_PROD_DB_URL`, written to the git-ignored `backups/` directory, 0600.
+- The operator runs it at least daily while prod holds data; RPO is **24 h only if the manual
+  run happens**, so this is recorded as accepted residual R-010, not as "daily backup configured".
+- Restore rehearsal on 2026-12-06: the empty prod dump restored to a scratch PostgreSQL 17
+  container in **1 s** (11 public tables / 5 views / 0 rows), using `--no-owner --no-privileges
+  --schema=public`; the full dump's Vault/auth objects are platform-owned and are not restored
+  into the scratch container. The rehearsal is repeated once real party data exists.
+- The runbook (README) covers the manual schedule, the restore command, and Free-tier idle-pause
+  recovery (R-004).

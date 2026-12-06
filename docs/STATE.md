@@ -1,11 +1,11 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); migration route A (DR-0010); T-023a merged (PR #42); T-019a merged (PR #45); **T-023b prod replay complete 2026-12-06** (14 receipts, prod schema-drift clean, data empty; merged PR #48); CR-022 approved; **T-019b in progress (blocked on prod API keys/Auth invite/backup decision)**
-Last updated: 2026-12-06 by agent (T-019b deploy/probe prep; blocked on credentials and backup plan)
+Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); migration route A (DR-0010); T-023a merged (PR #42); T-019a merged (PR #45); **T-023b prod replay complete 2026-12-06** (14 receipts, prod schema-drift clean, data empty; merged PR #48); CR-022 approved; CR-023 backup option **B** (manual residual) recorded; **T-019b in progress (blocked on prod API keys/Auth invite/session+audit)**
+Last updated: 2026-12-06 by agent (T-019b prep + manual backup; blocked on prod API keys/Auth invite)
 
 ## Control
 - **Next:** T-019b — prod deploy + proofs. Prep is in `feat/T-019b-prod-deploy` (`deploy-prod`, prod-aware `security-probe`, tests); no deployment has run.
-- **Blocker:** T-019b needs (1) `web/.env.prod.local` with prod URL + anon key, (2) root `.env` `SUPABASE_PROD_URL/_ANON_KEY/_SERVICE_ROLE_KEY`, (3) one prod editor invite (owner dashboard action; record actor/date), (4) Auth session 12 h + audit retention decision, and (5) backup decision — Supabase Free has **no daily automatic backups**; upgrade to Pro or accept a manual-backup residual. T-020 remains unblocked but is paused behind this approved task.
+- **Blocker:** T-019b still needs (1) `web/.env.prod.local` with prod URL + anon key, (2) root `.env` `SUPABASE_PROD_URL/_ANON_KEY/_SERVICE_ROLE_KEY`, (3) one prod editor invite (owner dashboard action; record actor/date), and (4) Auth session 12 h + audit retention decision. Backup is decided: **B** — Free plan, manual `make backup-prod`, R-010 accepted; restore rehearsal 1 s on the empty schema. T-020 remains unblocked but is paused behind this approved task.
 - **Autonomy:** after the required independent review and green CI, merge the task PR and start the next unblocked task; stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`.
 
 ## Gates
