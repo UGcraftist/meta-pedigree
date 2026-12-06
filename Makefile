@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 WEB := web
 
-.PHONY: setup venv test seed seed-dry probe views-probe write-probe security-probe headers-dist-check deploy-preview web-dev lint typecheck web-test check web-deps migrate sql-check schema-report schema-drift
+.PHONY: setup venv test seed seed-dry probe views-probe write-probe security-probe headers-dist-check deploy-preview web-dev lint typecheck web-test check web-deps migrate prod-probe sql-check schema-report schema-drift
 
 setup: venv
 	@test -f $(WEB)/package-lock.json || { echo "web/package-lock.json missing"; exit 1; }
@@ -55,10 +55,14 @@ headers-dist-check: web-deps
 deploy-preview: web-deps
 	./web/scripts/deploy-preview.sh
 
-# T-023a: apply one committed migration byte-for-byte (DR-0010).
-# ENV=prod is refused until T-023b; the URL comes from a local .env only.
+# T-023a/T-023b: apply one committed migration byte-for-byte (DR-0010).
+# dev uses SUPABASE_DB_URL; prod uses SUPABASE_PROD_DB_URL, from a local .env only.
 migrate: venv
-	$(PY) supabase/migrate.py --file "$(FILE)" --env "$(ENV)"
+	$(PY) supabase/migrate.py --file "$(FILE)" --env "$(ENV)" --confirm-prod "$(CONFIRM_PROD)"
+
+# T-023b: read-only proof of the fresh prod replay (receipts, schema, ACLs, anon).
+prod-probe: venv
+	$(PY) supabase/prod_probe.py
 
 # T-023a: replay 0001... from an empty PGlite DB and diff the committed report.
 # Credential-free, so `make check` runs it.
@@ -69,10 +73,11 @@ sql-check: web-deps
 schema-report: web-deps
 	node supabase/sqlcheck/replay.mjs --write
 
-# T-023a: live dev catalog vs the report + real-server rollback semantics.
-# Needs SUPABASE_DB_URL (local .env); intentionally outside `check`.
+# T-023a/T-023b: live catalog vs the report (dev also measures rollback semantics).
+# Needs SUPABASE_DB_URL or SUPABASE_PROD_DB_URL in local .env; outside `check`.
+# ENV defaults to dev; use ENV=prod for the T-023b pre/post comparison.
 schema-drift: venv
-	$(PY) supabase/schema_drift.py
+	$(PY) supabase/schema_drift.py --env "$(or $(ENV),dev)"
 
 # Fail loudly instead of silently skipping the web checks when setup was never run.
 web-deps:

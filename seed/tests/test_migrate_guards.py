@@ -46,6 +46,27 @@ def test_unbalanced_transaction_is_refused() -> None:
         migrate.has_own_transaction("begin; select 1;")
 
 
+def test_environment_specific_url_never_falls_back() -> None:
+    dotenv = {
+        "SUPABASE_DB_URL": "postgresql://dev.example/postgres",
+        "SUPABASE_PROD_DB_URL": "postgresql://prod.example/postgres",
+    }
+    assert migrate.db_url_for_env("dev", dotenv) == dotenv["SUPABASE_DB_URL"]
+    assert migrate.db_url_for_env("prod", dotenv) == dotenv["SUPABASE_PROD_DB_URL"]
+    with pytest.raises(migrate.MigrationError, match="SUPABASE_PROD_DB_URL"):
+        migrate.db_url_for_env("prod", {"SUPABASE_DB_URL": dotenv["SUPABASE_DB_URL"]})
+
+
+def test_prod_requires_the_exact_project_ref_confirmation() -> None:
+    expected = {"prod": {"project_ref": "uuujfqygazlmtmiyxnkc"}}
+    migrate.check_prod_confirmation("prod", "uuujfqygazlmtmiyxnkc", expected)
+    with pytest.raises(migrate.MigrationError, match="confirm-prod"):
+        migrate.check_prod_confirmation("prod", None, expected)
+    with pytest.raises(migrate.MigrationError, match="confirm-prod"):
+        migrate.check_prod_confirmation("prod", "gwjyptxnlhbzzzqbpwbg", expected)
+    migrate.check_prod_confirmation("dev", None, expected)
+
+
 def test_project_ref_and_pooler_guard() -> None:
     ref = "gwjyptxnlhbzzzqbpwbg"
     assert migrate.project_ref_from_db_url(

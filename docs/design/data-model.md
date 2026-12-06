@@ -101,9 +101,9 @@ stateDiagram-v2
 用**同一连接上的独立 `BEGIN`/`COMMIT` 语句**包裹，文件字节仍只执行一次，`sha256_applied` 只覆盖该字节，
 回执记 `wrapped: true` 且两个 hash 相等。2026-12-06 在 dev 实测：无事务文件、显式包裹、自带事务中途失败都整段回滚；
 只有自带事务在 `commit;` 之后失败才会留下已提交部分（回执 `rolled_back=false`）。失败记 `failed_after`，不自动重试。
-脚本硬拒绝目标文件不是 HEAD blob、`supabase/migrations/` 有未提交/未跟踪文件、CRLF/BOM；其余仓库改动只记入回执，`ENV=prod` 在 T-023b 前拒绝。
+脚本硬拒绝目标文件不是 HEAD blob、`supabase/migrations/` 有未提交/未跟踪文件、CRLF/BOM；其余仓库改动只记入回执。dev 读本机 `SUPABASE_DB_URL`，prod 读本机 `SUPABASE_PROD_DB_URL` 且必须同时给 `CONFIRM_PROD=<prod-ref>`；没有跨变量回退。`schema-drift --env prod` 是 prod 迁移前后的目录证明。
 SQL 编辑器粘贴 + 命名查询 `meta-pedigree-dev:000N_<name>` 保留为 Dashboard 不可用时的回退，必须按同一
-字段记录；没有 `sha256_applied` 的“已贴”不是回执。CI 与前端永不读取 `SUPABASE_DB_URL`。种子数据由
+字段记录；没有 `sha256_applied` 的“已贴”不是回执。CI 与前端永不读取这些 DB URL。种子数据由
 `seed/importer.py` 校验后经 PostgREST + service_role 导入，校验规则与本节 CHECK 一一对应
 （`make seed-dry` 不需要网络）。
 

@@ -105,5 +105,5 @@ docs/                  工作流文档（见 docs/structure.yml）
 | dev | `make migrate FILE=... ENV=dev`（DR-0010；文件原始字节 + 回执）；Dashboard 不可用时回退 SQL 编辑器 | `supabase/receipts/dev.jsonl` + 命名查询（回退时） |
 | prod | T-023b 从空库按序重放 `0001…0015`（真实平台；之前不写入） | `supabase/receipts/prod.jsonl` + CLI 历史 |
 
-凭据：`VITE_SUPABASE_ANON_KEY`（公开；RLS 兜底）、`SUPABASE_SERVICE_ROLE_KEY`（仅本机种子导入与 `make probe`），以及 owner-held `SUPABASE_DB_URL`（仅本机 git-ignored env，用于 `make migrate` 与 T-023b 重放）。
+凭据：`VITE_SUPABASE_ANON_KEY`（公开；RLS 兜底）、`SUPABASE_SERVICE_ROLE_KEY`（仅本机种子导入与 `make probe`），以及 owner-held 的 dev `SUPABASE_DB_URL` / prod `SUPABASE_PROD_DB_URL`（仅本机 git-ignored env，用于 `make migrate`、`schema-drift` 与 T-023b 重放）。
 R1 迁移默认走本机脚本（DR-0010），SQL 编辑器只是回退；CI/前端永不读取 `SUPABASE_DB_URL`。prod 在 T-023b 前保持空白。`make probe` 用 REST 证明 anon 被拒、service_role 可写。

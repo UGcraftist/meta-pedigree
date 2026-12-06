@@ -9,6 +9,7 @@ never a note.
 
 from __future__ import annotations
 
+import argparse
 import difflib
 import hashlib
 import json
@@ -114,19 +115,20 @@ def probe_transaction_semantics(conn: psycopg.Connection) -> list[str]:
     return results
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--env", choices=("dev", "prod"), default="dev")
+    args = parser.parse_args(argv)
+    env = args.env
     for name in migrate.CI_VARS:
         if os.environ.get(name):
-            print(f"refused: refusing to read SUPABASE_DB_URL from CI ({name} is set)", file=sys.stderr)
+            print(f"refused: refusing to read a database URL from CI ({name} is set)", file=sys.stderr)
             return 2
-    url = migrate.env_value("SUPABASE_DB_URL", migrate.read_dotenv())
-    if not url:
-        print("refused: SUPABASE_DB_URL is not set (local .env only)", file=sys.stderr)
-        return 2
+    url = migrate.db_url_for_env(env, migrate.read_dotenv())
     ref, pooler = migrate.connection_info(url)
     expected = json.loads(migrate.ENVIRONMENTS.read_text(encoding="utf-8"))
-    if ref != expected["dev"]["project_ref"]:
-        print("refused: SUPABASE_DB_URL is not the dev project", file=sys.stderr)
+    if ref != expected[env]["project_ref"]:
+        print(f"refused: {migrate.DB_URL_VARS[env]} is not the {env} project", file=sys.stderr)
         return 2
 
     committed = report_body(REPORT)
@@ -135,15 +137,17 @@ def main() -> int:
             cursor.execute(REPORT_SQL.read_text(encoding="utf-8"))
             live = cursor.fetchone()[0] + "\n"
 
-        probe = probe_transaction_semantics(conn)
+        # The write/rollback probe belongs to dev.  Prod is compared read-only;
+        # creating a scratch schema there would defeat the one-way gate.
+        probe = probe_transaction_semantics(conn) if env == "dev" else []
 
     if committed != live:
-        print("schema-drift: live catalog differs from supabase/schema-report.txt", file=sys.stderr)
+        print(f"schema-drift: live {env} catalog differs from supabase/schema-report.txt", file=sys.stderr)
         for line in difflib.unified_diff(
             committed.splitlines(),
             live.splitlines(),
             fromfile="schema-report.txt",
-            tofile="live-dev",
+            tofile=f"live-{env}",
             lineterm="",
         ):
             print(line, file=sys.stderr)
@@ -154,9 +158,12 @@ def main() -> int:
         )
         return 1
 
-    print(f"schema-drift: clean (dev project {ref}, pooler={str(pooler).lower()})")
-    for line in probe:
-        print(f"transaction-probe: {line}")
+    print(f"schema-drift: clean ({env} project {ref}, pooler={str(pooler).lower()})")
+    if env == "dev":
+        for line in probe:
+            print(f"transaction-probe: {line}")
+    else:
+        print("transaction-probe: skipped on prod (read-only catalog comparison)")
     return 0
 
 

@@ -218,7 +218,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - `psycopg[binary]` is pinned in `seed/requirements.txt` and PGlite in `web/devDependencies`; a fresh checkout passes `make setup && make check`. `make check` is extended with `sql-check` + report diff; README documents apply/check/drift commands.
 
 ### T-023b acceptance criteria (prod replay; CR-019)
-- `supabase/migrations` is the CLI-tracked history for prod; it lists `0001…0015` in numeric order with no orphan grants, and the prod replay starts from an **empty** database.
+- `supabase/migrations` is the single ordered history for prod: `0001…0015` in numeric order, the `0007` gap kept, no orphan grants; prod is replayed with `make migrate ENV=prod CONFIRM_PROD=<prod-ref>` from an **empty** database (DR-0010; adopting the Supabase CLI remains its revisit trigger, not a second migration table).
 - Each prod receipt is recorded in `data-model.md` and `supabase/receipts/prod.jsonl`; rows are `—` until the replay, never assumed.
 - Fresh prod DB: `role_table_grants` receipts match the files, `pg_trgm`/`search_entities` work, and anon is refused on every view/RPC.
 - The owner-held DB password exists only in a local git-ignored env; no `DATABASE_URL` in the repo or CI; the runbook covers rotate/recover. This is the one-way gate; no prod paste before it.
