@@ -2,6 +2,12 @@
 
 This project is managed with the team workflow skills, installed at `.dsh/skills/`. Every agent working in this repository, for any task, follows these rules.
 
+## Autonomy and task closeout (owner, 2026-12-05)
+1. A planned task in `docs/project/plan.md` with acceptance criteria starts automatically; announce the branch and first step instead of asking "should I begin".
+2. At closeout, after the required independent review and green CI, merge the task PR yourself and start the next unblocked task. Do not ask "merge?" or "start?".
+3. Stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`. These are gates, not "multi-select"; the autonomy rule does not bypass them.
+4. Before ending a turn, `docs/STATE.md` must name `Next:` and either `Blocker: none` or the concrete blocker. Never end with "要开始吗" when the next task is already unblocked.
+
 ## Folder structure rule (mandatory)
 1. **`docs/structure.yml` is the source of truth** for every file and folder in `docs/`. `docs/README.md` shows it as a tree. Read one of them before creating, moving or renaming any file.
 2. Put every document in the folder its kind belongs to: `docs/product/` (what and why), `docs/decisions/` (history of choices), `docs/design/` (the system as it is today), `docs/project/` (how we run the work). `docs/STATE.md` is the dashboard only.
