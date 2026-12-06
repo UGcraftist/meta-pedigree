@@ -32,7 +32,6 @@ make test      # 只跑 seed 校验器 pytest（不需要数据库）
 make check     # 干净 checkout 的质量门禁，无凭据：structure + pytest + eslint + tsc + vitest + sql-check
 make security-probe   # T-018：无 token 请求必须 401；需要 SUPABASE_URL + SUPABASE_ANON_KEY（service 可选）
 make headers-dist-check   # 构建后：dist/_headers 必须与 web/public/_headers 逐字节一致
-make schema-drift         # 线上 pg_catalog 与 supabase/schema-report.txt 比对（需 SUPABASE_DB_URL）
 ```
 
 从零开始：`make setup && make check`。`make sql-check` 不需要数据库或凭据，已进入 `check`；`make schema-drift` 需要本机 `.env` 的 `SUPABASE_DB_URL`，故意不在 `check` 里，并额外测量真实服务器的回滚语义。TH 探针（`make probe` / `views-probe` / `write-probe` / `security-probe`）同样需要 Supabase 凭据；`test_security_probe.py` 用本地 mock 在 `check` 内覆盖同一请求形状。

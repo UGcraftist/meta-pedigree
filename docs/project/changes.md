@@ -792,7 +792,7 @@ owned (R-007). It was applied with
 `make schema-drift` is clean and prints the four transaction-probe results;
 `0014` remains `unproven` by hash but its live catalog matches the replay.
 
-**Evidence:** `make check` green (34 pytest / 135 vitest / `sql-check` 14
+**Evidence:** `make check` green (37 pytest / 135 vitest / `sql-check` 14
 migrations); scratch broken migration turns `sql-check` red; edited buffer,
-CRLF, BOM, CI, `ENV=prod`, wrong ref and transaction-mode pooler are refused
-by unit tests.
+CRLF/BOM and pooler/ref parsing are unit-tested; the CI and `ENV=prod` guards
+are enforced in the script and verified through the CLI.

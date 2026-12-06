@@ -132,8 +132,13 @@ async function assertions(db) {
   await db.exec('reset role');
 
   await db.exec('set role authenticated');
-  await db.query('select count(*) from public.tree_nodes');
-  await db.exec('reset role');
+  try {
+    await db.query('select count(*) from public.tree_nodes');
+  } catch (error) {
+    fail(`authenticated read of tree_nodes failed: ${errorCode(error) || error.message}`);
+  } finally {
+    await db.exec('reset role');
+  }
 
   await expectError(
     db,
