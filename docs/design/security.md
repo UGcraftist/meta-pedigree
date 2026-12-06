@@ -31,7 +31,7 @@ flowchart LR
 | Tampering | 直接改表绕过校验 | 低 | 表级写权限已收回，写只走 RPC；审计 append-only 触发器；迁移脚本评审 |
 | Repudiation | 否认改过某条事实 | 中 | 修订链保留旧行 + audit_log |
 | Information disclosure | 受限对象（hidden）被公开站索引 | 中 | visibility 在查询层过滤；R2 公开站只导出 public 快照 |
-| DoS | 递归树查询拖垮 DB | 低 | 递归 walk 上限 `depth < 20`；`limit=200` 是探针/客户端上限，不是数据库强制；**没有** `statement_timeout=5s`，已登记为残余风险 R-007，不再声称有数据库超时 |
+| DoS | 递归树查询拖垮 DB | 低 | 递归 walk 上限 `depth < 20` 是唯一强制边界；`limit=200` 只是 `views-probe` 的取数约定，Web 端 `tree_nodes` 读取目前**没有** `.limit()`；**没有** `statement_timeout=5s`。这些都登记为 R-007，不再声称有数据库或客户端上限 |
 | Elevation of privilege | 访客调编辑接口 | 中 | 服务端逐路由校验 role=editor（不依赖前端） |
 
 ### Threat control map (TH-01…TH-05)
@@ -44,7 +44,7 @@ DR-0005 still cites `TH-01…TH-08`; this repository defines only TH-01…TH-05,
 | TH-02 | Tampering | RLS + RPC-only writes; `audit_log` append-only trigger; migration review | `write-probe` rollback/denial; 0006/0012/0013 migrations |
 | TH-03 | Repudiation | `audit_log` rows carry actor id, actor email and `at`; revision chain keeps the old row | `write-probe` audit assertion |
 | TH-04 | Information disclosure / injection | CSP, `nosniff`, `DENY`, referrer and permissions policies | `test_security_headers.py` parses the `_headers` block and the CI `headers-dist-check` compares `dist` |
-| TH-05 | DoS | bounded recursion `depth < 20` + client/probe `limit=200`; **no** database `statement_timeout` | `security-probe` proves the auth boundary only; the timeout gap is R-007 |
+| TH-05 | DoS | bounded recursion `depth < 20` (enforced); `limit=200` is a probe convention only; the Web tree read is unbounded; **no** database `statement_timeout` | `security-probe` proves the auth boundary only; the boundedness/timeout gaps are R-007 |
 
 ## Roles
 
@@ -89,6 +89,8 @@ R1 前迁移默认不经网络直连：`supabase/migrations/*.sql` 由人在控�
 
 - R-001 单人持有全部凭据与知识 → 已记入 risks.md，接受直到 R2 扩员。
 - 本地 R1 无 TLS（跑在 localhost）→ 不对外暴露；部署时强制 HTTPS（stage 7 检查项）。
+- R-007：TH-05 无数据库 `statement_timeout`，且 Web 端 `tree_nodes` 读取无 `.limit()`；当前只靠 `depth < 20`。
+- R-008：单一 `_headers` 同时允许 dev/prod host；T-019 生成 per-environment headers。
 
 ## Auth boundary evidence (T-018)
 

@@ -1,17 +1,17 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- 2026-12-06 T-018 remediation, second pass on `feat/T-018-remediation`, PR #35. Both advisor and fresh
-  reviewer returned **change** on `58aad2d`; fixes are applied in the working tree and awaiting commit/delta review.
-- Fixed: CR-018 records TH-05 path A and owner scope; `test_security_probe.py` now records request headers and
-  has an allow-everything must-fail control; `test_log_hygiene.py` globs all `web/src/**/*.ts(x)` + `seed/*.mjs`
-  and has a positive control; `security_probe` requires the anon key and guards invalid Bearer; CSP dual-host
-  allowance is explicit (R-008); T-019 AC now owns deployed headers, per-env CSP, 12 h session expiry, 1-year
-  audit retention and the invite actor/date; NFR link corrected to NFR-006; T-017a status corrected.
-- Evidence: `make check` green (26 pytest / 135 vitest); `make security-probe` live 4/4 401 + 1 editor;
-  `views-probe` authenticated 200; build + `headers-dist-check` green.
-- Door: one-way (auth-adjacent + accepted residual R-007/R-008) → owner approval required before merge.
-- Question for delta review: are the new tests now able to fail for the claimed property, and is the CR-018
-  scope sufficient to mark T-018 done?
+- 2026-12-06 T-018 remediation, third pass on `feat/T-018-remediation`, PR #35. Advisor delta returned
+  **change** with C1 (TH-05 still claimed `limit=200` the Web client does not have) and C2 (CR-018 items 2–7
+  were agent determinations, not owner decisions). Both are fixed in the working tree.
+- TH-05 now: only `depth < 20` is enforced; `limit=200` is a probe convention; the Web `tree_nodes` read is
+  unbounded; no `statement_timeout`; all recorded in R-007. CR-018 item 1 is owner-decided, items 2–7 are
+  explicitly pending owner confirmation on PR #35.
+- Also fixed: tokenless POST headers asserted, CR table row, plan T-018 cites CR-018, accepted-risks section
+  lists R-007/R-008, nits.
+- Evidence: `make check` green (26 pytest / 135 vitest); build + `headers-dist-check`; `security-probe` 4/4 401
+  + 1 editor; `views-probe` authenticated 200.
+- Door: one-way (auth-adjacent, R-007/R-008 acceptance). Owner approval must name CR-018 items 1–7.
+- Question for final delta: any blocking finding left before owner approval?
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
 - 2026-12-04 T-014a decisions + merge ask → advisor: **agree** on a–c, **block** on merge until exit criteria; applied probe/audit/security fixes.
@@ -39,3 +39,4 @@
 - 2026-12-06 migration anti-repaste plan → advisor: **change** (transport/route missing; A snapshot should be generated report + drift; PGlite needs platform baseline; DR-0010 owner route; T-018 timeout owner choice).
 - 2026-12-06 T-018 remediation implemented (PR #35) → advisor review pending; A path for TH-05, R-007 recorded.
 - 2026-12-06 T-018 remediation advisor + fresh reviewer both **change** on 58aad2d → fixes applied (CR-018, probe/log tests, TH/NFR/CSP/T-019 scope).
+- 2026-12-06 T-018 delta 2 → advisor **change** (C1 limit claim, C2 owner attribution) → fixed; final delta review running.

@@ -106,10 +106,14 @@ def test_probe_sends_no_credential_and_passes_on_401() -> None:
     assert ANON_KEY not in output
     assert SERVICE_KEY not in output
 
-    first = next(r for r in server.requests if r["path"] == "/rest/v1/tree_nodes?select=id&limit=1")
-    headers = {k.lower() for k in first["headers"]}  # type: ignore[union-attr]
-    assert "apikey" not in headers
-    assert "authorization" not in headers
+    for method, path in (
+        ("GET", "/rest/v1/tree_nodes?select=id&limit=1"),
+        ("POST", "/rest/v1/rpc/facts_for"),
+    ):
+        request = next(r for r in server.requests if r["method"] == method and r["path"] == path)
+        headers = {k.lower() for k in request["headers"]}  # type: ignore[union-attr]
+        assert "apikey" not in headers, f"{method} {path} leaked apikey"
+        assert "authorization" not in headers, f"{method} {path} leaked authorization"
 
 
 def test_probe_fails_when_tokenless_request_returns_200() -> None:
