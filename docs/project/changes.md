@@ -688,8 +688,9 @@ with `china -1`, `economic -1` and their platform source via the real browser.
 **Raised by:** agent, after the advisor's review of PR #35. Owner: UGcraftist.
 
 **Status.** Item 1 is owner-decided by the 2026-12-06 instruction "按你的顺序来" (it answered the TH-05
-A/B question). Items 2–7 are agent-recorded and **pending owner confirmation with PR #35 approval**; items 2, 3
-and 4 are owner acts (narrowing the AC, accepting R-008, and relying on the invite as an owner action).
+A/B question). Items 2–7 are agent-recorded and **pending owner confirmation with PR #35 approval**; items 2, 3, 4
+and 7 are owner acts (narrowing the AC, accepting R-008, relying on the invite as an owner action, and
+routing the NFR-006 clauses).
 
 **Why it cannot land silently.** T-018's original AC (`plan.md:173`) said "TH-01…TH-05 mitigations present",
 but TH-05 (DoS) claimed a 5 s `statement_timeout` that does not exist. The remediation also had to decide

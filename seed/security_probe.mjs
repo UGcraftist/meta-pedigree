@@ -55,11 +55,10 @@ async function request(path, { method = "GET", headers = {}, body } = {}) {
 }
 
 function excerpt(text) {
-  return text
-    .replaceAll(FAKE_TOKEN, "<redacted-token>")
-    .replaceAll(anon, "<redacted-anon-key>")
-    .replaceAll(service, "<redacted-service-key>")
-    .slice(0, 160);
+  let out = text.replaceAll(FAKE_TOKEN, "<redacted-token>").replaceAll(anon, "<redacted-anon-key>");
+  // service is optional; replaceAll("") would insert the placeholder everywhere.
+  if (service) out = out.replaceAll(service, "<redacted-service-key>");
+  return out.slice(0, 160);
 }
 function expect401(label, r) {
   if (r.status === 401) ok(`${label}: HTTP 401`);
