@@ -76,6 +76,11 @@ def probe_transaction_semantics(conn: psycopg.Connection) -> list[str]:
         outcome = migrate.execute_bytes(conn, broken, own_transaction=False)
         expect("unwrap failure", outcome.status == "failed", "did not fail")
         expect("unwrap failure", outcome.failed_after is not None, "no failed_after")
+        expect(
+            "unwrap failure",
+            outcome.sha256_applied == hashlib.sha256(broken).hexdigest(),
+            "sha256_applied differs from the sent bytes",
+        )
         expect("unwrap failure", outcome.rolled_back is True, "rolled_back is not true")
         expect("unwrap failure", not exists_schema(conn, schema), "schema survived")
         results.append("unwrap-failure: failed, failed_after recorded, rolled back")
