@@ -36,7 +36,7 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 | T-016 | 状态清单空/错误态（空树、无结果、保存失败） | M2 | none | — | — (states checklist) | DR-0001 | 0.5 | T-013b | done (merged via PR #26) |
 | T-017a | Party provenance + fixture (CR-017): `0014_party_provenance` (`org_kind=party`, `sources.licence`, `stance_sources` + RLS/grants, deferred published-needs-source constraint, `upsert_stance(sources[])` same signature); importer `sources[]`/licence + explicit `parent_end`; 6 US parties (china/economic; `us` null) with official sources; S-10 立场 list with sources; probes | M2 | one-way (`0014`) | FR-001,002,010,011 | S-10 | DR-0003, DR-0008, CR-017 | 1.0 | T-014b | todo |
 | T-017b | dev test set to 100 orgs total (98 US/EU + 2 pedigree parents, party rows included) + persons + relations; the parked demos with owner-approved limitations (coverage gap, focused conflict; non-focused conflict/party seat deferred to T-021), a real multi-type relation, real-data search/person group, FR-026 100-org evidence; data quality run | M2 | none | FR-010,011,017,019,024,026 | — | DR-0003, DR-0008, CR-012, CR-013 | 2.0 | T-017a | done (merged via PR #30) |
-| T-018 | Security: Supabase Auth invite (single editor), RLS editor policies + negative tests (anon denied), audit actor from JWT, headers per TH-01…TH-05, log hygiene | M2 | none | NFR-08 | TH-01…TH-08 | DR-0005 | 0.5 | T-007 | in progress (post-merge review change) |
+| T-018 | Security: Supabase Auth invite (single editor), RLS editor policies + negative tests (anon denied), audit actor from JWT, headers per TH-01…TH-05, log hygiene | M2 | none | NFR-08 | TH-01…TH-08 | DR-0005 | 0.5 | T-007 | in progress (remediation branch) |
 | T-019 | Deploy: Cloudflare Pages (`wrangler pages deploy`, env vars) + Supabase projects (dev/prod separation per DR-0008; prod daily backup, ≤1 h restore rehearsal, idle-pause recovery runbook) | M2 | none | NFR-005, NFR-011 | — | DR-0005, DR-0008 | 0.75 | T-018 | todo |
 | T-020 | NFR validation: perf at 100 orgs (pan/zoom ≥30 fps), WCAG AA contrast, target browsers | M2 | none | NFR-02…06, FR-026 | — | — | 0.5 | T-017b | todo |
 | T-021 | Review passes (stage 6 on two walkthroughs: first-time visitor, data editor) + fixes | M2 | none | — | — | — | 2.0 | T-020 | todo |
@@ -170,7 +170,12 @@ Milestones follow the release slices in requirements.md. M1 is the walking skele
 - Party stances are sourced from official platform/election texts only; no personal voting or social-media records (NFR-007).
 
 ### T-018 acceptance criteria
-- Requests without token → 401; missing token in logs absent; audit rows carry actor + timestamp; TH-01…TH-05 mitigations present.
+- Requests without `apikey`/`Authorization` → **401** on `tree_nodes` and `rpc/facts_for`, and an invalid Bearer does not fall back to data. `make security-probe` is the live proof; `test_security_probe.py` runs the same probe against a local mock in `make check`.
+- Credential hygiene is evidenced for the client/probes: `test_log_hygiene.py` rejects credential interpolation in `console.*`, and the mock run asserts the given anon/service key never appears in probe stdout/stderr. **Not claimed:** Supabase server-side logs (needs a Management API token this repo does not hold).
+- Audit rows carry actor + timestamp (existing `write-probe` assertion).
+- TH-01…TH-05 are defined in `security.md` with evidence. TH-05 is bounded recursion (`depth < 20`) + client/probe `limit=200`; the absence of a database `statement_timeout` is recorded as **R-007**, not claimed as a control.
+- Headers: `test_security_headers.py` parses the single `/*` block, exact CSP (explicit dev/prod Supabase hosts, no wildcard), HSTS lifetime and every directive; CI runs `make headers-dist-check` after the build so `dist/_headers` is byte-identical.
+- Auth inventory: with the service role, the probe requires exactly one editor account (counts only). The invite event itself is an owner dashboard action, not repo-auditable; the deployed-response check belongs to T-019.
 
 ### T-019 acceptance criteria
 - One-command deploy for the prod build (Cloudflare Pages env vars point at the prod Supabase project, never dev).

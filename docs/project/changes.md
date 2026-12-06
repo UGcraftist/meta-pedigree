@@ -587,7 +587,7 @@ rolled-back transaction). `make seed` then imported 30 orgs / 46 facts / 41 sour
 authenticated 200; entry/write/merge/revision/stance blocks pass). The S-10 立場 tab lists Democratic Party stances
 with `china -1`, `economic -1` and their platform source via the real browser.
 
-### T-017b implementation log (in progress, 2026-12-05)
+### T-017b implementation log (merged via PR #30, 2026-12-05)
 
 - Candidate set: 157 CSV rows = 24 existing + 70 new + 6 status/HQ-ambiguous + 57 outside US/EU. The test set is
   100 orgs = 98 US/EU + 2 pedigree parents (Midea CN, Hyundai KR).
@@ -654,3 +654,21 @@ with `china -1`, `economic -1` and their platform source via the real browser.
   no `style-src`, and a remote script host; (5) T-017b/T-018 status prose is stale. Audit actor/timestamp is real
   and `write-probe` green; `views-probe` green; `dist/_headers` is byte-identical to the source. Remediation is
   the next task; T-018 is not done.
+
+- **T-018 remediation 2026-12-06 (branch `feat/T-018-remediation`).** Agent chose the recommended A path for
+  TH-05: no new migration, no false `statement_timeout` claim; the gap is R-007.
+  - `seed/security_probe.mjs` + `make security-probe`: no `apikey`/`Authorization` → 401 on `tree_nodes` and
+    `rpc/facts_for`; anon-key-without-Bearer → 401; invalid Bearer → 401; response never echoes the presented
+    credential. Live dev run: 4/4 401, auth inventory `2 user(s), 1 editor(s)`.
+  - `test_security_probe.py` runs the real Node probe against a local mock inside `make check`, so the request
+    shape is credential-free and CI-covered; it also asserts the anon/service keys never appear in stdout/stderr.
+  - `test_log_hygiene.py` rejects `password`/`access_token`/`apikey` interpolation into `console.*`. This is a
+    client/probe guard only; Supabase server-side logs remain out of scope (no Management API token).
+  - `test_security_headers.py` now parses the single `/*` block (two-space indentation, no duplicates, exact
+    directives); CSP `connect-src` names the dev + prod Supabase hosts, no `*.supabase.co`; HSTS is pinned.
+    CI runs `make headers-dist-check` after the build (cmp source vs `dist/_headers`).
+  - `security.md` gains the TH-01…TH-05 control map, auth-boundary evidence and the honest TH-05/R-007 wording;
+    `plan.md` T-018 AC is rewritten to what is actually testable; `risks.md` adds R-007.
+  - Not claimed: deployed-response headers (T-019 owns the Pages host check) and the Auth invite event itself
+    (owner dashboard action; the probe only proves one editor account exists). `make check` green (24 pytest,
+    135 vitest); `npm run build` + `headers-dist-check` green.

@@ -8,3 +8,4 @@
 | R-004 | Supabase/Cloudflare 免费层限制（项目空闲暂停、Pages 构建分钟数） | DR-0005 | 中 | 低 | R2 前测一次空闲恢复；构建只在合并时触发 | UGcraftist | open |
 | R-005 | RLS 策略一旦写错即泄漏或锁死；无第二人复核 | DR-0005, TH-11 | 中 | 高 | RLS 负例测试纳入 T-008/T-018；R2 公开前外部复核 | UGcraftist | open |
 | R-006 | prod 承载真实政党数据后，误贴迁移、误删或免费层暂停会造成产品数据丢失 | DR-0008, NFR-005 | 中 | 高 | T-023 前不贴 prod；每日备份 + 恢复演练进 T-019；prod 不做实验性迁移 | UGcraftist | open |
+| R-007 | TH-05 没有数据库 `statement_timeout`；只有递归 `depth < 20` 与客户端/探针 `limit=200`，慢查询仍可能拖住连接 | TH-05 | 低 | 低 | T-018 如实记录、不再声称有 5 s 超时；下一条可应用的迁移在 role 级加 `statement_timeout=5s`（需 DR-0010 路线） | UGcraftist | open |

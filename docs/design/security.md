@@ -1,5 +1,5 @@
 # Security
-Audience: engineers, operator · Last updated: 2026-12-05 by UGcraftist
+Audience: engineers, operator · Last updated: 2026-12-06 by agent (T-018 remediation)
 Sources: DR-0002, DR-0003, DR-0008, api.md, rules/security.md
 
 R1 是单编辑器工具，部署在 Supabase + Cloudflare Pages（DR-0005）：无公开写入口、无用户上传。
@@ -31,8 +31,18 @@ flowchart LR
 | Tampering | 直接改表绕过校验 | 低 | 表级写权限已收回，写只走 RPC；审计 append-only 触发器；迁移脚本评审 |
 | Repudiation | 否认改过某条事实 | 中 | 修订链保留旧行 + audit_log |
 | Information disclosure | 受限对象（hidden）被公开站索引 | 中 | visibility 在查询层过滤；R2 公开站只导出 public 快照 |
-| DoS | 递归树查询拖垮 DB | 低 | 递归 walk 上限 `depth < 20`；`limit=200` 目前是探针/客户端上限，不是数据库强制；**没有** `statement_timeout=5s`（T-018 review 已记录，待 remediation） |
+| DoS | 递归树查询拖垮 DB | 低 | 递归 walk 上限 `depth < 20`；`limit=200` 是探针/客户端上限，不是数据库强制；**没有** `statement_timeout=5s`，已登记为残余风险 R-007，不再声称有数据库超时 |
 | Elevation of privilege | 访客调编辑接口 | 中 | 服务端逐路由校验 role=editor（不依赖前端） |
+
+### Threat control map (TH-01…TH-05)
+
+| ID | Threat | Control | Evidence |
+|---|---|---|---|
+| TH-01 | Spoofing / downgrade | Supabase Auth JWT + `app_metadata.role`; HSTS on the Pages host | `write-probe` (editor vs readonly), HSTS assertions in `test_security_headers.py` |
+| TH-02 | Tampering | RLS + RPC-only writes; `audit_log` append-only trigger; migration review | `write-probe` rollback/denial; 0006/0012/0013 migrations |
+| TH-03 | Repudiation | `audit_log` rows carry actor id, actor email and `at`; revision chain keeps the old row | `write-probe` audit assertion |
+| TH-04 | Information disclosure / injection | CSP, `nosniff`, `DENY`, referrer and permissions policies | `test_security_headers.py` parses the `_headers` block and the CI `headers-dist-check` compares `dist` |
+| TH-05 | DoS | bounded recursion `depth < 20` + client/probe `limit=200`; **no** database `statement_timeout` | `security-probe` proves the auth boundary only; the timeout gap is R-007 |
 
 ## Roles
 
@@ -54,7 +64,7 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
 | Name | Used by | Owner | Stored where |
 |---|---|---|---|
 | `VITE_SUPABASE_ANON_KEY` | web | UGcraftist | `web/.env.local` / Pages 环境变量；**可公开**，安全靠 RLS |
-| `SUPABASE_SERVICE_ROLE_KEY` | 种子导入、`make probe` | UGcraftist | 本机 `.env`；**绝不进前端、CI、仓库**；绕过 RLS 读写暴露表，但**不能 DDL、不触达 auth schema**；控制台可单独 rotate |
+| `SUPABASE_SERVICE_ROLE_KEY` | 种子导入、`make probe`、`make security-probe`（仅 Auth 用户计数） | UGcraftist | 本机 `.env`；**绝不进前端、CI、仓库**；绕过 RLS 读写暴露表，但**不能 DDL**；PostgREST 不暴露 `auth` schema，但 service key 可调 Auth admin API（T-018 探针只用它列用户数）；控制台可单独 rotate |
 | `SUPABASE_EDITOR_EMAIL` / `SUPABASE_EDITOR_PASSWORD` | `make views-probe` / `make write-probe` 的 authenticated 读写 | UGcraftist | 本机 `.env`；账号在 Supabase Auth（`app_metadata.role='editor'`），密码不进仓库 |
 | `SUPABASE_READONLY_EMAIL` / `SUPABASE_READONLY_PASSWORD` | `make write-probe` 的非 editor 拒写断言 | UGcraftist | 本机 `.env`；Supabase Auth 另建一个普通 authenticated 账号 |
 | `GEMINI_API_KEY`（可选，仅设计稿） | 图像生成 | UGcraftist | 用户本机配置，不进仓库 |
@@ -67,13 +77,28 @@ R1 前迁移默认不经网络直连：`supabase/migrations/*.sql` 由人在控�
 - 来源 URL 只允许 `http(s)`，存文本，点击时 `rel="noopener noreferrer"`，不嵌入 iframe。
 - 所有输入按 UTF-8 文本转义；前端不用 `dangerouslySetInnerHTML`。
 - 依赖锁定 + `npm ci`（lockfile 变更随 PR 提交）进 CI；`npm audit` **故意不进**门禁（已知 vitest 2.1.9 子树的告警，作为后续升级项跟踪）；R1 不引入运行时远程脚本。
-- 日志不写 token、不写完整 URL 查询串。
+- 日志不写 token、不写完整 URL 查询串。`seed/tests/test_log_hygiene.py` 静态检查客户端/探针没有把
+  `password`/`access_token`/`apikey` 等插值进 `console.*`；`test_security_probe.py` 用本地 mock 捕获探针输出，
+  断言给出的 anon/service key 不出现在 stdout/stderr。这是**客户端与探针**的证据，不是 Supabase 服务端日志的证明
+  （服务端日志需要 Management API token，本仓库不持有）。
 - `anon` 的表权限已整体收回，故 anon 请求直接 401/403；若未来只靠策略过滤，UPDATE/DELETE 会返回 **200 + 0 行**（不是报错），`make probe` 两种都按拒绝处理，防止把静默无操作误判为放行。RPC 探针同理：**403/42501 或 404 都算拒绝**（没有 EXECUTE 权限时 PostgREST 可能两者之一），且每次拒绝后都要断言相关表行数未变。
 
 ## Accepted risks
 
 - R-001 单人持有全部凭据与知识 → 已记入 risks.md，接受直到 R2 扩员。
 - 本地 R1 无 TLS（跑在 localhost）→ 不对外暴露；部署时强制 HTTPS（stage 7 检查项）。
+
+## Auth boundary evidence (T-018)
+
+- **No token → 401:** `seed/security_probe.mjs` sends no `apikey` and no `Authorization` to `tree_nodes` and
+  `rpc/facts_for`; both must be 401. It also checks anon-key-without-Bearer and an invalid Bearer, and asserts the
+  response body never echoes the presented credential. `make security-probe` is the live run; `test_security_probe.py`
+  runs the same script against a local mock inside `make check`.
+- **Auth inventory:** with `SUPABASE_SERVICE_ROLE_KEY`, the probe lists users and requires exactly one
+  `app_metadata.role='editor'`. It prints counts only, never emails or ids. The invite event itself is an owner action
+  in the Supabase dashboard and is not auditable from this repository.
+- **Headers:** see below. The dev server does not emulate Cloudflare, so only `dist/_headers` + the Pages host can
+  prove deployed behavior; T-019 owns the deployed-response check.
 
 ## Response headers (T-018)
 
@@ -91,7 +116,8 @@ client-side claim.
 | `Permissions-Policy` | camera, microphone, geolocation disabled | TH-04 capability leakage |
 
 CSP deliberately does **not** allow `unsafe-eval`; `style-src 'unsafe-inline'` is retained because `TimelineScreen`
-uses inline React styles (the tree/network use SVG attributes). `connect-src` is currently a **Supabase wildcard**
-(`https://*.supabase.co` / `wss://*.supabase.co`), not a single project host; T-018 remediation will generate it from
-`VITE_SUPABASE_URL` at build time or record the wildcard as accepted. Tests: `seed/tests/test_security_headers.py`
-(currently substring-level; T-018 remediation strengthens them).
+uses inline React styles (the tree/network use SVG attributes). `connect-src` names only the two known Supabase
+projects (dev `gwjyptxnlhbzzzqbpwbg`, prod `uuujfqygazlmtmiyxnkc`), HTTPS and WSS; there is **no** `*.supabase.co`
+wildcard. Changing projects requires editing this file. Tests: `seed/tests/test_security_headers.py` parses the
+block (path, two-space indentation, duplicate headers, exact CSP, HSTS lifetime); CI runs `make headers-dist-check`
+after the build to prove `dist/_headers` is byte-identical.
