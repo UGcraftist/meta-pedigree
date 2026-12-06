@@ -1044,7 +1044,7 @@ silence.
 - The runbook (README) covers the manual schedule, the restore command, and Free-tier idle-pause
   recovery (R-004).
 
-## T-019b — prod deployment (2026-12-06, in progress)
+## T-019b — prod deployment and closeout (2026-12-06)
 
 **Owner approval:** UGcraftist approved T-019b on 2026-12-06 ("批准19"); this is the one-way
 prod-deploy gate.
@@ -1074,3 +1074,11 @@ logs are not claimed.
 
 **Closeout:** all T-019b proofs are green (deploy + headers, prod probe, 12 h session, audit
 interpretation, provisioning actor/date, backup residual B + 1 s restore rehearsal); PR #49.
+
+**Review (2026-12-06, `6a1fae1`):** independent review returned **agree-with-changes**, no
+blocking findings. Fixes applied: R-008 is now closed in `risks.md` (not only in `security.md`);
+`deploy-prod.sh` refuses a non-`master` branch and a dirty tree (with guard tests); the prod probe
+requires the prod ref host instead of accepting any URL; probe tests clear inherited
+`SUPABASE_*` variables and assert the mock was actually called; T-020 is marked paused and the
+T-019b section/STATE wording is current. The review separately reproduced the green `make check`,
+prod headers, prod probe, audit catalog state, and backup/list metadata.

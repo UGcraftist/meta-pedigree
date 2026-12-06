@@ -11,8 +11,23 @@ PROD_REF="uuujfqygazlmtmiyxnkc"
 PROD_URL="https://${PROJECT}.pages.dev"
 
 usage() {
-  echo "usage: $0 [--check-config]" >&2
+  echo "usage: $0 [--check-config] [--check-branch <branch>]" >&2
   exit 2
+}
+
+assert_prod_branch() {
+  local branch="$1"
+  if [ "$branch" != "$PRODUCTION_BRANCH" ]; then
+    echo "refusing to deploy from branch '${branch:-unknown}'; merge first, then deploy from '$PRODUCTION_BRANCH'" >&2
+    exit 2
+  fi
+}
+
+assert_clean_tree() {
+  if [ -n "$(git -C "$ROOT" status --porcelain --untracked-files=normal)" ]; then
+    echo "refusing to deploy a dirty working tree; commit or stash first" >&2
+    exit 2
+  fi
 }
 
 read_env() {
@@ -20,6 +35,15 @@ read_env() {
   [ -f "$file" ] || return 0
   awk -F= -v key="$key" '$1 == key { sub(/^[^=]*=/, ""); print; exit }' "$file"
 }
+
+case "${1:-}" in
+  --check-branch)
+    [ $# -eq 2 ] || usage
+    assert_prod_branch "$2"
+    echo "branch guard ok: $2"
+    exit 0
+    ;;
+esac
 
 CLOUDFLARE_API_TOKEN="${CLOUDFLARE_API_TOKEN:-$(read_env CLOUDFLARE_API_TOKEN)}"
 CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-$(read_env CLOUDFLARE_ACCOUNT_ID)}"
@@ -48,6 +72,8 @@ fi
 [ $# -eq 0 ] || usage
 
 cd "$ROOT"
+assert_prod_branch "$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
+assert_clean_tree
 HEADERS_ENV=prod npm --prefix web run build:prod
 make -s headers-dist-check ENV=prod
 node web/scripts/check-dist-env.mjs prod

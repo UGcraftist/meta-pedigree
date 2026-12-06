@@ -67,7 +67,11 @@ class Server:
         self.thread.start()
 
     def run(self, probe_env: str = "dev") -> subprocess.CompletedProcess[str]:
-        env = os.environ.copy()
+        env = {
+            key: value
+            for key, value in os.environ.items()
+            if not key.startswith("SUPABASE_")
+        }
         prefix = "SUPABASE_PROD_" if probe_env == "prod" else "SUPABASE_"
         env.update(
             {
@@ -143,5 +147,34 @@ def test_probe_can_select_prod_variables() -> None:
     output = result.stdout + result.stderr
     assert result.returncode == 0, output
     assert "security probe: prod" in output
+    assert server.requests
+    assert any("/rest/v1/tree_nodes" in str(r["path"]) for r in server.requests)
     assert ANON_KEY not in output
     assert SERVICE_KEY not in output
+
+
+def test_probe_rejects_a_non_prod_url_in_prod_mode() -> None:
+    assert shutil.which("node"), "node is required for the T-018 security probe test"
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith("SUPABASE_")
+    }
+    env.update(
+        {
+            "PROBE_ENV": "prod",
+            "SUPABASE_PROD_URL": "https://gwjyptxnlhbzzzqbpwbg.supabase.co",
+            "SUPABASE_PROD_ANON_KEY": "fake-anon",
+        }
+    )
+    result = subprocess.run(
+        [shutil.which("node") or "node", str(PROBE)],
+        cwd=ROOT,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=30,
+    )
+    output = result.stdout + result.stderr
+    assert result.returncode == 2, output
+    assert "PROBE_ENV=prod must target uuujfqygazlmtmiyxnkc.supabase.co" in output

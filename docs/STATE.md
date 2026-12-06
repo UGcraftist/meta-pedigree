@@ -5,7 +5,7 @@ Last updated: 2026-12-06 by agent (T-019b closeout; audit retention A; T-020 pau
 
 ## Control
 - **Next:** T-020 (paused by owner; resume on request). T-019b is closed: deployment live, prod probe green, editor 1/1, 12 h session, audit A, backup B + restore rehearsal, runbook.
-- **Blocker:** T-020 is intentionally paused by the owner (2026-12-06); no technical blocker. T-019b is done, PR #49 pending merge.
+- **Blocker:** T-020 is intentionally paused by the owner (2026-12-06); no technical blocker. T-019b is done, PR #49.
 - **Autonomy:** after the required independent review and green CI, merge the task PR and start the next unblocked task; stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`.
 
 ## Gates

@@ -33,12 +33,27 @@ if (probeEnv !== "dev" && probeEnv !== "prod") {
   process.exit(2);
 }
 const prefix = probeEnv === "prod" ? "SUPABASE_PROD_" : "SUPABASE_";
+const PROD_REF = "uuujfqygazlmtmiyxnkc";
 const url = (env[`${prefix}URL`] || "").replace(/\/$/, "");
 const anon = env[`${prefix}ANON_KEY`] || "";
 const service = env[`${prefix}SERVICE_ROLE_KEY`] || "";
 if (!url || !anon) {
   console.error(`${prefix}URL and ${prefix}ANON_KEY are required`);
   process.exit(2);
+}
+if (probeEnv === "prod") {
+  let host;
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    console.error(`PROBE_ENV=prod has an invalid URL: ${url}`);
+    process.exit(2);
+  }
+  const loopback = host === "127.0.0.1" || host === "localhost";
+  if (!loopback && host !== `${PROD_REF}.supabase.co`) {
+    console.error(`PROBE_ENV=prod must target ${PROD_REF}.supabase.co (got ${host})`);
+    process.exit(2);
+  }
 }
 console.log(`security probe: ${probeEnv}`);
 

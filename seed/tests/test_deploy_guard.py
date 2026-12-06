@@ -59,6 +59,29 @@ def _prod_check(env_file: Path) -> subprocess.CompletedProcess[str]:
     )
 
 
+def _prod_branch_check(branch: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["bash", str(PROD_SCRIPT), "--check-branch", branch],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+
+def test_prod_branch_accepts_master() -> None:
+    result = _prod_branch_check("master")
+    assert result.returncode == 0
+    assert "branch guard ok: master" in result.stdout
+
+
+def test_prod_branch_refuses_feature_branch() -> None:
+    result = _prod_branch_check("feat/T-019b-prod-deploy")
+    assert result.returncode == 2
+    assert "refusing to deploy from branch" in result.stderr
+    assert "merge first" in result.stderr
+
+
 def test_prod_config_rejects_missing_prod_env(tmp_path: Path) -> None:
     result = _prod_check(tmp_path / "missing.env")
     assert result.returncode == 2
