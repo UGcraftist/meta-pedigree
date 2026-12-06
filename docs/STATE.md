@@ -1,11 +1,11 @@
 # Project state: Meta Pedigree
 
-Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); owner chose migration route **A**; DR-0010 + CR-019 recorded; T-023a merged (PR #42), `0015` applied and `schema-drift` clean; CR-020 and CR-021 decided; T-019a (Pages hosting + dev-backed preview) implemented, independent review agree, merge pending
-Last updated: 2026-12-06 by agent (T-019a review agree; merge pending)
+Current stage: 5 implementation — T-001–T-018 merged (PR #1–#35); owner chose migration route **A**; DR-0010 + CR-019 recorded; T-023a merged (PR #42), `0015` applied and `schema-drift` clean; CR-020 and CR-021 decided; T-019a (Pages hosting + dev-backed preview) merged (PR #45); Next is T-020 NFR validation; T-023b is the owner one-way prod gate
+Last updated: 2026-12-06 by agent (T-019a merged; Next T-020)
 
 ## Control
-- **Next:** merge T-019a after final CI; T-019b follows T-023b and is the one-way prod gate.
-- **Blocker:** none for T-019a. T-019b is blocked by T-023b (owner one-way prod replay); prod stays empty.
+- **Next:** T-020 — 100-org pan/zoom performance, WCAG AA contrast, target browsers. T-023b is the owner one-way prod gate; T-019b follows it.
+- **Blocker:** none for T-020. T-023b is blocked by owner approval and the prod DB credential; T-019b is blocked by T-023b. prod stays empty.
 - **Autonomy:** after the required independent review and green CI, merge the task PR and start the next unblocked task; stop only for an owner multiple-choice, a one-way gate/approval, a missing credential, a failed review, or an advisor `block`.
 
 ## Gates
@@ -43,7 +43,7 @@ Last updated: 2026-12-06 by agent (T-019a review agree; merge pending)
 - T-016 **merged** (PR #26, 2026-12-04, merge commit `f6f9d1c`): states checklist — empty tree (plain causes + 重试 refetch), zero-result filter (names `f`, 清除筛选, one empty state; timeline window panel suppressed), station **操作未完成** errors with next action and tab-scoped clearing, plain default for unmapped RPC errors. Review round 1 change (error block mislabeled load failures; false "marked fields" hint; duplicate timeline empty state) → fixed; delta agree; 135 vitest; 1024 px verified.
 - T-023a **merged** (PR #42, 2026-12-06): `supabase/migrate.py` exact-byte apply + append-only `dev.jsonl`; first real receipt `0015_role_timeout` (`wrapped=false`, both hashes equal, `pooler=true`); PGlite `sql-check` replays 14 files and diffs `schema-report.txt`; `make schema-drift` clean and real-server rollback probe recorded. `0014` remains `unproven` by hash but its catalog matches the replay. CR-020 (three DR-0010 factual corrections) decided 2026-12-06.
 
-- T-019a **review agree, merge pending** (2026-12-06, `a5bd8d2`): `web/headers/_headers.dev|prod` templates replace `web/public/_headers`; `generate-headers.mjs` writes `web/dist/_headers`; `headers-dist-check ENV=dev|prod` + `check-dist-env.mjs`; `make deploy-preview` deployed the dev-backed preview at `https://preview.meta-pedigree.pages.dev` (6 headers, dev-only CSP; prod alias 404, never 200); branch guard test and 46 pytest / 135 vitest green. R-008 narrowed, R-009 recorded.
+- T-019a **merged** (PR #45, 2026-12-06, merge `6057557`; review agree at `a5bd8d2`, fixes `3bcd924`): `web/headers/_headers.dev|prod` templates replace `web/public/_headers`; `generate-headers.mjs` writes `web/dist/_headers`; `headers-dist-check ENV=dev|prod` + `check-dist-env.mjs`; `make deploy-preview` deployed the dev-backed preview at `https://preview.meta-pedigree.pages.dev` (6 headers, dev-only CSP; prod alias 404, never 200); branch guard test and 46 pytest / 135 vitest green. R-008 narrowed, R-009 recorded.
 - 2026-12-05 **CR-017 decided / DR-0008 accepted**: dev = test environment with robot + party fixtures; prod = party dataset; **prod stays empty until T-023** replays `0001…0014`. `economic` replaces `left_right`; party rows count toward the 100-org test set; `0014_party_provenance` (org_kind `party`, `sources.licence`, `stance_sources`) is written and awaits the dev paste; A/B (quick capture / bulk import) move to R2.
 - Deploy path (CR-021): **T-019a** Pages hosting, dev-backed preview, per-env `_headers` (two-way, 0.5 d), then **T-023b** prod replay (owner one-way), then **T-019b** prod deploy/proofs/backup/runbook (one-way, 0.5 d). T-020/T-021 follow; no prod paste before T-023b.
 - Supabase dev project: `https://gwjyptxnlhbzzzqbpwbg.supabase.co` (anon key in `web/.env.local`, gitignored). Prod project `uuujfqygazlmtmiyxnkc` is the party dataset and stays **empty until T-023** replays `0001…0015` (DR-0008; `0015` is T-023a's role-timeout repair).
