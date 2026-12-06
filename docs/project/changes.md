@@ -999,3 +999,22 @@ silence.
   into the scratch container. The rehearsal is repeated once real party data exists.
 - The runbook (README) covers the manual schedule, the restore command, and Free-tier idle-pause
   recovery (R-004).
+
+## T-019b — prod deployment (2026-12-06, in progress)
+
+**Owner approval:** UGcraftist approved T-019b on 2026-12-06 ("批准19"); this is the one-way
+prod-deploy gate.
+
+**Deployed:** `make deploy-prod` built from `web/.env.prod.local` (prod ref
+`uuujfqygazlmtmiyxnkc`), `check-dist-env` passed, and `wrangler@4.171.0 pages deploy` uploaded the
+build to Pages project `meta-pedigree`, branch `master`. The production alias
+`https://meta-pedigree.pages.dev` went **404 → 200**, and `verify-deployed-headers.mjs` accepted
+all six headers. Deployed CSP `connect-src` contains only the prod Supabase host (no dev host).
+
+**Probes:** tokenless GET/POST, anon-without-Bearer and invalid-Bearer are all 401. The prod auth
+inventory is **0 users / 0 editors**; `make security-probe ENV=prod` therefore fails only its
+"exactly one editor" assertion, which is the expected state before the owner's invite.
+
+**Remaining:** owner invites one editor (record actor/date), sets Auth session/JWT expiry to
+12 h, and decides whether "1-year audit" means the `audit_log` table (indefinite) or the Supabase
+platform logs (Free retains ~1 day). Then rerun the security probe and finish the task PR.
