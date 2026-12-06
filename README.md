@@ -27,7 +27,7 @@ make probe                            # 证明 RLS：anon 被拒、service_role 
 ```bash
 make test      # 只跑 seed 校验器 pytest（不需要数据库）
 make check     # 干净 checkout 的质量门禁，无凭据：structure + pytest + eslint + tsc + vitest（= T-022 的 CI 目标）
-make security-probe   # T-018：无 token 请求必须 401；需要 SUPABASE_URL（anon/service 可选）
+make security-probe   # T-018：无 token 请求必须 401；需要 SUPABASE_URL + SUPABASE_ANON_KEY（service 可选）
 make headers-dist-check   # 构建后：dist/_headers 必须与 web/public/_headers 逐字节一致
 ```
 

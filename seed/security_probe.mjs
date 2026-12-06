@@ -5,11 +5,10 @@
 // The other probes sign in (or send the anon JWT), so they cannot prove the
 // "request with no token is refused" case. This probe sends no user token at
 // all and asserts the platform answers 401 before PostgREST can resolve a role.
-// It also checks that the refusal body never echoes the presented credential.
+// It also checks that a response to a presented credential does not echo it.
 //
-// Needs SUPABASE_URL; SUPABASE_ANON_KEY is needed for the "key but no Bearer"
-// case; SUPABASE_SERVICE_ROLE_KEY is optional and only used for an Auth user
-// inventory (counts only, never emails).
+// Needs SUPABASE_URL + SUPABASE_ANON_KEY; SUPABASE_SERVICE_ROLE_KEY is optional
+// and only used for an Auth user inventory (counts only, never emails).
 
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -30,8 +29,8 @@ Object.assign(env, Object.fromEntries(Object.entries(process.env).filter(([, v])
 const url = (env.SUPABASE_URL || "").replace(/\/$/, "");
 const anon = env.SUPABASE_ANON_KEY || "";
 const service = env.SUPABASE_SERVICE_ROLE_KEY || "";
-if (!url) {
-  console.error("SUPABASE_URL is required");
+if (!url || !anon) {
+  console.error("SUPABASE_URL and SUPABASE_ANON_KEY are required");
   process.exit(2);
 }
 
@@ -48,26 +47,35 @@ const FAKE_TOKEN = "probe-not-a-real-jwt";
 async function request(path, { method = "GET", headers = {}, body } = {}) {
   let res;
   try {
-    res = await fetch(`${url}${path}`, { method, headers, body });
+    res = await fetch(`${url}${path}`, { method, headers, body, signal: AbortSignal.timeout(15000) });
   } catch (err) {
     return { status: 0, text: `network error: ${err?.cause?.message || err}` };
   }
   return { status: res.status, text: await res.text() };
 }
 
-function denied401(label, r) {
+function excerpt(text) {
+  return text
+    .replaceAll(FAKE_TOKEN, "<redacted-token>")
+    .replaceAll(anon, "<redacted-anon-key>")
+    .slice(0, 160);
+}
+function expect401(label, r) {
   if (r.status === 401) ok(`${label}: HTTP 401`);
-  else fail(`${label}: expected 401, got ${r.status}: ${r.text.slice(0, 160)}`);
-  if (r.text.includes(FAKE_TOKEN)) fail(`${label}: response echoed the presented token`);
+  else fail(`${label}: expected 401, got ${r.status}: ${excerpt(r.text)}`);
+}
+function expect401NoEcho(label, r, secret) {
+  expect401(label, r);
+  if (r.text.includes(secret)) fail(`${label}: response echoed the presented credential`);
 }
 
 // 1. no apikey, no Authorization. This is the "missing token" request; it must
 //    be rejected by the platform, not merely filtered by a view.
-denied401(
+expect401(
   "tokenless GET tree_nodes",
   await request("/rest/v1/tree_nodes?select=id&limit=1"),
 );
-denied401(
+expect401(
   "tokenless POST rpc/facts_for",
   await request("/rest/v1/rpc/facts_for", {
     method: "POST",
@@ -78,15 +86,13 @@ denied401(
 
 // 2. anon key present, no user Bearer: PostgREST resolves `anon`, and R1 has
 //    revoked all data grants, so this is also a refusal (401/403, not 200).
-if (anon) {
+{
   const r = await request("/rest/v1/tree_nodes?select=id&limit=1", {
     headers: { apikey: anon },
   });
   if ([401, 403].includes(r.status)) ok(`anon key without Bearer: HTTP ${r.status}`);
-  else fail(`anon key without Bearer: expected 401/403, got ${r.status}`);
+  else fail(`anon key without Bearer: expected 401/403, got ${r.status}: ${excerpt(r.text)}`);
   if (r.text.includes(anon)) fail("anon key without Bearer: response echoed the anon key");
-} else {
-  console.log("  skip anon-key-without-Bearer (SUPABASE_ANON_KEY not set)");
 }
 
 // 3. a syntactically invalid Bearer with the anon key must not fall back to 200.
@@ -94,7 +100,7 @@ if (anon) {
   const r = await request("/rest/v1/tree_nodes?select=id&limit=1", {
     headers: { apikey: anon, authorization: `Bearer ${FAKE_TOKEN}` },
   });
-  denied401("invalid Bearer", r);
+  expect401NoEcho("invalid Bearer", r, FAKE_TOKEN);
 }
 
 // 4. Auth inventory: prove the editor account exists. Counts only; the probe
@@ -124,4 +130,4 @@ if (failures.length) {
   console.error(`\nsecurity-probe failed: ${failures.length} check(s)`);
   process.exit(1);
 }
-console.log("\nsecurity probe ok: tokenless requests are refused and no credential is echoed");
+console.log("\nsecurity probe ok: tokenless requests are refused; presented credentials are not echoed");

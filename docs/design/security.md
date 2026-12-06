@@ -1,5 +1,5 @@
 # Security
-Audience: engineers, operator · Last updated: 2026-12-06 by agent (T-018 remediation)
+Audience: engineers, operator · Last updated: 2026-12-06 by UGcraftist (T-018 remediation)
 Sources: DR-0002, DR-0003, DR-0008, api.md, rules/security.md
 
 R1 是单编辑器工具，部署在 Supabase + Cloudflare Pages（DR-0005）：无公开写入口、无用户上传。
@@ -35,6 +35,8 @@ flowchart LR
 | Elevation of privilege | 访客调编辑接口 | 中 | 服务端逐路由校验 role=editor（不依赖前端） |
 
 ### Threat control map (TH-01…TH-05)
+
+DR-0005 still cites `TH-01…TH-08`; this repository defines only TH-01…TH-05, and T-018 makes no claim about TH-06…TH-08.
 
 | ID | Threat | Control | Evidence |
 |---|---|---|---|
@@ -91,12 +93,16 @@ R1 前迁移默认不经网络直连：`supabase/migrations/*.sql` 由人在控�
 ## Auth boundary evidence (T-018)
 
 - **No token → 401:** `seed/security_probe.mjs` sends no `apikey` and no `Authorization` to `tree_nodes` and
-  `rpc/facts_for`; both must be 401. It also checks anon-key-without-Bearer and an invalid Bearer, and asserts the
-  response body never echoes the presented credential. `make security-probe` is the live run; `test_security_probe.py`
+  `rpc/facts_for`; both must be 401. It also checks anon-key-without-Bearer and an invalid Bearer, and, **where a
+  credential is actually presented**, asserts the response body does not echo it. `make security-probe` is the live run; `test_security_probe.py`
   runs the same script against a local mock inside `make check`.
 - **Auth inventory:** with `SUPABASE_SERVICE_ROLE_KEY`, the probe lists users and requires exactly one
   `app_metadata.role='editor'`. It prints counts only, never emails or ids. The invite event itself is an owner action
-  in the Supabase dashboard and is not auditable from this repository.
+  in the Supabase dashboard and is not auditable from this repository; its actor/date is **not yet recorded** and
+  T-019 must add both to `changes.md`.
+- **Positive control:** a refusal-only probe would also pass against a paused project, so T-018 pairs
+  `security-probe` with `views-probe`'s authenticated 200. The mock test also runs an allow-everything mode that
+  must make the probe exit non-zero.
 - **Headers:** see below. The dev server does not emulate Cloudflare, so only `dist/_headers` + the Pages host can
   prove deployed behavior; T-019 owns the deployed-response check.
 
@@ -108,7 +114,7 @@ client-side claim.
 
 | Header | Value | Threat |
 |---|---|---|
-| `Content-Security-Policy` | `default-src 'self'`; scripts self only; styles self + inline (d3); `connect-src` Supabase HTTPS/WSS; `frame-ancestors 'none'`; `base-uri 'self'`; `form-action 'self'` | TH-04 information disclosure / script injection |
+| `Content-Security-Policy` | `default-src 'self'`; scripts self only; styles self + inline (d3); `connect-src` self + the two named Supabase hosts (HTTPS/WSS); `frame-ancestors 'none'`; `base-uri 'self'`; `form-action 'self'` | TH-04 information disclosure / script injection |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | TH-01 spoofing / downgrade |
 | `X-Content-Type-Options` | `nosniff` | TH-04 MIME confusion |
 | `X-Frame-Options` | `DENY` | TH-04 clickjacking |
@@ -118,6 +124,9 @@ client-side claim.
 CSP deliberately does **not** allow `unsafe-eval`; `style-src 'unsafe-inline'` is retained because `TimelineScreen`
 uses inline React styles (the tree/network use SVG attributes). `connect-src` names only the two known Supabase
 projects (dev `gwjyptxnlhbzzzqbpwbg`, prod `uuujfqygazlmtmiyxnkc`), HTTPS and WSS; there is **no** `*.supabase.co`
-wildcard. Changing projects requires editing this file. Tests: `seed/tests/test_security_headers.py` parses the
-block (path, two-space indentation, duplicate headers, exact CSP, HSTS lifetime); CI runs `make headers-dist-check`
-after the build to prove `dist/_headers` is byte-identical.
+wildcard. The same static file serves dev/preview/prod, so it deliberately allowlists **both** hosts; that is an
+allowlist, not target selection. The prod build can still be misconfigured to the dev URL without CSP blocking it —
+R-008; T-019 generates per-environment `_headers` and asserts the deployed `connect-src` names only the prod host.
+Tests: `seed/tests/test_security_headers.py` parses the block (path, two-space indentation, duplicate headers, exact
+CSP, HSTS lifetime); CI runs `make headers-dist-check` after the build to prove `dist/_headers` is byte-identical
+(this proves the file reached `dist`, not the deployed response; T-019 owns the deployed check).

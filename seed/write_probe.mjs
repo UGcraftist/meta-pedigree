@@ -97,7 +97,7 @@ async function signIn(email, password) {
     body: JSON.stringify({ email, password }),
   });
   if (!res.ok) {
-    console.error(`FAIL: sign-in failed for ${email} (${res.status}); check the password in .env`);
+    console.error(`FAIL: sign-in failed for the configured account (${res.status}); check the password in .env`);
     process.exit(1);
   }
   const body = await res.json();
@@ -402,7 +402,7 @@ ok(`editor created draft fact ${newFact} on ${subject.name}`);
     if (a.actor_id === editor.uid) ok("audit actor_id is the editor uid");
     else fail(`audit actor_id ${a.actor_id} != editor ${editor.uid}`);
     if (a.actor_email === editorEmail) ok("audit actor_email is set from the JWT");
-    else fail(`audit actor_email ${a.actor_email} != ${editorEmail}`);
+    else fail("audit actor_email does not match the configured editor account");
     if (typeof a.at === "string" && !Number.isNaN(Date.parse(a.at))) ok("audit timestamp is set");
     else fail(`audit at missing/invalid: ${a.at}`);
     if (a.action === "publish" && a.summary?.from_status === "draft" && a.summary?.to_status === "published") {

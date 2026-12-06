@@ -1,22 +1,17 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- 2026-12-06 advisor verdict on migration anti-repaste plan: **change**. A/B/C cover file-content
-  defects only; add a scripted exact-bytes apply with a hash receipt, generated schema report,
-  and PGlite platform baseline. Owner must pick the DR-0010 route and the T-018 timeout path.
-- Stage 5, migration-process decision before T-018 remediation / T-019 / T-023.
-- Current: manual SQL Editor pastes; recurring defects (grants, enum casts, runtime PL/pgSQL,
-  view redefinition, default privileges, multi-env drift). No migration history or local gate.
-- Proposal for review: (A) generated local schema snapshot (`make schema-snapshot`, gitignored,
-  refreshed after every apply) read before writing SQL; (B) `make sql-check` replaying
-  `0001…current` + new migration in PGlite, plus app-role/anon probes; (C) a migration checklist
-  beside the ledger in `data-model.md`, linked from `implementation/SKILL.md:57`; ledger stays the
-  only authority for numbers/receipts, with file hash + dev receipt.
-- Question: is A+B+C+ledger enough to guarantee no repaste class errors in R1, or should T-023's
-  Supabase CLI migration history move earlier and replace manual paste? What is the minimum
-  PGlite harness (auth/roles/extensions stubs) that is honest, and what must stay a manual
-  receipt? Priority/order and exact stop conditions.
-- Evidence: data-model.md Migrations, changes.md CR-006/0012/T-017a logs, 0004/0012/0014.
-- Open: avoid snapshot rot and a second source of truth; no new docs folder allowed.
+- 2026-12-06 T-018 remediation, second pass on `feat/T-018-remediation`, PR #35. Both advisor and fresh
+  reviewer returned **change** on `58aad2d`; fixes are applied in the working tree and awaiting commit/delta review.
+- Fixed: CR-018 records TH-05 path A and owner scope; `test_security_probe.py` now records request headers and
+  has an allow-everything must-fail control; `test_log_hygiene.py` globs all `web/src/**/*.ts(x)` + `seed/*.mjs`
+  and has a positive control; `security_probe` requires the anon key and guards invalid Bearer; CSP dual-host
+  allowance is explicit (R-008); T-019 AC now owns deployed headers, per-env CSP, 12 h session expiry, 1-year
+  audit retention and the invite actor/date; NFR link corrected to NFR-006; T-017a status corrected.
+- Evidence: `make check` green (26 pytest / 135 vitest); `make security-probe` live 4/4 401 + 1 editor;
+  `views-probe` authenticated 200; build + `headers-dist-check` green.
+- Door: one-way (auth-adjacent + accepted residual R-007/R-008) → owner approval required before merge.
+- Question for delta review: are the new tests now able to fail for the claimed property, and is the CR-018
+  scope sufficient to mark T-018 done?
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
 - 2026-12-04 T-014a decisions + merge ask → advisor: **agree** on a–c, **block** on merge until exit criteria; applied probe/audit/security fixes.
@@ -42,3 +37,5 @@
 - 2026-12-05 migration anti-repaste A/B/C plan → advisor: pending.
 
 - 2026-12-06 migration anti-repaste plan → advisor: **change** (transport/route missing; A snapshot should be generated report + drift; PGlite needs platform baseline; DR-0010 owner route; T-018 timeout owner choice).
+- 2026-12-06 T-018 remediation implemented (PR #35) → advisor review pending; A path for TH-05, R-007 recorded.
+- 2026-12-06 T-018 remediation advisor + fresh reviewer both **change** on 58aad2d → fixes applied (CR-018, probe/log tests, TH/NFR/CSP/T-019 scope).

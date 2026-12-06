@@ -60,10 +60,10 @@ def test_hsts_is_long_lived() -> None:
 
 def test_csp_is_exact_and_has_no_wildcards_or_remote_script() -> None:
     csp = parse_headers()["Content-Security-Policy"]
-    assert csp == CSP
     assert "*" not in csp
     assert "'unsafe-eval'" not in csp
     assert "http://" not in csp
+    assert csp == CSP
 
 
 def test_csp_directives_are_not_weakened() -> None:

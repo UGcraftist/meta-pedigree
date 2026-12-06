@@ -39,8 +39,8 @@ write-probe:
 	node seed/write_probe.mjs
 
 # Prove the T-018 auth boundary: a request with no apikey/token gets 401, and an
-# invalid Bearer does not fall back to data. Needs SUPABASE_URL; the anon key and
-# service role add the key-only / Auth-inventory checks.
+# invalid Bearer does not fall back to data. Needs SUPABASE_URL + SUPABASE_ANON_KEY;
+# the service role adds the Auth-inventory check.
 security-probe:
 	node seed/security_probe.mjs
 

@@ -655,20 +655,56 @@ with `china -1`, `economic -1` and their platform source via the real browser.
   and `write-probe` green; `views-probe` green; `dist/_headers` is byte-identical to the source. Remediation is
   the next task; T-018 is not done.
 
-- **T-018 remediation 2026-12-06 (branch `feat/T-018-remediation`).** Agent chose the recommended A path for
-  TH-05: no new migration, no false `statement_timeout` claim; the gap is R-007.
+- **T-018 remediation 2026-12-06 (branch `feat/T-018-remediation`).** CR-018 records the owner decision:
+  TH-05 path A (no new migration, no false `statement_timeout` claim; the gap is R-007).
   - `seed/security_probe.mjs` + `make security-probe`: no `apikey`/`Authorization` → 401 on `tree_nodes` and
-    `rpc/facts_for`; anon-key-without-Bearer → 401; invalid Bearer → 401; response never echoes the presented
-    credential. Live dev run: 4/4 401, auth inventory `2 user(s), 1 editor(s)`.
-  - `test_security_probe.py` runs the real Node probe against a local mock inside `make check`, so the request
-    shape is credential-free and CI-covered; it also asserts the anon/service keys never appear in stdout/stderr.
-  - `test_log_hygiene.py` rejects `password`/`access_token`/`apikey` interpolation into `console.*`. This is a
-    client/probe guard only; Supabase server-side logs remain out of scope (no Management API token).
+    `rpc/facts_for`; anon-key-without-Bearer → 401; invalid Bearer → 401; where a credential is presented, the
+    response does not echo it. Live dev run: 4/4 401, auth inventory `2 user(s), 1 editor(s)`; paired positive
+    control `views-probe` green (100 nodes, authenticated 200).
+  - `test_security_probe.py` records the mock's request headers (a regression that sends a key fails), runs the
+    real Node probe against a local mock inside `make check`, and has an allow-everything control that must make
+    the probe exit non-zero. It also asserts the anon/service keys never appear in stdout/stderr. Node is required,
+    not skipped; the positive control is paired with `views-probe`'s authenticated 200.
+  - `test_log_hygiene.py` scans all `web/src/**/*.ts(x)` and `seed/*.mjs`, rejects interpolated and bare-argument
+    credentials (including `${session.access_token}`), fails if it has no files, and has a positive control. This is
+    a client/probe guard only; Supabase server-side logs remain out of scope (no Management API token).
   - `test_security_headers.py` now parses the single `/*` block (two-space indentation, no duplicates, exact
     directives); CSP `connect-src` names the dev + prod Supabase hosts, no `*.supabase.co`; HSTS is pinned.
-    CI runs `make headers-dist-check` after the build (cmp source vs `dist/_headers`).
+    CI runs `make headers-dist-check` after the build (cmp source vs `dist/_headers`). The dual-host allowlist
+    is accepted in CR-018/R-008; T-019 generates per-environment headers.
   - `security.md` gains the TH-01…TH-05 control map, auth-boundary evidence and the honest TH-05/R-007 wording;
-    `plan.md` T-018 AC is rewritten to what is actually testable; `risks.md` adds R-007.
-  - Not claimed: deployed-response headers (T-019 owns the Pages host check) and the Auth invite event itself
-    (owner dashboard action; the probe only proves one editor account exists). `make check` green (24 pytest,
-    135 vitest); `npm run build` + `headers-dist-check` green.
+    `plan.md` T-018 AC is rewritten to what is actually testable; `risks.md` adds R-007/R-008.
+  - Not claimed: deployed-response headers (T-019 owns the Pages host check) and the Auth invite actor/date
+    (owner dashboard action; the probe only proves one editor account exists; T-019 must record it). `make check`
+    green (26 pytest, 135 vitest); `npm run build` + `headers-dist-check` green.
+
+## CR-018 — T-018 remediation scope: TH-05 path A, evidence boundaries, dual-host CSP (decided 2026-12-06)
+
+**Raised by:** agent, after the advisor's review of PR #35. Owner: UGcraftist.
+
+**Why it cannot land silently.** T-018's original AC (`plan.md:173`) said "TH-01…TH-05 mitigations present",
+but TH-05 (DoS) claimed a 5 s `statement_timeout` that does not exist. The remediation also had to decide
+what "missing token in logs absent" means when the repo holds no Supabase Management API token, and how a
+single static `_headers` file can serve both dev and prod.
+
+**Decision (owner, 2026-12-06; the instruction "按你的顺序来" accepts the recommended A path):**
+
+1. **TH-05 = path A.** Do not add a migration. The control is bounded recursion (`depth < 20`) plus the
+   client/probe `limit=200`; the absent database `statement_timeout` is R-007, not a claimed mitigation.
+   A future role-level timeout waits for DR-0010.
+2. **Log evidence is scoped.** `test_log_hygiene.py` + the mocked probe output prove the client/probes do
+   not print credentials. Supabase server-side logs are **not** claimed: they need a Management API token
+   the repo does not hold. The AC says this explicitly.
+3. **Auth invite is an owner action.** The live probe proves exactly one editor account; the invite event's
+   actor/date is not repo-auditable and must be recorded by the owner in T-019.
+4. **Dual-host CSP is accepted for R1.** One `_headers` file allowlists both dev and prod Supabase hosts
+   because the same artifact serves dev/preview/prod; this is an allowlist, not target selection. R-008 records
+   the residual prod-misconfiguration risk; T-019 generates per-environment headers and asserts the deployed
+   `connect-src` contains only the prod host.
+5. **TH scope is TH-01…TH-05.** DR-0005 still cites TH-01…TH-08, but only TH-01…TH-05 are defined here;
+   T-018 makes no claim about TH-06…TH-08. R-005's `TH-11` reference is corrected to TH-04.
+6. **No false positive-only gate.** `security-probe` is paired with `views-probe`'s authenticated 200; the
+   offline mock records request headers and has an allow-everything control that must make the probe fail.
+7. **NFR-006 link corrected.** T-018 is NFR-006 (security), not NFR-008 (compliance). The two clauses T-018
+   does not implement — 12 h session expiry and 1-year audit retention — move explicitly to T-019; T-018 does
+   not claim them.
