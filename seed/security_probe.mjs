@@ -7,8 +7,9 @@
 // all and asserts the platform answers 401 before PostgREST can resolve a role.
 // It also checks that a response to a presented credential does not echo it.
 //
-// Needs SUPABASE_URL + SUPABASE_ANON_KEY; SUPABASE_SERVICE_ROLE_KEY is optional
-// and only used for an Auth user inventory (counts only, never emails).
+// PROBE_ENV=dev (default) reads SUPABASE_*; PROBE_ENV=prod reads SUPABASE_PROD_*.
+// Needs URL + ANON_KEY; SERVICE_ROLE_KEY is optional and only used for an Auth
+// user inventory (counts only, never emails).
 
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -26,13 +27,20 @@ try {
 }
 Object.assign(env, Object.fromEntries(Object.entries(process.env).filter(([, v]) => v)));
 
-const url = (env.SUPABASE_URL || "").replace(/\/$/, "");
-const anon = env.SUPABASE_ANON_KEY || "";
-const service = env.SUPABASE_SERVICE_ROLE_KEY || "";
-if (!url || !anon) {
-  console.error("SUPABASE_URL and SUPABASE_ANON_KEY are required");
+const probeEnv = process.env.PROBE_ENV || "dev";
+if (probeEnv !== "dev" && probeEnv !== "prod") {
+  console.error("PROBE_ENV must be dev or prod");
   process.exit(2);
 }
+const prefix = probeEnv === "prod" ? "SUPABASE_PROD_" : "SUPABASE_";
+const url = (env[`${prefix}URL`] || "").replace(/\/$/, "");
+const anon = env[`${prefix}ANON_KEY`] || "";
+const service = env[`${prefix}SERVICE_ROLE_KEY`] || "";
+if (!url || !anon) {
+  console.error(`${prefix}URL and ${prefix}ANON_KEY are required`);
+  process.exit(2);
+}
+console.log(`security probe: ${probeEnv}`);
 
 const failures = [];
 function fail(msg) {

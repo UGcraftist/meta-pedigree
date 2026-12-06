@@ -72,6 +72,8 @@ gate 检查要求每个管理角色两名具名持有人；R1 只有一人，**�
 | `GEMINI_API_KEY`（可选，仅设计稿） | 图像生成 | UGcraftist | 用户本机配置，不进仓库 |
 | `SUPABASE_DB_URL`（dev pooler；仅迁移） | `make migrate ENV=dev`（DR-0010）、`make schema-drift ENV=dev` | UGcraftist | 仅本机 git-ignored `.env`；**不进仓库、CI、前端**；postgres 角色能 DDL、读 `auth` schema；吊销 = 重置 dev DB 密码；只用于迁移应用，不用于日常查询 |
 | `SUPABASE_PROD_DB_URL`（prod session pooler；仅迁移/探针） | `make migrate ENV=prod CONFIRM_PROD=uuujfqygazlmtmiyxnkc`、`make schema-drift ENV=prod`、`make prod-probe` | UGcraftist | 同一把 owner-held prod postgres 密码的独立本机变量；仅本机 git-ignored `.env`；**不进仓库、CI、前端**；吊销 = 重置 prod DB 密码；只用于 T-023b 重放和只读目录/回滚夹具证明 |
+| `SUPABASE_PROD_ANON_KEY` | prod Vite build、`make security-probe ENV=prod` | UGcraftist | `web/.env.prod.local` 与 root `.env`；**可公开**，安全靠 RLS；不进 CI；值不进聊天/仓库 |
+| `SUPABASE_PROD_SERVICE_ROLE_KEY` | `make security-probe ENV=prod` 的 Auth 用户计数（只打印数量） | UGcraftist | 仅本机 git-ignored `.env`；**绝不进前端、CI、仓库**；绕过 RLS，但不能改 schema；只用于 T-019b 的 editor 计数 |
 | `CLOUDFLARE_API_TOKEN` | `make deploy-preview`（T-019a）、T-019b prod deploy | UGcraftist | 仅本机 git-ignored `.env`；账户级 token，scope = 该账户 **Cloudflare Pages: Edit**；不进仓库、CI、前端；在 Cloudflare Dashboard 轮换/吊销 |
 | `CLOUDFLARE_ACCOUNT_ID` | `make deploy-preview`（T-019a）、T-019b prod deploy | UGcraftist | 仅本机 git-ignored `.env`；账户标识，不是秘密，但仍不写死进仓库或前端 |
 

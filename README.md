@@ -70,6 +70,16 @@ Header source of truth: `web/headers/_headers.dev` / `_headers.prod`. After a bu
 artifact with `make headers-dist-check ENV=dev|prod` (requires `ENV`). The preview URL is public;
 R1 is protected by the login gate, RLS and revoked anon grants, not by obscurity (R-009).
 
-**Production (T-019b, after T-023b):** create the git-ignored `web/.env.prod.local` with both
-`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the prod project, then run the T-019b deploy
-target. Do not deploy the production branch before T-023b.
+**Production (T-019b, after T-023b; owner-approved one-way):** create the git-ignored
+`web/.env.prod.local` with both `VITE_SUPABASE_URL=https://uuujfqygazlmtmiyxnkc.supabase.co` and
+`VITE_SUPABASE_ANON_KEY` from the prod project, then run:
+
+```bash
+make deploy-prod
+make security-probe ENV=prod   # needs SUPABASE_PROD_URL / _ANON_KEY / _SERVICE_ROLE_KEY
+```
+
+`deploy-prod` builds with `build:prod`, requires the prod-only headers and a bundle containing only
+the prod ref, deploys branch `master`, and verifies the six headers plus `connect-src` at
+`https://meta-pedigree.pages.dev`. The task PR is the one-way approval record; do not run this before
+T-023b and the owner approval.

@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 WEB := web
 
-.PHONY: setup venv test seed seed-dry probe views-probe write-probe security-probe headers-dist-check deploy-preview web-dev lint typecheck web-test check web-deps migrate prod-probe sql-check schema-report schema-drift
+.PHONY: setup venv test seed seed-dry probe views-probe write-probe security-probe headers-dist-check deploy-preview deploy-prod web-dev lint typecheck web-test check web-deps migrate prod-probe sql-check schema-report schema-drift
 
 setup: venv
 	@test -f $(WEB)/package-lock.json || { echo "web/package-lock.json missing"; exit 1; }
@@ -42,7 +42,7 @@ write-probe:
 # invalid Bearer does not fall back to data. Needs SUPABASE_URL + SUPABASE_ANON_KEY;
 # the service role adds the Auth-inventory check.
 security-probe:
-	node seed/security_probe.mjs
+	PROBE_ENV="$(or $(ENV),dev)" node seed/security_probe.mjs
 
 # CI runs this after `npm --prefix web run build`: the built copy must be byte-identical
 # to the selected committed template. ENV is mandatory so a dev/prod mix-up fails.
@@ -54,6 +54,11 @@ headers-dist-check: web-deps
 # Pages preview branch, and verify the deployed headers. Never the production branch.
 deploy-preview: web-deps
 	./web/scripts/deploy-preview.sh
+
+# T-019b: build the prod-backed artifact, assert prod-only headers, deploy
+# branch master, and verify the six deployed headers. One-way; owner-approved.
+deploy-prod: web-deps
+	./web/scripts/deploy-prod.sh
 
 # T-023a/T-023b: apply one committed migration byte-for-byte (DR-0010).
 # dev uses SUPABASE_DB_URL; prod uses SUPABASE_PROD_DB_URL, from a local .env only.

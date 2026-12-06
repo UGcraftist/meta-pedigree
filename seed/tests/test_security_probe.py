@@ -66,13 +66,15 @@ class Server:
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
 
-    def run(self) -> subprocess.CompletedProcess[str]:
+    def run(self, probe_env: str = "dev") -> subprocess.CompletedProcess[str]:
         env = os.environ.copy()
+        prefix = "SUPABASE_PROD_" if probe_env == "prod" else "SUPABASE_"
         env.update(
             {
-                "SUPABASE_URL": f"http://127.0.0.1:{self.server.server_port}",
-                "SUPABASE_ANON_KEY": ANON_KEY,
-                "SUPABASE_SERVICE_ROLE_KEY": SERVICE_KEY,
+                "PROBE_ENV": probe_env,
+                f"{prefix}URL": f"http://127.0.0.1:{self.server.server_port}",
+                f"{prefix}ANON_KEY": ANON_KEY,
+                f"{prefix}SERVICE_ROLE_KEY": SERVICE_KEY,
             }
         )
         return subprocess.run(
@@ -128,3 +130,18 @@ def test_probe_fails_when_tokenless_request_returns_200() -> None:
     assert result.returncode != 0, output
     assert "tokenless GET tree_nodes: expected 401" in output
     assert "security-probe failed" in output
+
+
+def test_probe_can_select_prod_variables() -> None:
+    assert shutil.which("node"), "node is required for the T-018 security probe test"
+    server = Server("deny")
+    try:
+        result = server.run("prod")
+    finally:
+        server.close()
+
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "security probe: prod" in output
+    assert ANON_KEY not in output
+    assert SERVICE_KEY not in output
