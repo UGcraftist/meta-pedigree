@@ -1,29 +1,20 @@
 # Shared context
 ## Now  (rewrite this section each time; keep it under 30 lines)
-- 2026-12-06 Stage 3 architecture (route amendment) + Stage 5 T-023a plan. Owner chose **A**: scripted apply
-  of exact file bytes + hash receipt, replacing SQL-editor paste as the default migration route.
-- Current task: record DR-0010 (amends DR-0006:22 and DR-0009:24); split T-023 into T-023a (dev, two-way:
-  script/CLI apply + hash receipt + history + `sql-check` + generated schema report/drift) and T-023b
-  (prod replay, owner, one-way). No code or DDL applied yet.
-- Plan for review:
-  1. DR-0010: default route = a `make migrate FILE=...` script using `SUPABASE_DB_URL`, one transaction,
-     exact file bytes, `sha256` before/after, refuse dirty tree/CRLF/BOM; record
-     `{version,file,sha256_file,sha256_applied,env,applied_at,route}` as the receipt; SQL Editor remains a
-     documented fallback with the same receipt; no new credential.
-  2. T-023a: `seed/migrate.py` (psycopg 3.3.9 is installed in `.venv` but undeclared; no `psql`),
-     `make sql-check` PGlite with `supabase/sqlcheck/00_platform.sql`, committed generated
-     `supabase/schema-report.txt`, `make schema-drift`; dev-only, CI secret-free.
-  3. T-023b unchanged: prod empty-DB replay + runbook, owner, one-way.
-- Options considered: A vs B; owner chose A. B (paste + hash receipt) still cannot prove the bytes the server
-  ran; A closes the transport class but cannot prove Supabase's real privilege/extension/JWT behaviour, so
-  T-023b's real-platform replay stays.
-- Evidence: `.advisor/log.md` 2026-12-06 migration entry B2/B3/B5/B6/B7; `docs/decisions/0006:22`,
-  `0009:24`; `docs/project/plan.md:44`; `docs/design/data-model.md:98-128`; `docs/STATE.md`.
-- Open questions: receipt format/location (generated JSON vs ledger row); declare `psycopg` in
-  `seed/requirements.txt` or a separate tools file; does T-023a need its own CR or is a plan-row split
-  enough; PGlite dependency home (`web/devDependencies` per advisor B6).
-- Ask: review the DR-0010 text and the T-023a/b split/scope; flag deviations from the previous verdict or
-  the gate rule.
+- 2026-12-06 Stage 5. Owner chose route **A**; DR-0010 + CR-019 are recorded and merged (PR #39).
+  T-018 remediation is merged (PR #35); T-023a is the Next task. No code/DDL applied yet.
+- T-023a scope: `seed/migrate.py` exact-byte apply + `supabase/receipts/dev.jsonl`; `make sql-check`
+  PGlite with `supabase/sqlcheck/00_platform.sql`; committed `supabase/schema-report.txt`;
+  `make schema-drift`; wire `sql-check` into `make check`; backfill `0014` as `unproven`.
+  T-023b (prod replay, owner, one-way) stays later.
+- New: **[sql-lessons.md](sql-lessons.md)** consolidates the recurring SQL defects (transport vs file,
+  `0014` stripped transaction, `0012` PGlite blockers, default-privilege/ACL inference, PG17 model,
+  `make check` blind to SQL) so advisor can review the rules before implementation.
+- Evidence: `.advisor/log.md` 2026-12-06 entries (B1–B9, C1–C9); `docs/decisions/0010`, `docs/design/
+  data-model.md:98-138`, `changes.md` CR-019; `docs/STATE.md`.
+- Open questions: whether `sql-check` can use PGlite + real `pg_trgm` without Docker; receipt fields
+  implementation; `0015` as first real customer (`statement_timeout`).
+- Ask: review `sql-lessons.md` and flag any rule that is still stronger than the evidence or missing
+  from T-023a's AC.
 ## Journal  (append one line per step, newest last; never edit old lines)
 - 2026-12-04 T-014 plan → advisor: **change** (B1–B6) → CR-016; split T-014a/b; T-014a implemented; 0012 pending.
 - 2026-12-04 T-014a decisions + merge ask → advisor: **agree** on a–c, **block** on merge until exit criteria; applied probe/audit/security fixes.
@@ -54,3 +45,4 @@
 - 2026-12-06 T-018 delta 2 → advisor **change** (C1 limit claim, C2 owner attribution) → fixed; final delta review running.
 - 2026-12-06 owner chose A (scripted exact-bytes apply + hash receipt) → drafting DR-0010 + T-023a/b split; advisor: pending.
 - 2026-12-06 DR-0010/T-023a plan → advisor: **change** (C1 transaction authority; C2 security/ops + CI ban; C3 receipt fields; C4 unproven 0014; C5 gate wiring; C6 PG17/PG16 + pg_trgm; C7 CR-019 split; C8 deps; C9 prod guard + 0015) → correcting docs.
+- 2026-12-06 DR-0010 + CR-019 merged (#39); T-018 merged (#35). Added `.advisor/sql-lessons.md` as the consolidated SQL-defect summary for advisor review before T-023a.
